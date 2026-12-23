@@ -2095,7 +2095,7 @@ private fun Root() {
         // rememberEarlyHome also holds a press on a card for Telegram (HomeWarmup) and drops it when
         // the sign in leaves it behind; setup, the chats gate and safe mode keep the plain start.
         val appLockedNow = appLock?.let { it.onOpen && !appUnlocked } ?: launchHasLock
-        val earlyBlocked = com.tmplayer.data.SafeMode.active || setupPending || gateUp
+        val earlyBlocked = com.tmplayer.data.SafeMode.active || setupPending || gateUp || BuildHome.present
         val kidsGateRead by com.tmplayer.data.ChatGate.loaded.collectAsStateWithLifecycle()
         val addedGateRead by com.tmplayer.data.AddedChats.loaded.collectAsStateWithLifecycle()
         val earlyHomeHost = com.tmplayer.ui.browse.rememberEarlyHome(
@@ -2119,7 +2119,7 @@ private fun Root() {
         }
         var earlyShown by remember { mutableStateOf(false) }
         LaunchedEffect(earlyHome) { if (earlyHome) earlyShown = true }
-        val holdForHome = reached && !earlyShown && !setupPending && !gateUp && !(appLock?.onOpen == true && !appUnlocked) && !homeHoldOver && !com.tmplayer.ui.browse.HomeFirstPaint.ready
+        val holdForHome = reached && !earlyShown && !setupPending && !gateUp && !(appLock?.onOpen == true && !appUnlocked) && !homeHoldOver && !com.tmplayer.ui.browse.HomeFirstPaint.ready && !BuildHome.present
         // The reviewer demo (CP35): Google Play build only (Store.demo is null elsewhere), and only
         // while no profile is signed in.
         val demoBook = com.tmplayer.data.Accounts.book
@@ -2372,13 +2372,15 @@ private fun Root() {
             return@Box
         }
 
+        // A build with a Home of its own answers the questions about chats itself, so neither is asked.
+        if (BuildHome.present) BuildHome.Rules(settings)
         // The mandatory chat choice (ChatsGate), after the app lock so a locked app is unlocked
         // before any chat name is shown. In place of the app, not over it, so a remote cannot walk
         // out of it; it goes by itself once Done writes the choice. Back leaves the app. The view
         // model is kept under the gate run, so a rotation keeps the ticks and a later gate starts clean.
         // The setup after sign in is this same picker (R3): "Which chats have your videos?", then
         // Home. Its waits are the spinner with "Loading your chats" under it, or the offline card.
-        if (setupPending) {
+        if (setupPending && !BuildHome.present) {
             com.tmplayer.ui.onboarding.SetupFlowEffects(settings, setupFlow, replay = setupReplay)
             when (setupFlow) {
                 com.tmplayer.data.SetupFlow.Next.Choose -> {
@@ -2404,7 +2406,7 @@ private fun Root() {
             }
             return@Box
         }
-        if (chatsGate == com.tmplayer.data.ChatsGate.Move.Wait) {
+        if (chatsGate == com.tmplayer.data.ChatsGate.Move.Wait || (BuildHome.present && gateUp)) {
             com.tmplayer.ui.browse.ChatsGateWaiting()
             return@Box
         }
@@ -2559,7 +2561,7 @@ private fun Root() {
         // "Add chats" from Settings' Library, a chat list or Home with nothing added (AddChatsRequest):
         // the picker over whatever asked, which Back returns to.
         val openAddChats: () -> Unit = {
-            if (screen !is Screen.AddChats) {
+            if (screen !is Screen.AddChats && !BuildHome.present) {
                 addChatsCameFrom = screen
                 addChatsRun++
                 screen = Screen.AddChats
@@ -2652,6 +2654,18 @@ private fun Root() {
         }
         when (current) {
             is Screen.Chats -> {
+                if (BuildHome.present) {
+                    BuildHome.Screen(
+                        settings = settings,
+                        continueWatching = continueWatching,
+                        onPlay = { item, title -> play(item, chatTitle = title) },
+                        onResume = { record -> resumeMedia(record) },
+                        onOpenSettings = openSettings,
+                        onOpenDownloads = openDownloads,
+                        onMessage = toast,
+                    )
+                    return@screens
+                }
                 BrowseScreen(
                     // Held on its own loading state until the jump has been decided, so the
                     // launch looks like one screen loading rather than two screens fighting.
