@@ -2,6 +2,11 @@ name: Build DoghiPlayer APK
 
 on:
   workflow_dispatch:
+    inputs:
+      pictures:
+        description: "Also draw the catalog's pages (slower)"
+        type: boolean
+        default: false
   push:
     branches:
       - "main"
@@ -60,3 +65,14 @@ jobs:
         with:
           name: DoghiPlayer-APK
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Draw the catalog's pages
+        if: inputs.pictures
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.CatalogPicturesTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
+
+      - name: Upload the pictures
+        if: always() && inputs.pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: DoghiPlayer-pictures
+          path: build/device-test/review/doghi-*.jpg

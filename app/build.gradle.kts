@@ -441,6 +441,10 @@ android {
         sourceSets.getByName("debug").res.directories += "src/doghi/res"
         sourceSets.getByName("release").res.directories += "src/doghi/res"
         sourceSets.getByName("main").res.directories += "src/doghi/mark"
+        // Pictures of the catalog's pages, which read the live catalog: asked for by name alone.
+        if (providers.gradleProperty("doghiPictures").orNull == "true") {
+            sourceSets.getByName("test").kotlin.directories += "src/testDoghi/java"
+        }
     }
     // The mark the app draws of itself: the dog in the DoghiPlayer build, nothing of its own elsewhere.
     sourceSets.getByName("main").kotlin.directories += if (doghiBuild) "src/doghi/java" else "src/nodoghi/java"
