@@ -1,5 +1,11 @@
 package com.tmplayer.doghi
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -31,7 +37,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
@@ -41,9 +49,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -52,20 +64,36 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.tmplayer.R
 import com.tmplayer.data.ResumeRecord
 import com.tmplayer.data.Thumbnails
 import com.tmplayer.ui.components.pressable
 import com.tmplayer.ui.icons.TmIcons
 import com.tmplayer.ui.theme.Corner
+import com.tmplayer.ui.theme.Motion
 import com.tmplayer.ui.theme.Tone
 import com.tmplayer.ui.theme.focusFillOver
 import com.tmplayer.ui.theme.focusRing
+import com.tmplayer.ui.theme.rememberReducedMotion
 import java.util.Locale
 
-/** How wide things are on this device: a television is read from across the room. */
-class CatalogSizes(val tv: Boolean, val side: Dp, val poster: Dp, val wide: Dp, val gap: Dp)
+/** How large things are on this device: a television is read from across the room, a tablet has the room. */
+class CatalogSizes(val tv: Boolean, val wide: Boolean, val side: Dp, val poster: Dp, val still: Dp, val gap: Dp, val hero: Dp)
 
-/** A picture from the catalog, from memory, the disk or the network. Nothing is drawn until it is here. */
+/** A picture from the catalog, from memory, the disk or the network; null until it is here. */
+@Composable
+fun rememberPicture(api: SomiApi, url: String?, decodeWidth: Int, transparent: Boolean = false): ImageBitmap? {
+    val picture by produceState<ImageBitmap?>(url?.let { Thumbnails.peekOnline(it, decodeWidth) }, url, decodeWidth) {
+        value = if (url == null) {
+            null
+        } else {
+            Thumbnails.peekOnline(url, decodeWidth) ?: Thumbnails.online(url, decodeWidth, alpha = transparent) { api.picture(url) }
+        }
+    }
+    return picture
+}
+
+/** [rememberPicture] drawn, coming in softly when it had to be waited for. */
 @Composable
 fun CatalogPicture(
     api: SomiApi,
@@ -74,16 +102,70 @@ fun CatalogPicture(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     alignment: Alignment = Alignment.Center,
-    transparent: Boolean = false,
 ) {
-    val picture by produceState<ImageBitmap?>(url?.let { Thumbnails.peekOnline(it, decodeWidth) }, url, decodeWidth) {
-        value = if (url == null) {
-            null
-        } else {
-            Thumbnails.peekOnline(url, decodeWidth) ?: Thumbnails.online(url, decodeWidth, alpha = transparent) { api.picture(url) }
-        }
+    val picture = rememberPicture(api, url, decodeWidth)
+    val still = rememberStill()
+    val shown by animateFloatAsState(if (picture != null) 1f else 0f, Motion.standard(if (still) 0 else Motion.Slow), label = "picture")
+    if (picture != null) {
+        Image(picture, contentDescription = null, modifier = modifier.graphicsLayer { alpha = shown }, contentScale = contentScale, alignment = alignment)
     }
-    picture?.let { Image(it, contentDescription = null, modifier = modifier, contentScale = contentScale, alignment = alignment) }
+}
+
+/** Whether this device should not move things for their looks: less motion asked for, or a weak one. */
+@Composable
+fun rememberStill(): Boolean = rememberReducedMotion() || Motion.reduced || Motion.lowEnd
+
+/** The slow breathing of a page still being read, as an alpha. */
+@Composable
+fun rememberPulse(): State<Float> {
+    if (rememberStill()) return remember { mutableFloatStateOf(0.7f) }
+    return rememberInfiniteTransition(label = "pulse").animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.9f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "pulse",
+    )
+}
+
+/** A grey shape where something will be. */
+@Composable
+fun Ghost(pulse: State<Float>, modifier: Modifier, corner: Dp = Corner.Medium) {
+    Box(modifier.graphicsLayer { alpha = pulse.value }.clip(RoundedCornerShape(corner)).background(Tone.surfaceHigh))
+}
+
+/** The cover of a film the catalog has no poster for: the dog and the film's name on a colour of its own. */
+@Composable
+fun DrawnCover(title: String, seed: String, modifier: Modifier = Modifier) {
+    val (from, to) = COVERS[(seed.hashCode() and Int.MAX_VALUE) % COVERS.size]
+    Box(modifier.background(Brush.linearGradient(listOf(Color(from), Color(to))))) {
+        Image(
+            painterResource(R.drawable.doghi_mark),
+            contentDescription = null,
+            modifier = Modifier.align(Alignment.TopStart).padding(10.dp).size(34.dp).clip(CircleShape),
+        )
+        Text(
+            title,
+            color = Color.White,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+        )
+    }
+}
+
+/** A word on a picture's corner: 1080p, FA. */
+@Composable
+fun Tag(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        color = Color.White,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        modifier = modifier.clip(RoundedCornerShape(Corner.ExtraSmall)).background(Color.Black.copy(alpha = 0.62f)).padding(horizontal = 6.dp, vertical = 2.dp),
+    )
 }
 
 /** Takes the remote back to the card a closed page was opened from. */
@@ -109,12 +191,15 @@ fun Pill(
     selected: Boolean = false,
     primary: Boolean = false,
     iconOnly: Boolean = false,
+    /** Over a picture: a see-through ground. */
+    quiet: Boolean = false,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
     val rest = when {
         primary -> Tone.accent
         selected -> Tone.selectedFill
+        quiet -> Tone.surfaceHigh.copy(alpha = 0.55f)
         else -> Tone.surfaceHigh
     }
     val ink = when {
@@ -132,7 +217,7 @@ fun Pill(
             .pressable(interactions, onClick)
             .then(if (iconOnly) Modifier.semantics { contentDescription = text } else Modifier)
             .padding(horizontal = if (iconOnly) 13.dp else 18.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
@@ -190,25 +275,24 @@ fun PosterCard(model: CatalogModel, movie: Movie, words: CatalogWords, cardKey: 
                 .focusRing(focused, shape, filled = false)
                 .clip(shape)
                 .background(Tone.surfaceHigh),
-            contentAlignment = Alignment.Center,
         ) {
-            if (movie.poster == null) {
-                Text(
-                    title,
-                    color = Tone.muted,
-                    style = MaterialTheme.typography.titleSmall,
-                    textAlign = TextAlign.Center,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(10.dp),
+            if (movie.poster == null) DrawnCover(title, movie.id, Modifier.fillMaxSize()) else CatalogPicture(model.api, movie.poster, POSTER_DECODE, Modifier.fillMaxSize())
+            if (movie.quality.isNotBlank() && movie.quality != "unknown") Tag(movie.quality, Modifier.align(Alignment.TopEnd).padding(6.dp))
+            val sound = if (movie.dub) words.dubShort else if (movie.sub) words.subShort else null
+            if (sound != null && movie.poster != null) Tag(sound, Modifier.align(Alignment.BottomEnd).padding(6.dp))
+            if (model.isSeen(movie)) {
+                Icon(
+                    TmIcons.Check,
+                    contentDescription = words.seen,
+                    tint = Tone.onAccent,
+                    modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).size(22.dp).clip(CircleShape).background(Tone.accent).padding(4.dp),
                 )
             }
-            CatalogPicture(model.api, movie.poster, POSTER_DECODE, Modifier.fillMaxSize())
         }
         Spacer(Modifier.height(8.dp))
         Text(
             title,
-            color = if (focused) Tone.text else Tone.muted,
+            color = if (focused) Tone.accent else Tone.text,
             style = MaterialTheme.typography.titleSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -220,7 +304,7 @@ fun PosterCard(model: CatalogModel, movie: Movie, words: CatalogWords, cardKey: 
     }
 }
 
-/** One row of films under its heading; nothing at all while it has none. */
+/** One row of films under its heading; nothing at all while it has none. [onAll] opens the whole of it. */
 fun LazyListScope.filmRow(
     model: CatalogModel,
     key: String,
@@ -228,15 +312,41 @@ fun LazyListScope.filmRow(
     films: List<Movie>,
     words: CatalogWords,
     sizes: CatalogSizes,
+    onAll: (() -> Unit)? = null,
 ) {
     if (films.isEmpty()) return
-    item(key = key, contentType = "row") { FilmRow(model, key, title, films, words, sizes) }
+    item(key = key, contentType = "row") { FilmRow(model, key, title, films, words, sizes, onAll) }
 }
 
 @Composable
-fun FilmRow(model: CatalogModel, key: String, title: String, films: List<Movie>, words: CatalogWords, sizes: CatalogSizes) {
-    Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
-        RowTitle(title, sizes)
+fun FilmRow(
+    model: CatalogModel,
+    key: String,
+    title: String,
+    films: List<Movie>,
+    words: CatalogWords,
+    sizes: CatalogSizes,
+    onAll: (() -> Unit)? = null,
+) {
+    Column(Modifier.fillMaxWidth().padding(top = 22.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            RowTitle(title, sizes, Modifier.weight(1f))
+            // On a television the row's last card does this, where the remote passes anyway.
+            if (onAll != null && !sizes.tv) {
+                Row(
+                    Modifier
+                        .padding(end = sizes.side - 8.dp)
+                        .clip(CircleShape)
+                        .pressable(remember { MutableInteractionSource() }, onAll)
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(words.all, color = Tone.accent, style = MaterialTheme.typography.labelLarge)
+                    Icon(TmIcons.ChevronRight, contentDescription = null, tint = Tone.accent, modifier = Modifier.size(20.dp))
+                }
+            }
+        }
         LazyRow(
             state = model.rowScroll(key),
             contentPadding = PaddingValues(horizontal = sizes.side, vertical = 8.dp),
@@ -246,18 +356,24 @@ fun FilmRow(model: CatalogModel, key: String, title: String, films: List<Movie>,
             items(films, key = { it.id }) { film ->
                 PosterCard(model, film, words, "$key/${film.id}", Modifier.width(sizes.poster))
             }
+            if (onAll != null && sizes.tv) {
+                item(key = "all") {
+                    Box(Modifier.height(sizes.poster * 1.5f), contentAlignment = Alignment.Center) { Pill(words.all, onAll, icon = TmIcons.ChevronRight) }
+                }
+            }
         }
     }
 }
 
 /** A film under way: its wide picture, how far it has come, and a press that carries on. */
 @Composable
-fun ContinueCard(model: CatalogModel, record: ResumeRecord, onResume: () -> Unit, sizes: CatalogSizes) {
+fun ContinueCard(model: CatalogModel, record: ResumeRecord, words: CatalogWords, onResume: () -> Unit, sizes: CatalogSizes) {
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
     val shape = RoundedCornerShape(Corner.Medium)
     val film = remember(record.chatId, record.messageId) { model.filmOf(record.chatId, record.messageId) }
-    Column(Modifier.width(sizes.wide).pressable(interactions, onResume)) {
+    val title = film?.let(words::title) ?: record.title
+    Column(Modifier.width(sizes.still).pressable(interactions, onResume)) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -267,9 +383,10 @@ fun ContinueCard(model: CatalogModel, record: ResumeRecord, onResume: () -> Unit
                 .background(Tone.surfaceHigh),
             contentAlignment = Alignment.Center,
         ) {
-            CatalogPicture(model.api, film?.backdrop ?: film?.poster, WIDE_DECODE, Modifier.fillMaxSize())
-            Box(Modifier.size(44.dp).clip(CircleShape).background(Tone.scrim), contentAlignment = Alignment.Center) {
-                Icon(TmIcons.PlaySolid, contentDescription = null, tint = Tone.onArt, modifier = Modifier.size(22.dp))
+            val art = film?.backdrop ?: film?.poster
+            if (art == null) DrawnCover(title, "${record.messageId}", Modifier.fillMaxSize()) else CatalogPicture(model.api, art, WIDE_DECODE, Modifier.fillMaxSize())
+            Box(Modifier.size(48.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
+                Icon(TmIcons.PlaySolid, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
             Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Tone.track)) {
                 Box(Modifier.fillMaxWidth(record.fraction).height(4.dp).background(Tone.accent))
@@ -277,12 +394,15 @@ fun ContinueCard(model: CatalogModel, record: ResumeRecord, onResume: () -> Unit
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            film?.title ?: record.title,
-            color = if (focused) Tone.text else Tone.muted,
+            title,
+            color = if (focused) Tone.accent else Tone.text,
             style = MaterialTheme.typography.titleSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        if (record.durationMs > record.positionMs) {
+            Text(words.left(record.durationMs - record.positionMs), color = Tone.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+        }
     }
 }
 
@@ -369,3 +489,13 @@ fun Chooser(title: String, choices: List<Choice>, onClose: () -> Unit) {
 const val POSTER_DECODE = 342
 const val WIDE_DECODE = 640
 const val BACKDROP_DECODE = 1280
+
+/** The colours of the covers this app draws itself, dark enough for white words. */
+private val COVERS = listOf(
+    0xFF1B4E8A to 0xFF0B1F3A,
+    0xFF7A2E4D to 0xFF2A0F1C,
+    0xFF1F6B5C to 0xFF0A2822,
+    0xFF6A4A1E to 0xFF26190A,
+    0xFF4B3A8C to 0xFF1A1436,
+    0xFF8A3B22 to 0xFF30140B,
+)

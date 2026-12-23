@@ -78,12 +78,13 @@ class CatalogPicturesTest {
         rule.setContent {
             TMPlayerTheme {
                 Box(Modifier.fillMaxSize().background(Tone.background)) {
-                    CatalogScreen(settings, listOf(started), { _, _ -> }, {}, {}, {}, {})
+                    CatalogScreen(settings, listOf(started), emptyList(), { _, _ -> }, {}, {}, {}, {})
                 }
             }
         }
         if (tv) remoteInHand()
         settle("home") { model.home is Load.Ready && model.facets.genres.isNotEmpty() }
+        rule.runOnUiThread { (model.home as Load.Ready).value.recent.take(4).forEach { if (!model.inMyList(it)) model.toggleMyList(it) } }
         picture(device, "home")
         if (tv) {
             // Down the page the way a viewer goes: the remote itself.
@@ -100,6 +101,9 @@ class CatalogPicturesTest {
         }
         settle("genres") { model.genreRows.isNotEmpty() }
         picture(device, "genres")
+        rule.runOnUiThread { model.openMyList() }
+        settle("list") { model.page == CatalogPage.MyList }
+        picture(device, "list")
         val genre = model.facets.genres.first()
         rule.runOnUiThread { model.openBrowse(MovieFilter(genre = genre, decade = "1990s"), null) }
         settle("browse") { model.results is Load.Ready }
@@ -108,8 +112,8 @@ class CatalogPicturesTest {
         settle("film") { model.films.values.any { it is Load.Ready } }
         picture(device, "film")
         rule.runOnUiThread {
-            model.back()
-            model.back()
+            model.toggleSeen((model.films.values.first { it is Load.Ready } as Load.Ready).value.movie)
+            repeat(3) { model.back() }
         }
         rule.waitForIdle()
         assertTrue("back on Home", model.page == CatalogPage.Home)
@@ -175,6 +179,10 @@ class CatalogPicturesTest {
     @Test
     @Config(sdk = [35], qualifiers = "w393dp-h852dp-port-night-xhdpi")
     fun phone() = walk("phone", tv = false, language = "en")
+
+    @Test
+    @Config(sdk = [35], qualifiers = "sw800dp-w800dp-h1280dp-port-night-mdpi")
+    fun tablet() = walk("tablet", tv = false, language = "de")
 
     @Test
     @Config(sdk = [35], qualifiers = "w393dp-h852dp-port-night-mdpi")

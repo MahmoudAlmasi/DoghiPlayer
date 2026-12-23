@@ -212,6 +212,7 @@ internal fun TvTopBar(
     downloadsShown: Boolean = false,
 ) {
     val s = LocalStrings.current
+    val second = com.tmplayer.BuildHome.secondPlace() ?: (s.browseTabChats to TmIcons.Chats)
     var profileOpen by remember { mutableStateOf(false) }
     // Menu from a place with no item action: the activity asks, the bar opens the menu.
     LaunchedEffect(Unit) { TvBarSignals.accountMenuAsked.collect { profileOpen = true } }
@@ -330,7 +331,7 @@ internal fun TvTopBar(
             ) {
                 BarTab(s.commonSearch, TmIcons.Search, searchOpen, onSearch, Modifier.focusRequester(searchRequester).tvReturnPoint(searchRequester))
                 BarTab(s.browseTabHome, TmIcons.Home, current == TvBarTab.Home && !searchOpen, onHome, Modifier.focusRequester(focusOf(TvBarTab.Home, homeFocus)).tvReturnPoint(focusOf(TvBarTab.Home, homeFocus)))
-                BarTab(s.browseTabChats, TmIcons.Chats, current == TvBarTab.Chats && !searchOpen, onChats, Modifier.focusRequester(focusOf(TvBarTab.Chats, chatsFocus)).tvReturnPoint(focusOf(TvBarTab.Chats, chatsFocus)))
+                BarTab(second.first, second.second, current == TvBarTab.Chats && !searchOpen, onChats, Modifier.focusRequester(focusOf(TvBarTab.Chats, chatsFocus)).tvReturnPoint(focusOf(TvBarTab.Chats, chatsFocus)))
                 // Downloads is a place of its own (R2, PL-16): its name written, after Chats, so Right
                 // from Chats reaches it and it shows how many are running.
                 BarTab(

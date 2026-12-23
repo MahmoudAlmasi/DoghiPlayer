@@ -60,11 +60,14 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi --stacktrace
 
+      - name: Name the APK after this build
+        run: mv app/build/outputs/apk/debug/app-debug.apk "DoghiPlayer-${{ github.run_number }}.apk"
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DoghiPlayer-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: DoghiPlayer-APK-${{ github.run_number }}
+          path: DoghiPlayer-*.apk
 
       - name: Draw the catalog's pages
         if: inputs.pictures

@@ -29,6 +29,9 @@ data class Movie(
     val logo: String? = null,
     val genres: List<Genre> = emptyList(),
     val quality: String = "",
+    /** A version with Persian sound, and one with Persian subtitles. */
+    val dub: Boolean = false,
+    val sub: Boolean = false,
 ) {
     /** A file nothing was found for, named by its hash: there is no title to show. */
     val nameless: Boolean get() = title.isBlank() || HASH.matches(title)
@@ -127,6 +130,21 @@ object SomiJson {
         return CatalogHome(movies(root.optJSONArray("hero")), movies(root.optJSONArray("recently_added")), movies(root.optJSONArray("top_rated")))
     }
 
+    /** A film as the app keeps one of its own (My list, a video's film), read back by [kept]. */
+    fun keep(movie: Movie): JSONObject {
+        val json = JSONObject()
+            .put("id", movie.id).put("title", movie.title).put("year", movie.year).put("runtime_min", movie.runtimeMin)
+            .put("rating", movie.rating).put("certification", movie.certification)
+            .put("versions_summary", JSONObject().put("max_quality", movie.quality).put("has_fa_dub", movie.dub).put("has_fa_sub", movie.sub))
+        movie.poster?.let { json.put("poster", it) }
+        movie.backdrop?.let { json.put("backdrop", it) }
+        return json
+    }
+
+    fun kept(json: String): Movie? = runCatching { movie(JSONObject(json)) }.getOrNull()
+
+    fun keptList(json: String): List<Movie> = runCatching { movies(JSONArray(json)) }.getOrDefault(emptyList())
+
     fun page(json: String): MoviePage {
         val root = JSONObject(json)
         return MoviePage(movies(root.optJSONArray("items")), root.optInt("total"), root.optBoolean("has_more"))
@@ -180,6 +198,7 @@ object SomiJson {
     private fun movie(json: JSONObject): Movie? {
         val id = json.optString("id")
         if (id.isBlank()) return null
+        val summary = json.optJSONObject("versions_summary")
         return Movie(
             id = id,
             title = json.optString("title"),
@@ -193,7 +212,9 @@ object SomiJson {
             backdrop = json.optString("backdrop").ifBlank { null },
             logo = json.optString("logo").ifBlank { null },
             genres = genres(json.optJSONArray("genres")),
-            quality = json.optJSONObject("versions_summary")?.optString("max_quality").orEmpty(),
+            quality = summary?.optString("max_quality").orEmpty(),
+            dub = summary?.optBoolean("has_fa_dub") ?: false,
+            sub = summary?.optBoolean("has_fa_sub") ?: false,
         )
     }
 

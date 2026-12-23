@@ -2587,12 +2587,17 @@ private fun Root() {
             watchedCount = watchedVideos.size,
             downloadCount = activeDownloadCount,
             updateVersion = offeredUpdate,
-            onHome = { browseTo(BrowseSection.of(BrowseTab.Home)) },
+            onHome = {
+                BuildHome.goHome()
+                browseTo(BrowseSection.of(BrowseTab.Home))
+            },
             onChats = {
+                BuildHome.goSecond()
                 val back = BrowseSection.decode(lastChatsKey)
                 browseTo(back ?: BrowseSection.of(BrowseTab.Chats))
             },
             onSearch = {
+                BuildHome.goSearch()
                 screen = Screen.Chats
                 touchChrome.searchAsked = true
             },
@@ -2658,6 +2663,7 @@ private fun Root() {
                     BuildHome.Screen(
                         settings = settings,
                         continueWatching = continueWatching,
+                        watched = watchedVideos.values,
                         onPlay = { item, title -> play(item, chatTitle = title) },
                         onResume = { record -> resumeMedia(record) },
                         onOpenSettings = openSettings,
@@ -3050,6 +3056,7 @@ private fun Root() {
                             onHome = { stayOnBar(); touchNav.onHome() },
                             onChats = { stayOnBar(); touchNav.onChats() },
                             onSearch = {
+                                BuildHome.goSearch()
                                 com.tmplayer.ui.browse.TvBarSignals.searchAsked.value = true
                                 screen = Screen.Chats
                             },

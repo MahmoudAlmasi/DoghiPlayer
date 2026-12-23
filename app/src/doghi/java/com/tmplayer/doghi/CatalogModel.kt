@@ -14,10 +14,14 @@ import androidx.lifecycle.viewModelScope
 import com.tmplayer.data.ChatRepository
 import com.tmplayer.data.MediaItem
 import com.tmplayer.data.PostOpen
+import com.tmplayer.data.ResumeRecord
+import com.tmplayer.data.SettingsStore
 import com.tmplayer.data.Td
 import com.tmplayer.data.TgLink
-import com.tmplayer.json.JSONObject
+import com.tmplayer.data.WatchedRecord
+import com.tmplayer.json.JSONArray
 import com.tmplayer.platform.Logger
+import com.tmplayer.ui.browse.queueDownloads
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -33,6 +37,7 @@ sealed interface Load<out T> {
 sealed interface CatalogPage {
     data object Home : CatalogPage
     data object Browse : CatalogPage
+    data object MyList : CatalogPage
     data class Film(val id: String) : CatalogPage
 }
 
@@ -40,6 +45,27 @@ sealed interface CatalogPage {
 class CatalogModel(app: Application) : AndroidViewModel(app) {
     val api = SomiApi(app.cacheDir)
     private val known = app.getSharedPreferences("somi_films", Context.MODE_PRIVATE)
+    private val mine = app.getSharedPreferences("somi_mine", Context.MODE_PRIVATE)
+
+    /** My list, the last film added first. */
+    var myList by mutableStateOf(SomiJson.keptList(mine.getString(LIST, null).orEmpty()))
+        private set
+
+    /** What the viewer said about a film: watched or not. It goes before what the player saw. */
+    private val said = mutableStateMapOf<String, Boolean>().apply {
+        mine.all.forEach { (key, value) -> if (key.startsWith(SEEN) && value is Boolean) put(key.removePrefix(SEEN), value) }
+    }
+
+    /** The films the player has seen the end of ([follow]). */
+    private var finished by mutableStateOf<Set<String>>(emptySet())
+
+    /** The film last watched, and what is like it: Home's "Because you watched" row. */
+    var because by mutableStateOf<Pair<Movie, List<Movie>>?>(null)
+        private set
+    private var becauseAsked: String? = null
+
+    /** Raised when the search page should open its keyboard. */
+    var typing by mutableStateOf(false)
 
     val pages = mutableStateListOf<CatalogPage>(CatalogPage.Home)
     val page: CatalogPage get() = pages.last()
@@ -84,11 +110,23 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         if (lang == language) return
         lang = language
         genreRows.clear()
+        because = null
+        becauseAsked = null
         genreAsked.clear()
         films.clear()
         loadHome()
         if (CatalogPage.Browse in pages) search(filter, wait = false)
         pages.filterIsInstance<CatalogPage.Film>().forEach { loadFilm(it.id) }
+    }
+
+    /** Home was pulled down and is being read again. */
+    var refreshing by mutableStateOf(false)
+        private set
+
+    fun refresh() {
+        refreshing = true
+        genreAsked.clear()
+        loadHome()
     }
 
     /** The kept answer first, then a fresh one over it. */
@@ -102,6 +140,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
             if (home !is Load.Ready) home = Load.Waiting
             api.kept(SomiJson.homeUrl(asked), SomiJson::home)?.let { if (asked == lang) home = Load.Ready(it) }
             val fresh = ask(SomiJson.homeUrl(asked), SomiJson::home)
+            refreshing = false
             if (asked != lang) return@launch
             if (fresh != null) home = Load.Ready(fresh) else if (home !is Load.Ready) home = Load.Failed
         }
@@ -182,6 +221,76 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         search(next, wait = false)
     }
 
+    /** My list, from the bar: a page of its own over Home. */
+    fun openMyList() {
+        if (page == CatalogPage.MyList) return
+        goHome()
+        leftFrom.addLast(null)
+        pages.add(CatalogPage.MyList)
+    }
+
+    /** The search page, from the bar, with its keyboard. */
+    fun openSearch() {
+        typing = true
+        if (page == CatalogPage.Browse) return
+        goHome()
+        openBrowse(MovieFilter(), null)
+    }
+
+    fun inMyList(movie: Movie): Boolean = myList.any { it.id == movie.id }
+
+    fun toggleMyList(movie: Movie) {
+        myList = if (inMyList(movie)) myList.filterNot { it.id == movie.id } else listOf(movie) + myList
+        val json = JSONArray()
+        myList.forEach { json.put(SomiJson.keep(it)) }
+        mine.edit().putString(LIST, json.toString()).apply()
+    }
+
+    fun isSeen(movie: Movie): Boolean = said[movie.id] ?: (movie.id in finished)
+
+    fun toggleSeen(movie: Movie) {
+        val seen = !isSeen(movie)
+        said[movie.id] = seen
+        mine.edit().putBoolean(SEEN + movie.id, seen).apply()
+    }
+
+    /** Takes in what the player knows: the videos under way and the ones watched to the end. */
+    fun follow(underWay: List<ResumeRecord>, watched: Collection<WatchedRecord>) {
+        finished = watched.mapNotNullTo(HashSet()) { filmOf(it.chatId, it.messageId)?.id }
+        val last = (underWay.map { Triple(it.updatedAt, it.chatId, it.messageId) } + watched.map { Triple(it.watchedAt, it.chatId, it.messageId) })
+            .sortedByDescending { it.first }
+            .firstNotNullOfOrNull { (_, chat, message) -> filmOf(chat, message) } ?: return
+        if (becauseAsked == "$lang ${last.id}") return
+        becauseAsked = "$lang ${last.id}"
+        val asked = lang
+        viewModelScope.launch {
+            val detail = detailOf(last.id) ?: return@launch
+            if (asked == lang) because = detail.movie to detail.similar
+        }
+    }
+
+    /** Plays [movie] from a card or the banner: its first video, the best the catalog has. */
+    fun playNow(movie: Movie, onPlay: (MediaItem, String) -> Unit, onMessage: (String) -> Unit) {
+        if (opening) return
+        opening = true
+        viewModelScope.launch {
+            val detail = detailOf(movie.id)
+            opening = false
+            val version = detail?.versions?.firstOrNull()
+            when {
+                detail == null -> onMessage(CatalogWords.of(lang).failed)
+                version == null -> onMessage(CatalogWords.of(lang).noVideo)
+                else -> open(detail, version, onPlay, onMessage)
+            }
+        }
+    }
+
+    private suspend fun detailOf(id: String): MovieDetail? {
+        (films[id] as? Load.Ready)?.let { return it.value }
+        val url = SomiJson.movieUrl(id, lang)
+        return ask(url, SomiJson::detail) ?: api.kept(url, SomiJson::detail)
+    }
+
     fun back() {
         if (pages.size <= 1) return
         pages.removeAt(pages.lastIndex)
@@ -200,13 +309,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         opening = true
         viewModelScope.launch {
             try {
-                val actions = ChatRepository(Td.awaitAuthorizedSession().client)
-                var answer: PostOpen? = null
-                for (link in links(version)) {
-                    answer = actions.openPost(link)
-                    if (answer is PostOpen.Play) break
-                }
-                when (val found = answer) {
+                when (val found = find(version)) {
                     is PostOpen.Play -> {
                         remember(found.item, detail.movie)
                         onPlay(found.item, found.chat?.title.orEmpty())
@@ -225,10 +328,52 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Puts [version] on the app's own download queue, to be watched without a connection. */
+    fun download(settings: SettingsStore, detail: MovieDetail, version: Version, onMessage: (String) -> Unit) {
+        if (opening) return
+        opening = true
+        val words = CatalogWords.of(lang)
+        viewModelScope.launch {
+            try {
+                when (val found = find(version)) {
+                    is PostOpen.Play -> {
+                        remember(found.item, detail.movie)
+                        onMessage(queueDownloads(getApplication<Application>(), settings, listOf(found.item), byPress = true) { found.chat?.title.orEmpty() } ?: words.noDownload)
+                    }
+                    is PostOpen.Refused -> onMessage(found.reason)
+                    is PostOpen.OpenChat, null -> onMessage(words.noVideo)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w(TAG, "a film could not be put on the queue", e)
+                onMessage(words.failed)
+            } finally {
+                opening = false
+            }
+        }
+    }
+
+    private suspend fun find(version: Version): PostOpen? {
+        val actions = ChatRepository(Td.awaitAuthorizedSession().client)
+        var answer: PostOpen? = null
+        for (link in links(version)) {
+            answer = actions.openPost(link)
+            if (answer is PostOpen.Play) break
+        }
+        return answer
+    }
+
+    /** The message id TDLib gives [version]'s post: what records of it are kept under. */
+    fun messageIdOf(version: Version): Long = postNumber(version) * TD_STEP
+
+    // The catalog keeps the post's own number; TDLib's is that times 2^20.
+    private fun postNumber(version: Version): Long =
+        if (version.messageId >= TD_STEP && version.messageId % TD_STEP == 0L) version.messageId / TD_STEP else version.messageId
+
     /** The post by the channel's name, then by its id for an account that is in a private one. */
     private fun links(version: Version): List<TgLink.Post> {
-        // The catalog keeps the post's own number; TDLib's is that times 2^20.
-        val post = if (version.messageId >= TD_STEP && version.messageId % TD_STEP == 0L) version.messageId / TD_STEP else version.messageId
+        val post = postNumber(version)
         val channel = -version.chatId - CHANNEL_OFFSET
         return listOfNotNull(
             version.channel.ifBlank { null }?.let { TgLink.Post(username = it, channelId = null, messageId = post) },
@@ -238,24 +383,10 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
 
     /** Which film a video is, for its card under Continue watching. */
     private fun remember(item: MediaItem, movie: Movie) {
-        val json = JSONObject().put("id", movie.id).put("title", movie.title).put("year", movie.year)
-        movie.poster?.let { json.put("poster", it) }
-        movie.backdrop?.let { json.put("backdrop", it) }
-        known.edit().putString("${item.chatId}:${item.messageId}", json.toString()).apply()
+        known.edit().putString("${item.chatId}:${item.messageId}", SomiJson.keep(movie).toString()).apply()
     }
 
-    fun filmOf(chatId: Long, messageId: Long): Movie? = known.getString("$chatId:$messageId", null)?.let { text ->
-        runCatching {
-            val json = JSONObject(text)
-            Movie(
-                id = json.optString("id"),
-                title = json.optString("title"),
-                year = json.optInt("year"),
-                poster = json.optString("poster").ifBlank { null },
-                backdrop = json.optString("backdrop").ifBlank { null },
-            )
-        }.getOrNull()
-    }
+    fun filmOf(chatId: Long, messageId: Long): Movie? = known.getString("$chatId:$messageId", null)?.let(SomiJson::kept)
 
     private suspend fun <T> ask(url: String, read: (String) -> T): T? = try {
         api.fresh(url, read)
@@ -268,6 +399,8 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val TAG = "SomiCatalog"
+        const val LIST = "list"
+        const val SEEN = "seen:"
         const val ROW_SIZE = 20
         const val PAGE_SIZE = 40
         const val TYPING_MS = 400L

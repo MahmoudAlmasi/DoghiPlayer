@@ -370,7 +370,8 @@ internal fun TouchNavHost(
             accountHeld = false
         }
     }
-    val showAccount = accountWanted || accountHeld
+    // The account menu's lists are of chats, so a build without chats has no picture: Settings is on its own Home.
+    val showAccount = (accountWanted || accountHeld) && !com.tmplayer.BuildHome.present
 
     // Back closes the card before it leaves the screen.
     BackHandler(enabled = chrome.youOpen) { chrome.youOpen = false }
@@ -813,7 +814,7 @@ private fun FloatingBar(
             // most 85 percent of the window and 520 dp on a tablet. First too narrow ("Downloads"
             // cut), then too big (90 percent, 76 dp high): user, 2026-11-25, "a bit too big".
             val s = LocalStrings.current
-            val sizing = rememberBarSizing(listOf(s.browseTabHome, s.browseTabChats, s.commonSearch, s.navDownloads), maxWidth + BAR_SIDE_MARGIN * 2, minOf(maxWidth, PILL_MAX_WIDTH) - 1.dp)
+            val sizing = rememberBarSizing(listOf(s.browseTabHome, (com.tmplayer.BuildHome.secondPlace()?.first ?: s.browseTabChats), s.commonSearch, s.navDownloads), maxWidth + BAR_SIDE_MARGIN * 2, minOf(maxWidth, PILL_MAX_WIDTH) - 1.dp)
             BarPill(sizing.width, sizing.slot, current, position, downloading, onHome, onChats, onSearch, onDownloads, searchShared, vertical = false, sizing = sizing)
         }
     }
@@ -836,6 +837,8 @@ internal fun BarPill(
     sizing: BarSizing? = null,
 ) {
     val s = LocalStrings.current
+    // Chats, or the place a build of its own puts there.
+    val second = com.tmplayer.BuildHome.secondPlace() ?: (s.browseTabChats to TmIcons.Chats)
     val reduced = rememberReducedMotion() || Motion.reduced
     // Concentric: the highlight's corners (half its height) sit the same distance inside the bar's
     // as the padding around it, so the two curves run parallel. The rail is as wide as the bar is
@@ -846,7 +849,7 @@ internal fun BarPill(
     val buttonHeight = if (vertical) RAIL_BUTTON_HEIGHT else BUTTON_HEIGHT
     val gap = if (vertical) BAR_SPACING else BAR_SLOT_GAP
     // One caption size for the four, or none (icons only) when even the smallest does not fit.
-    val captionSize = if (sizing != null) sizing.caption else rememberBarCaptionSize(listOf(s.browseTabHome, s.browseTabChats, s.commonSearch, s.navDownloads), slot)
+    val captionSize = if (sizing != null) sizing.caption else rememberBarCaptionSize(listOf(s.browseTabHome, second.first, s.commonSearch, s.navDownloads), slot)
     Box(
         Modifier
             // At least [width]: the four slots and their gaps round to whole pixels, which can add a
@@ -916,7 +919,7 @@ internal fun BarPill(
             )
             val buttons: @Composable () -> Unit = {
                 BarButton(TmIcons.Home, s.browseTabHome, current == TouchDestination.Home, onHome, slot = slot, captionSize = captionSize, index = 0, vertical = vertical, height = buttonHeight)
-                BarButton(TmIcons.Chats, s.browseTabChats, current == TouchDestination.Chats, onChats, slot = slot, captionSize = captionSize, index = 1, vertical = vertical, height = buttonHeight)
+                BarButton(second.second, second.first, current == TouchDestination.Chats, onChats, slot = slot, captionSize = captionSize, index = 1, vertical = vertical, height = buttonHeight)
                 BarButton(
                     TmIcons.Search, s.commonSearch, false, onSearch,
                     slot = slot, captionSize = captionSize, role = Role.Button, modifier = searchShared.testTag(BAR_SEARCH_TAG), index = 2, vertical = vertical, height = buttonHeight,

@@ -40,6 +40,23 @@ class CatalogWords(
     val noVideo: String,
     val opening: String,
     val untitled: String,
+    val myList: String,
+    val addList: String,
+    val inList: String,
+    val listEmpty: String,
+    val seen: String,
+    val markSeen: String,
+    val resume: String,
+    val download: String,
+    val downloaded: String,
+    val noDownload: String,
+    val allFilms: String,
+    val info: String,
+    val dubShort: String,
+    val subShort: String,
+    private val leftForm: (String) -> String,
+    private val becauseForm: (String) -> String,
+    private val loadingForm: (Int) -> String,
     private val minutes: String,
     private val hours: String,
     private val dub: String,
@@ -52,6 +69,13 @@ class CatalogWords(
     fun title(movie: Movie): String = if (movie.nameless) untitled else movie.title
 
     fun runtime(min: Int): String = if (min < 60) "$min $minutes" else "${min / 60} $hours ${min % 60} $minutes"
+
+    /** "1 h 12 min left". */
+    fun left(ms: Long): String = leftForm(runtime((ms / 60_000L).toInt().coerceAtLeast(1)))
+
+    fun because(title: String): String = becauseForm(title)
+
+    fun loading(percent: Int): String = loadingForm(percent)
 
     fun decade(key: String): String = decadeForm(key)
 
@@ -91,6 +115,9 @@ class CatalogWords(
             sortNewest = "Recently added", sortRating = "Best rated", sortYear = "Year", sortTitle = "Title A to Z",
             nothing = "No film matches. Try fewer filters.", failed = "The catalog could not be reached. Check your connection.",
             retry = "Try again", noVideo = "This film has no video in the channel yet.", opening = "Opening…", untitled = "Unknown film",
+            myList = "My list", addList = "Add to my list", inList = "In my list", listEmpty = "Your list is empty. Press + on a film to keep it here.", seen = "Watched", markSeen = "Mark as watched", resume = "Resume", download = "Download", downloaded = "Downloaded", noDownload = "This film cannot be downloaded.", allFilms = "All films", info = "Info",
+            dubShort = "FA", subShort = "FA SUB",
+            leftForm = { "$it left" }, becauseForm = { "Because you watched $it" }, loadingForm = { "Downloading $it%" },
             minutes = "min", hours = "h", dub = "Persian dub", sub = "Persian subtitles",
             decadeForm = { if (it == "classic") "Classics" else it }, countForm = { if (it == 1) "1 film" else "$it films" },
         )
@@ -104,6 +131,9 @@ class CatalogWords(
             sortNewest = "Neu hinzugefügt", sortRating = "Beste Bewertung", sortYear = "Jahr", sortTitle = "Titel A bis Z",
             nothing = "Kein Film passt dazu. Versuch es mit weniger Filtern.", failed = "Der Katalog ist nicht erreichbar. Prüfe deine Verbindung.",
             retry = "Erneut versuchen", noVideo = "Für diesen Film gibt es noch kein Video im Kanal.", opening = "Wird geöffnet…", untitled = "Unbekannter Film",
+            myList = "Meine Liste", addList = "Zur Liste hinzufügen", inList = "In meiner Liste", listEmpty = "Deine Liste ist leer. Drück bei einem Film auf +, um ihn hier zu merken.", seen = "Gesehen", markSeen = "Als gesehen markieren", resume = "Fortsetzen", download = "Herunterladen", downloaded = "Heruntergeladen", noDownload = "Dieser Film kann nicht heruntergeladen werden.", allFilms = "Alle Filme", info = "Info",
+            dubShort = "FA", subShort = "FA UT",
+            leftForm = { "noch $it" }, becauseForm = { "Weil du $it gesehen hast" }, loadingForm = { "Lädt $it %" },
             minutes = "Min.", hours = "Std.", dub = "Persisch synchronisiert", sub = "Persische Untertitel",
             decadeForm = { if (it == "classic") "Klassiker" else it.removeSuffix("s") + "er" }, countForm = { if (it == 1) "1 Film" else "$it Filme" },
         )
@@ -117,6 +147,9 @@ class CatalogWords(
             sortNewest = "تازه اضافه‌شده", sortRating = "بهترین امتیاز", sortYear = "سال", sortTitle = "نام فیلم",
             nothing = "فیلمی پیدا نشد. فیلترها را کمتر کنید.", failed = "کاتالوگ در دسترس نیست. اتصال اینترنت را بررسی کنید.",
             retry = "تلاش دوباره", noVideo = "این فیلم هنوز ویدئویی در کانال ندارد.", opening = "در حال باز کردن…", untitled = "فیلم ناشناس",
+            myList = "لیست من", addList = "افزودن به لیست من", inList = "در لیست من", listEmpty = "لیست شما خالی است. روی فیلم‌ها دکمه‌ی + را بزنید تا اینجا بمانند.", seen = "دیده‌شده", markSeen = "علامت دیده‌شده", resume = "ادامه", download = "دانلود", downloaded = "دانلود شده", noDownload = "این فیلم قابل دانلود نیست.", allFilms = "همه‌ی فیلم‌ها", info = "اطلاعات",
+            dubShort = "دوبله", subShort = "زیرنویس",
+            leftForm = { "$it مانده" }, becauseForm = { "چون «$it» را دیدی" }, loadingForm = { "در حال دانلود $it٪" },
             minutes = "دقیقه", hours = "ساعت و", dub = "دوبله‌ی فارسی", sub = "زیرنویس فارسی",
             decadeForm = { if (it == "classic") "کلاسیک" else "دهه‌ی " + it.removeSuffix("s") }, countForm = { "$it فیلم" },
         )
