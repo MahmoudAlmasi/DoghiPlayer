@@ -310,6 +310,9 @@ val generateBuildInfo = tasks.register("generateBuildInfo") {
             |    // No store tells this app about updates either (Google Play's in-app updates are Android's).
             |    const val STORE_UPDATES = false
             |    const val SUPPORT_ENABLED = true
+            |    // Android's -PtmBrand; this app always goes by the original name.
+            |    const val BRAND_NAME = "TMPlayer"
+            |    const val BRAND_SOURCE = "https://github.com/dracu-lah/TMPlayer"
             $keyLines|}
             |""".trimMargin(),
         )
@@ -376,6 +379,8 @@ val androidScreensForIos = tasks.register<Sync>("androidScreensForIos") {
         exclude("com/tmplayer/data/SelfInstaller.kt")
     }
     // The build flavour without Google's services, the one iOS matches (no Cast, no SMS consent).
+    // Android's stand-in for a renamed build's own mark (App.kt installs it): nothing here.
+    from(rootProject.layout.projectDirectory.dir("app/src/nodoghi/java"))
     from(rootProject.layout.projectDirectory.dir("app/src/nocast/java")) {
         // Its CastBuild names Android's cast support; iOS has its own no-cast pieces (src/iosMain).
         exclude("com/tmplayer/cast/**")
