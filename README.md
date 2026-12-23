@@ -1,6 +1,6 @@
 # DoghiPlayer
 
-DoghiPlayer is an Android app that plays videos from Telegram, on the TV and on the phone. Playback starts before the download finishes.
+DoghiPlayer is a dedicated player for Telegram, on Android.
 
 It is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/) (محمود الماسی) and is a modified version of [TMPlayer](https://github.com/dracu-lah/TMPlayer) by Nevil Krishna K, who wrote the player itself.
 
