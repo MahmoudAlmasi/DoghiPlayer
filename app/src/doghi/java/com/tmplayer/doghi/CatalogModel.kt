@@ -115,6 +115,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         genreAsked.clear()
         films.clear()
         loadHome()
+        translateMyList()
         if (CatalogPage.Browse in pages) search(filter, wait = false)
         pages.filterIsInstance<CatalogPage.Film>().forEach { loadFilm(it.id) }
     }
@@ -241,9 +242,26 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
 
     fun toggleMyList(movie: Movie) {
         myList = if (inMyList(movie)) myList.filterNot { it.id == movie.id } else listOf(movie) + myList
+        writeMyList()
+    }
+
+    private fun writeMyList() {
         val json = JSONArray()
         myList.forEach { json.put(SomiJson.keep(it)) }
         mine.edit().putString(LIST, json.toString()).apply()
+    }
+
+    /** The kept films carry the names they had when they were added: read again in the language now. */
+    private fun translateMyList() {
+        val asked = lang
+        viewModelScope.launch {
+            for (film in myList) {
+                val now = detailOf(film.id)?.movie ?: continue
+                if (asked != lang) return@launch
+                myList = myList.map { if (it.id == now.id) now else it }
+            }
+            writeMyList()
+        }
     }
 
     fun isSeen(movie: Movie): Boolean = said[movie.id] ?: (movie.id in finished)
