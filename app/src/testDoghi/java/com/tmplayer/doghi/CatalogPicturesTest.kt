@@ -7,9 +7,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.lifecycle.ViewModelProvider
 import com.tmplayer.data.FormFactor
 import com.tmplayer.data.ResumeRecord
@@ -30,12 +38,15 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 /**
  * The catalog's pages drawn with the live catalog, on a television and a phone. It needs the
  * network, so it runs only when the APK workflow is started with "pictures" on. The pictures go to
  * `build/device-test/review/doghi-<device>-<page>.jpg`.
  */
+@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CatalogPicturesTest {
@@ -71,20 +82,30 @@ class CatalogPicturesTest {
                 }
             }
         }
-        settle { model.home is Load.Ready }
+        if (tv) remoteInHand()
+        settle("home") { model.home is Load.Ready && model.facets.genres.isNotEmpty() }
         picture(device, "home")
-        rule.runOnUiThread { model.homeScroll.requestScrollToItem(3) }
-        settle { true }
+        if (tv) {
+            // Down the page the way a viewer goes: the remote itself.
+            repeat(3) { press(Key.DirectionDown) }
+        } else {
+            rule.runOnUiThread { model.homeScroll.requestScrollToItem(3) }
+        }
+        settle("rows") { true }
         picture(device, "rows")
-        rule.runOnUiThread { model.homeScroll.requestScrollToItem(7) }
-        settle { model.genreRows.isNotEmpty() }
+        if (tv) {
+            repeat(5) { press(Key.DirectionDown) }
+        } else {
+            rule.runOnUiThread { model.homeScroll.requestScrollToItem(7) }
+        }
+        settle("genres") { model.genreRows.isNotEmpty() }
         picture(device, "genres")
         val genre = model.facets.genres.first()
         rule.runOnUiThread { model.openBrowse(MovieFilter(genre = genre, decade = "1990s"), null) }
-        settle { model.results is Load.Ready }
+        settle("browse") { model.results is Load.Ready }
         picture(device, "browse")
         rule.runOnUiThread { model.openFilm((model.home as Load.Ready).value.hero.first { it.logo != null }, null) }
-        settle { model.films.values.any { it is Load.Ready } }
+        settle("film") { model.films.values.any { it is Load.Ready } }
         picture(device, "film")
         rule.runOnUiThread {
             model.back()
@@ -94,9 +115,30 @@ class CatalogPicturesTest {
         assertTrue("back on Home", model.page == CatalogPage.Home)
     }
 
+    /** Out of touch mode with the window in front, so the remote's focus works as on a television. */
+    private fun remoteInHand() {
+        val root = rule.activity.window.decorView.parent
+        val flag = Boolean::class.javaPrimitiveType
+        ReflectionHelpers.callInstanceMethod<Any>(root, "ensureTouchMode", ClassParameter.from(flag, false))
+        ReflectionHelpers.callInstanceMethod<Any>(root, "windowFocusChanged", ClassParameter.from(flag, true))
+        rule.waitForIdle()
+    }
+
+    private fun press(key: Key) {
+        rule.onRoot().performKeyInput { pressKey(key) }
+        rule.waitForIdle()
+        Thread.sleep(300)
+        rule.waitForIdle()
+    }
+
     /** Waits for the catalog, then gives the pictures time to come and be drawn. */
-    private fun settle(ready: () -> Boolean) {
-        rule.waitUntil(60_000L) { ready() }
+    private fun settle(what: String, ready: () -> Boolean) {
+        try {
+            rule.waitUntil(60_000L) { ready() }
+        } catch (e: ComposeTimeoutException) {
+            layout("stuck", what)
+            throw AssertionError("$what: first row ${model.homeScroll.firstVisibleItemIndex}, genres ${model.facets.genres.size}, rows ${model.genreRows.size}", e)
+        }
         repeat(20) {
             Thread.sleep(250)
             rule.mainClock.advanceTimeBy(250)
@@ -105,12 +147,26 @@ class CatalogPicturesTest {
     }
 
     private fun picture(device: String, page: String) {
+        layout(device, page)
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
-        val file = File("../build/device-test/review/doghi-$device-$page.jpg").absoluteFile
-        file.parentFile?.mkdirs()
-        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
-        assertTrue("$page written", file.length() > 0)
+        file("doghi-$device-$page.jpg").outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }
     }
+
+    /** Where every text on the page stands, and which one the remote is on, as plain lines. */
+    private fun layout(device: String, page: String) {
+        val lines = rule.onAllNodes(SemanticsMatcher("all") { true }).fetchSemanticsNodes().mapNotNull { node ->
+            val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" | ") { it.text }
+                ?: node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" | ")
+                ?: return@mapNotNull null
+            val box = node.boundsInRoot
+            val focused = if (node.config.getOrNull(SemanticsProperties.Focused) == true) "FOCUS " else ""
+            "${box.left.toInt()},${box.top.toInt()} ${box.width.toInt()}x${box.height.toInt()} $focused${text.take(70)}"
+        }
+        file("doghi-$device-$page.txt").writeText(lines.joinToString("\n"))
+    }
+
+    private fun file(name: String): File =
+        File("../build/device-test/review/$name").absoluteFile.also { it.parentFile?.mkdirs() }
 
     @Test
     @Config(sdk = [35], qualifiers = "w960dp-h540dp-land-television-night-mdpi")

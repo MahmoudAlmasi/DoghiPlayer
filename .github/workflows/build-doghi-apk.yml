@@ -70,6 +70,11 @@ jobs:
         if: inputs.pictures
         run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.CatalogPicturesTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
 
+      - name: Print the pages' layout
+        if: always() && inputs.pictures
+        run: |
+          for f in build/device-test/review/doghi-*.txt; do echo "##### $(basename "$f")"; cat "$f"; echo; done
+
       - name: Upload the pictures
         if: always() && inputs.pictures
         uses: actions/upload-artifact@v4
