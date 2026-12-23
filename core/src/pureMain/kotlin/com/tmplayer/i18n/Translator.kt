@@ -107,7 +107,8 @@ object Translator {
     }
 
     /** A catalog's JSON as dotted keys to message text. */
-    fun parse(json: String): Map<String, String> = parseCatalog(json)
+    fun parse(json: String): Map<String, String> =
+        parseCatalog(json).let { all -> if (Brand.renamed) all.mapValues { Brand.applyTo(it.value) } else all }
 
     /** Copied on write, so a reader on another thread never sees it half changed. */
     @Volatile

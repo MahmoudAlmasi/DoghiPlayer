@@ -78,6 +78,19 @@ val supportEnabled: Boolean = when (val flag = (findProperty("tmSupport") as Str
     else -> throw GradleException("-PtmSupport must be on or off, not '$flag'")
 }
 
+// The DoghiPlayer build, a renamed fork, switched on by its workflow (build-doghi-apk.yml):
+//
+//     ./gradlew :app:assembleDebug -PtmBrand=doghi
+//
+// It takes its name, TV banner and splash from src/doghi/res, puts its name into the UI text (Brand
+// in :core) and never asks for TMPlayer's releases, which are another app with another id and key.
+// Off, which is every other build, nothing changes.
+val doghiBuild: Boolean = when (val brand = (findProperty("tmBrand") as String?)?.trim()?.lowercase()) {
+    null, "" -> false
+    "doghi" -> true
+    else -> throw GradleException("-PtmBrand must be doghi, not '$brand'")
+}
+
 // libVLC as a second engine (PR2), with the system player and mpv beside it: off in every build
 // since 2026-12-12 (user: "remove vlc from next releases"), so the player offers only Auto, HW and
 // SW and no build carries libVLC's 20 to 24 MB per architecture. The code stays and still compiles
@@ -259,7 +272,13 @@ android {
         // The update check and the APK install that follows it, off in the F-Droid build (see
         // fdroidBuild above): F-Droid is what updates that build. Off in the Play build too (see
         // playBuild above): Play updates that one on its own.
-        buildConfigField("boolean", "UPDATE_CHECK", "${!fdroidBuild && !playBuild}")
+        buildConfigField("boolean", "UPDATE_CHECK", "${!fdroidBuild && !playBuild && !doghiBuild}")
+        buildConfigField("String", "BRAND_NAME", if (doghiBuild) "\"DoghiPlayer\"" else "\"TMPlayer\"")
+        buildConfigField(
+            "String",
+            "BRAND_SOURCE",
+            if (doghiBuild) "\"https://github.com/MahmoudAlmasi/DoghiPlayer\"" else "\"https://github.com/dracu-lah/TMPlayer\"",
+        )
         // True in the Play build only (it carries the reviewer demo); no in-app update library.
         buildConfigField("boolean", "STORE_UPDATES", "$playBuild")
 
@@ -418,6 +437,10 @@ android {
     sourceSets.getByName("preview").res.directories += "src/preview/label"
     sourceSets.getByName("promo").res.directories += if (project.hasProperty("promoShots")) "src/promo/shots-label" else "src/promo/label"
 
+    if (doghiBuild) {
+        sourceSets.getByName("debug").res.directories += "src/doghi/res"
+        sourceSets.getByName("release").res.directories += "src/doghi/res"
+    }
     if (fdroidBuild) {
         sourceSets.getByName("release").manifest.srcFile("src/fdroid/AndroidManifest.xml")
     }

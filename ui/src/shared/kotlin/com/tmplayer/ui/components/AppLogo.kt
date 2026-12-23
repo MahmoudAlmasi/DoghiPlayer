@@ -132,7 +132,7 @@ fun BrandBadge(modifier: Modifier = Modifier) {
 }
 
 /** The app's name beside its mark. A brand, never translated. */
-const val BRAND_NAME = "TMPlayer"
+val BRAND_NAME: String get() = com.tmplayer.i18n.Brand.name
 
 /**
  * How large a [BrandLockup] is drawn: the mark's side, the name's type to go with it, and the

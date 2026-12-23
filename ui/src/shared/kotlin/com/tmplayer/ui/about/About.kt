@@ -21,8 +21,8 @@ object About {
 
     val WARRANTY: String get() = L.aboutWarranty
 
-    const val SOURCE = "https://github.com/dracu-lah/TMPlayer"
-    const val NOTICES_ONLINE = "$SOURCE/blob/main/THIRD_PARTY_NOTICES.md"
+    val SOURCE: String get() = com.tmplayer.i18n.Brand.source
+    val NOTICES_ONLINE: String get() = "$SOURCE/blob/main/THIRD_PARTY_NOTICES.md"
     const val PRIVACY = "https://tmplayer.org/privacy/"
     const val LEGAL = "https://tmplayer.org/legal/"
     const val EMAIL = "hello@tmplayer.org"
@@ -139,13 +139,23 @@ object About {
     ): List<Group> = listOfNotNull(
         Group(
             L.aboutLicence,
-            listOf(
+            listOfNotNull(
                 Link(L.aboutSourceCode, L.aboutSourceCodeDetail, SOURCE),
                 Link(
                     L.aboutCorrespondingSource,
                     L.aboutCorrespondingSourceDetail,
                     releaseUrl(version),
                 ),
+                // GPL-3 section 5(a): a modified version says that it is one, and of what.
+                if (com.tmplayer.i18n.Brand.renamed) {
+                    Link(
+                        com.tmplayer.i18n.Brand.ORIGINAL,
+                        "${com.tmplayer.i18n.Brand.name} is a modified version of TMPlayer by Nevil Krishna K", // i18n-ok: credit
+                        com.tmplayer.i18n.Brand.ORIGINAL_SOURCE,
+                    )
+                } else {
+                    null
+                },
             ),
         ),
         Group(
@@ -162,7 +172,7 @@ object About {
                 Link(L.aboutEmail, EMAIL, "mailto:$EMAIL"),
                 Link(L.aboutTelegramChannel, L.aboutTelegramChannelDetail, "https://t.me/tmplayer_chat/1376", Service.Telegram),
                 Link(L.aboutTelegramGroup, L.aboutTelegramGroupDetail, "https://t.me/tmplayer_chat", Service.Telegram),
-                Link("GitHub Discussions", L.aboutDiscussionsDetail, "$SOURCE/discussions"),
+                Link("GitHub Discussions", L.aboutDiscussionsDetail, "${com.tmplayer.i18n.Brand.ORIGINAL_SOURCE}/discussions"),
                 // Moved here (and to Settings' language picker) from the tour's first page.
                 Link(L.onboardingHelpTranslate, L.onboardingHelpTranslateBody, com.tmplayer.ui.onboarding.Onboarding.TRANSLATE_URL),
             ),

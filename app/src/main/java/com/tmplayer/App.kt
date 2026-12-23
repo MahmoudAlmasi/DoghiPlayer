@@ -48,6 +48,9 @@ class App : Application() {
         // Before that: two crashes in a row soon after opening make this start a safe one (SafeMode).
         com.tmplayer.data.SafeMode.watch(this)
         val safe = com.tmplayer.data.SafeMode.active
+        // This build's name, before anything reads the UI text (-PtmBrand).
+        com.tmplayer.i18n.Brand.name = BuildConfig.BRAND_NAME
+        com.tmplayer.i18n.Brand.source = BuildConfig.BRAND_SOURCE
         // First of all, so a crash anywhere below is written down for the next start to offer.
         CrashReports.watch(this)
         // Before anything reads them: a television trades looks for speed (see [Motion.television]).
