@@ -34,7 +34,7 @@ data class Movie(
     val nameless: Boolean get() = title.isBlank() || HASH.matches(title)
 
     private companion object {
-        val HASH = Regex("[0-9a-f]{32,64}")
+        val HASH = Regex("[0-9a-f]{32,64}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", RegexOption.IGNORE_CASE)
     }
 }
 

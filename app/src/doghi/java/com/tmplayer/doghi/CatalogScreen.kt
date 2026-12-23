@@ -236,7 +236,7 @@ private fun FlowBar(sizes: CatalogSizes, content: @Composable () -> Unit) {
     FlowRow(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = sizes.side, vertical = if (sizes.tv) 16.dp else 10.dp)
+            .padding(horizontal = sizes.side, vertical = if (sizes.tv) Tv.SafeV else 10.dp)
             .focusGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -512,7 +512,7 @@ private fun FilmPage(
             Box(Modifier.fillMaxWidth()) {
                 ArtOver(model, film.backdrop, Modifier.matchParentSize())
                 Column(
-                    Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = sizes.side).padding(top = 12.dp, bottom = 16.dp),
+                    Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = sizes.side).padding(top = if (sizes.tv) Tv.SafeV else 12.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Pill(words.back, model::back, icon = TmIcons.ArrowBack, iconOnly = true)
