@@ -1,9 +1,11 @@
 package com.tmplayer.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -33,6 +35,11 @@ import com.tmplayer.ui.theme.Tone
  */
 @Composable
 fun LogoMark(size: Dp, modifier: Modifier = Modifier, progress: () -> Float = { RESTING }) {
+    // A renamed build's picture has no bar to move, so it stands still.
+    AppLogo.picture?.let { picture ->
+        Image(picture(), contentDescription = BRAND_NAME, modifier = modifier.size(size).clip(LogoSquircleShape))
+        return
+    }
     val accent = Tone.accent
     Canvas(modifier.size(size).semantics { contentDescription = BRAND_NAME }) {
         val u = this.size.width / VIEWPORT

@@ -14,7 +14,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -32,6 +34,14 @@ import com.tmplayer.ui.theme.Tone
  * icon and its sign in pane). Drawn with `Image`, never `Icon`, which would tint it flat.
  */
 object AppLogo {
+
+    /** A renamed build's own picture in place of [Mark], set once at start-up; null draws [Mark]. */
+    @kotlin.concurrent.Volatile
+    var picture: (@Composable () -> Painter)? = null
+
+    /** What the app draws as its tile: [picture] when this build has one, else [Mark]. */
+    @Composable
+    fun painter(): Painter = picture?.invoke() ?: rememberVectorPainter(Mark)
 
     val Mark: ImageVector by lazy {
         ImageVector.Builder(
@@ -185,7 +195,7 @@ fun BrandLockup(
                     mark(size.mark)
                 } else {
                     Image(
-                        AppLogo.Mark,
+                        AppLogo.painter(),
                         contentDescription = null,
                         modifier = Modifier.size(size.mark).clip(LogoSquircleShape),
                     )

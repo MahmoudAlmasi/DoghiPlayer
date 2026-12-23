@@ -82,7 +82,7 @@ val supportEnabled: Boolean = when (val flag = (findProperty("tmSupport") as Str
 //
 //     ./gradlew :app:assembleDebug -PtmBrand=doghi
 //
-// It takes its name, TV banner and splash from src/doghi/res, puts its name into the UI text (Brand
+// It takes its name, icon, TV banner and splash from src/doghi/res, puts its name into the UI text (Brand
 // in :core) and never asks for TMPlayer's releases, which are another app with another id and key.
 // Off, which is every other build, nothing changes.
 val doghiBuild: Boolean = when (val brand = (findProperty("tmBrand") as String?)?.trim()?.lowercase()) {
@@ -440,7 +440,10 @@ android {
     if (doghiBuild) {
         sourceSets.getByName("debug").res.directories += "src/doghi/res"
         sourceSets.getByName("release").res.directories += "src/doghi/res"
+        sourceSets.getByName("main").res.directories += "src/doghi/mark"
     }
+    // The mark the app draws of itself: the dog in the DoghiPlayer build, nothing of its own elsewhere.
+    sourceSets.getByName("main").kotlin.directories += if (doghiBuild) "src/doghi/java" else "src/nodoghi/java"
     if (fdroidBuild) {
         sourceSets.getByName("release").manifest.srcFile("src/fdroid/AndroidManifest.xml")
     }
