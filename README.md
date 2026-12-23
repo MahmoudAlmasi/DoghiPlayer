@@ -2,12 +2,14 @@
 
 DoghiPlayer is a dedicated player for Telegram, on Android.
 
-It is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/) (محمود الماسی) and is a modified version of [TMPlayer](https://github.com/dracu-lah/TMPlayer) by Nevil Krishna K, who wrote the player itself.
+It is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/) and is a modified version of [TMPlayer](https://github.com/dracu-lah/TMPlayer) by Nevil Krishna K, who wrote the player itself.
 
 ## What is different from TMPlayer
 
-- Its own name, icon, TV banner and splash screen
 - A GitHub Actions workflow that builds the APK: [build-doghi-apk.yml](.github/workflows/build-doghi-apk.yml)
+- Its own application id, so it installs next to TMPlayer
+
+In progress: its own name, icon, TV banner and splash screen ([#1](https://github.com/MahmoudAlmasi/DoghiPlayer/pull/1)). Until then the app still shows the name and icon of TMPlayer.
 
 Supported devices, installation and building from source are described in the [original TMPlayer README](README-TMPlayer.md). To support the author of the player, see the [TMPlayer project](https://github.com/dracu-lah/TMPlayer).
 

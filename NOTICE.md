@@ -3,7 +3,7 @@
 DoghiPlayer is a modified version of TMPlayer.
 
 - Original work: TMPlayer, Copyright (C) 2026 Nevil Krishna K, https://github.com/dracu-lah/TMPlayer
-- Modified by: Mahmoud Almasi (محمود الماسی), https://mahmoudalmasi.github.io/
+- Modified by: Mahmoud Almasi, https://mahmoudalmasi.github.io/
 - Modified since: 22 December 2026
 - Changes made in this version: Copyright (C) 2026 Mahmoud Almasi
 
