@@ -350,7 +350,7 @@ fun FilmRow(
     sizes: CatalogSizes,
     onAll: (() -> Unit)? = null,
 ) {
-    Column(Modifier.fillMaxWidth().padding(top = 22.dp)) {
+    Column(Modifier.pageRow().fillMaxWidth().padding(top = 22.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             RowTitle(title, sizes, Modifier.weight(1f))
             // On a television the row's last card does this, where the remote passes anyway.

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       pictures:
-        description: "Also draw the catalog's pages (slower)"
+        description: "Only test the catalog and draw its pages: no APK"
         type: boolean
         default: false
       films:
@@ -82,7 +82,7 @@ jobs:
       # One key for every build, so a new one installs over the last and keeps the sign in. The secret is
       # "password:keystore in base64", alias doghi. Without it each build is signed by a key of its own.
       - name: Write the signing key
-        if: ${{ !inputs.films }}
+        if: ${{ !inputs.films && !inputs.pictures }}
         env:
           DOGHI_KEY: ${{ secrets.DOGHI_KEY }}
         run: |
@@ -97,13 +97,13 @@ jobs:
       # The release build: shrunk, compiled ahead of time and not debuggable. A debug APK opened Home four
       # times slower on a weak television and was twice the size.
       - name: Build the APKs
-        if: ${{ !inputs.films }}
+        if: ${{ !inputs.films && !inputs.pictures }}
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleRelease -PtmVersionName="$VERSION" -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi --stacktrace
 
       - name: Name the APKs after this build
-        if: ${{ !inputs.films }}
+        if: ${{ !inputs.films && !inputs.pictures }}
         run: |
           ls -la app/build/outputs/apk/release
           # The updater goes by the end of the name (UpdateFeed.keyFor), a person by its beginning.
@@ -119,21 +119,21 @@ jobs:
           done
 
       - name: Upload the television's APK
-        if: ${{ !inputs.films }}
+        if: ${{ !inputs.films && !inputs.pictures }}
         uses: actions/upload-artifact@v4
         with:
           name: DoghiPlayer-TV-${{ github.run_number }}
           path: DoghiPlayer-TV-*.apk
 
       - name: Upload the tablet's and phone's APK
-        if: ${{ !inputs.films }}
+        if: ${{ !inputs.films && !inputs.pictures }}
         uses: actions/upload-artifact@v4
         with:
           name: DoghiPlayer-Tablet-${{ github.run_number }}
           path: DoghiPlayer-Tablet-*.apk
 
       - name: Upload the crash report mapping
-        if: ${{ !inputs.films }}
+        if: ${{ !inputs.films && !inputs.pictures }}
         uses: actions/upload-artifact@v4
         with:
           name: mapping-${{ github.run_number }}
@@ -143,7 +143,7 @@ jobs:
       # The notes are .github/doghi-release-notes.txt, one "- " line for each change people will notice: the
       # window of the update lists them. Without the key it stays a draft, which no app is offered.
       - name: Publish the version
-        if: ${{ inputs.release && !inputs.films }}
+        if: ${{ inputs.release && !inputs.films && !inputs.pictures }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

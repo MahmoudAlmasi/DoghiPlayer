@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
@@ -118,7 +119,6 @@ import com.tmplayer.ui.components.IndeterminateSpinner
 import com.tmplayer.ui.components.isTouch
 import com.tmplayer.ui.components.LocalBottomChrome
 import com.tmplayer.ui.components.pressable
-import com.tmplayer.ui.components.StillWhenVisible
 import com.tmplayer.ui.components.TouchPullRefresh
 import com.tmplayer.ui.components.TvSearchField
 import com.tmplayer.ui.components.rememberVoiceSearch
@@ -215,8 +215,8 @@ fun CatalogScreen(
         val page: @Composable (CatalogPage) -> Unit = { shown ->
             when (shown) {
                 CatalogPage.Home -> HomePage(model, shell, continueWatching, onResume)
-                CatalogPage.MyList -> StillWhenVisible(sizes.tv) { MyListPage(model, shell) }
-                CatalogPage.Browse -> StillWhenVisible(sizes.tv) { BrowsePage(model, words, sizes) }
+                CatalogPage.MyList -> MyListPage(model, shell)
+                CatalogPage.Browse -> BrowsePage(model, words, sizes)
                 is CatalogPage.Film -> FilmPage(model, shown.id, shell, settings, continueWatching)
             }
         }
@@ -299,12 +299,12 @@ private fun HomePage(model: CatalogModel, shell: Shell, continueWatching: List<R
         withFrameNanos { }
         runCatching { first.requestFocus() }
     }
-    val rows: @Composable () -> Unit = {
-        LazyColumn(state = model.homeScroll, contentPadding = PaddingValues(bottom = footRoom()), modifier = Modifier.fillMaxSize()) {
+    val rows: @Composable (Modifier) -> Unit = { page ->
+        LazyColumn(state = model.homeScroll, contentPadding = PaddingValues(bottom = footRoom()), modifier = page.fillMaxSize()) {
             when (home) {
                 Load.Waiting -> item(key = "wait") { HomeGhost(shell, model) }
                 Load.Failed -> item(key = "failed") {
-                    Column(Modifier.pageInsets()) {
+                    Column(Modifier.pageRow(Stand.Head).pageInsets()) {
                         TopBar(model, shell)
                         Notice(words.failed, words.retry, model::loadHome, Modifier.padding(top = 80.dp))
                     }
@@ -323,7 +323,7 @@ private fun HomePage(model: CatalogModel, shell: Shell, continueWatching: List<R
             runCatching { first.requestFocus() }
         }
     }
-    if (sizes.tv) RemotePage(model.homeScroll, tv = true, rows) else TouchPullRefresh(isRefreshing = model.refreshing, onRefresh = model::refresh, modifier = Modifier.fillMaxSize()) { rows() }
+    if (sizes.tv) RemotePage(model.homeScroll, tv = true, rows) else TouchPullRefresh(isRefreshing = model.refreshing, onRefresh = model::refresh, modifier = Modifier.fillMaxSize()) { rows(Modifier) }
 }
 
 private fun LazyListScope.homeRows(
@@ -337,11 +337,11 @@ private fun LazyListScope.homeRows(
     val words = shell.words
     val sizes = shell.sizes
     item(key = "hero") {
-        if (films.hero.isNotEmpty()) Hero(model, films.hero, shell, first) else Box(Modifier.pageInsets()) { TopBar(model, shell) }
+        if (films.hero.isNotEmpty()) Hero(model, films.hero, shell, first) else Box(Modifier.pageRow(Stand.Head).pageInsets()) { TopBar(model, shell) }
     }
     if (continueWatching.isNotEmpty()) {
         item(key = "continue") {
-            Column(Modifier.fillMaxWidth().padding(top = 22.dp)) {
+            Column(Modifier.pageRow().fillMaxWidth().padding(top = 22.dp)) {
                 RowTitle(words.continueWatching, sizes)
                 CatalogRow(sizes, state = model.rowScroll("continue")) {
                     items(continueWatching, key = { "${it.chatId}:${it.messageId}" }) { record ->
@@ -426,7 +426,7 @@ private fun TopBar(model: CatalogModel, shell: Shell, modifier: Modifier = Modif
 
 @Composable
 private fun PillRow(sizes: CatalogSizes, top: Dp = 16.dp, content: LazyListScope.() -> Unit) {
-    CatalogRow(sizes, Modifier.padding(top = top), gap = 8.dp, content = content)
+    CatalogRow(sizes, Modifier.pageRow().padding(top = top), gap = 8.dp, content = content)
 }
 
 /** Home before its first answer: the shapes of what is coming. */
@@ -434,7 +434,7 @@ private fun PillRow(sizes: CatalogSizes, top: Dp = 16.dp, content: LazyListScope
 private fun HomeGhost(shell: Shell, model: CatalogModel) {
     val sizes = shell.sizes
     val pulse = rememberPulse()
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.pageRow(Stand.Head).fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(sizes.hero)) {
             Column(
                 Modifier.align(if (sizes.wide) Alignment.BottomStart else Alignment.BottomCenter).padding(horizontal = sizes.side, vertical = 40.dp),
@@ -485,7 +485,7 @@ private fun Hero(model: CatalogModel, films: List<Movie>, shell: Shell, first: F
             delay(HERO_MS)
             index = (shown + 1) % films.size
         }
-        Box(Modifier.fillMaxWidth().height(sizes.hero)) {
+        Box(Modifier.pageRow(Stand.Head).fillMaxWidth().height(sizes.hero)) {
             Box(Modifier.fillMaxSize().onFocusChanged { held = it.hasFocus }) {
                 HeroFilm(model, films[shown], shell, first) { step -> index = (shown + step + films.size) % films.size }
             }
@@ -635,15 +635,17 @@ private fun MyListPage(model: CatalogModel, shell: Shell) {
         withFrameNanos { }
         runCatching { back.requestFocus() }
     }
-    LazyVerticalGrid(
+    val scroll = rememberLazyGridState()
+    RemotePage(scroll, sizes.tv) { page -> LazyVerticalGrid(
         columns = GridCells.Adaptive(if (sizes.wide) sizes.poster else 104.dp),
+        state = scroll,
         contentPadding = PaddingValues(start = sizes.side, end = sizes.side, top = if (sizes.tv) Tv.SafeV else 12.dp, bottom = footRoom()),
         horizontalArrangement = Arrangement.spacedBy(sizes.gap),
         verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier.fillMaxSize().pageInsets(),
+        modifier = page.fillMaxSize().pageInsets(),
     ) {
         item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.pageRow(Stand.Card), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (sizes.tv) Pill(shell.words.back, model::back, Modifier.focusRequester(back), icon = TmIcons.ArrowBack, iconOnly = true)
                 Text(shell.words.myList, color = Tone.text, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             }
@@ -651,9 +653,9 @@ private fun MyListPage(model: CatalogModel, shell: Shell) {
         if (model.myList.isEmpty()) {
             item(key = "none", span = { GridItemSpan(maxLineSpan) }) { Notice(shell.words.listEmpty, null, {}, Modifier.padding(top = 60.dp)) }
         } else {
-            items(model.myList, key = { it.id }) { film -> PosterCard(model, film, shell.words, "mine/${film.id}") }
+            items(model.myList, key = { it.id }) { film -> PosterCard(model, film, shell.words, "mine/${film.id}", Modifier.pageRow(Stand.Card)) }
         }
-    }
+    } }
 }
 
 @Composable
@@ -694,16 +696,16 @@ private fun BrowsePage(model: CatalogModel, words: CatalogWords, sizes: CatalogS
         }
     }
     LaunchedEffect(nearEnd, results) { if (nearEnd) model.more() }
-    LazyVerticalGrid(
+    RemotePage(model.gridScroll, sizes.tv) { page -> LazyVerticalGrid(
         columns = GridCells.Adaptive(if (sizes.wide) sizes.poster else 104.dp),
         state = model.gridScroll,
         contentPadding = PaddingValues(start = sizes.side, end = sizes.side, top = if (sizes.tv) Tv.SafeV else 12.dp, bottom = footRoom()),
         horizontalArrangement = Arrangement.spacedBy(sizes.gap),
         verticalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier.fillMaxSize().pageInsets(),
+        modifier = page.fillMaxSize().pageInsets(),
     ) {
         item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.pageRow(Stand.Card), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Pill(words.back, model::back, icon = TmIcons.ArrowBack, iconOnly = true)
                 SearchBox(filter.query, words.searchHint, sizes.tv, Modifier.weight(1f).focusRequester(field)) { text ->
                     model.search(model.filter.copy(query = text), wait = true)
@@ -711,10 +713,10 @@ private fun BrowsePage(model: CatalogModel, words: CatalogWords, sizes: CatalogS
             }
         }
         item(key = "filters", span = { GridItemSpan(maxLineSpan) }) {
-            Filters(filter, words) { open = it }
+            Box(Modifier.pageRow(Stand.Card)) { Filters(filter, words) { open = it } }
         }
         item(key = "count", span = { GridItemSpan(maxLineSpan) }) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.pageRow(Stand.Card), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val total = (results as? Load.Ready)?.value?.total
                 Text(if (total != null) words.count(total) else "", color = Tone.muted, style = MaterialTheme.typography.bodyMedium)
                 if (filter.narrowed) {
@@ -725,15 +727,15 @@ private fun BrowsePage(model: CatalogModel, words: CatalogWords, sizes: CatalogS
         when (results) {
             Load.Waiting -> item(key = "wait", span = { GridItemSpan(maxLineSpan) }) { Waiting() }
             Load.Failed -> item(key = "failed", span = { GridItemSpan(maxLineSpan) }) {
-                Notice(words.failed, words.retry, { model.search(model.filter, wait = false) })
+                Notice(words.failed, words.retry, { model.search(model.filter, wait = false) }, Modifier.pageRow(Stand.Card))
             }
             is Load.Ready -> if (results.value.items.isEmpty()) {
                 item(key = "none", span = { GridItemSpan(maxLineSpan) }) { Notice(words.nothing, null, {}) }
             } else {
-                items(results.value.items, key = { it.id }) { film -> PosterCard(model, film, words, "grid/${film.id}") }
+                items(results.value.items, key = { it.id }) { film -> PosterCard(model, film, words, "grid/${film.id}", Modifier.pageRow(Stand.Card)) }
             }
         }
-    }
+    } }
     open?.let { which ->
         val pick: (MovieFilter) -> Unit = { model.search(it, wait = false) }
         val now = model.filter
@@ -835,9 +837,9 @@ private fun FilmPage(model: CatalogModel, id: String, shell: Shell, settings: Se
     val film = detail.movie
     val centred = !sizes.wide
     val scroll = remember { pageListState() }
-    RemotePage(scroll, sizes.tv) { LazyColumn(state = scroll, contentPadding = PaddingValues(bottom = footRoom()), modifier = Modifier.fillMaxSize()) {
+    RemotePage(scroll, sizes.tv) { page -> LazyColumn(state = scroll, contentPadding = PaddingValues(bottom = footRoom()), modifier = page.fillMaxSize()) {
         item(key = "top") {
-            Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.pageRow(Stand.Head).fillMaxWidth()) {
                 ArtOver(model, film.backdrop, Modifier.fillMaxWidth().height(sizes.hero))
                 Column(
                     Modifier.pageInsets().padding(horizontal = sizes.side).padding(top = if (sizes.tv) Tv.SafeV else 8.dp, bottom = 12.dp).fillMaxWidth(),
@@ -870,7 +872,7 @@ private fun FilmPage(model: CatalogModel, id: String, shell: Shell, settings: Se
         }
         if (detail.cast.isNotEmpty()) {
             item(key = "cast") {
-                Column(Modifier.fillMaxWidth().padding(top = 22.dp)) {
+                Column(Modifier.pageRow().fillMaxWidth().padding(top = 22.dp)) {
                     RowTitle(words.cast, sizes)
                     CatalogRow(sizes) {
                         items(detail.cast) { person -> PersonCard(model, person) }
