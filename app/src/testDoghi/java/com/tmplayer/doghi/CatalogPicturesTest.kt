@@ -144,6 +144,8 @@ class CatalogPicturesTest {
 
     /** Waits for the catalog, then gives the pictures time to come and be drawn. */
     private fun settle(what: String, ready: () -> Boolean) {
+        // A scroll asked for just now is laid out first: only then do the rows it shows ask for their films.
+        rule.waitForIdle()
         try {
             rule.waitUntil(60_000L) { ready() }
         } catch (e: ComposeTimeoutException) {
