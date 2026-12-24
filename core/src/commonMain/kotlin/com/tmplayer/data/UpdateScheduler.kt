@@ -33,7 +33,9 @@ interface UpdatePrefs {
  * - On every launch, including the first and before anybody has signed in, [FIRST_CHECK_DELAY_MS]
  *   after the first frame, so a cold start is never slowed by it.
  * - Not more often than every [THROTTLE_MS], by the time of the last check that got an answer. A
- *   failed one writes nothing, so the next launch tries again.
+ *   failed one writes nothing, so the next launch tries again. Nor does one that found a newer
+ *   version: what it found is not kept, so an app closed and opened again within those hours had
+ *   nothing to offer until they were over.
  * - While the app runs, again every [REPEAT_MS]: a TV left on for days still hears of a release.
  * - The Settings button ([checkNow]) ignores the throttle and the skipped version.
  *
@@ -48,6 +50,8 @@ class UpdateScheduler(
     private val now: () -> Long = System::currentTimeMillis,
     private val check: suspend (quiet: Boolean, skipped: String) -> Boolean = Updates::check,
     private val onSkip: () -> Unit = Updates::skip,
+    /** Whether the check just made found a newer version. */
+    private val found: () -> Boolean = { Updates.state.value is UpdateState.Available },
 ) {
 
     /** The launch check and the repeat timer. Runs until its scope is cancelled. */
@@ -75,14 +79,14 @@ class UpdateScheduler(
         // be due again.
         if (last != 0L && at - last < THROTTLE_MS && at >= last) return false
         val answered = check(true, prefs.skippedVersion())
-        if (answered) prefs.setLastCheck(at)
+        if (answered) prefs.setLastCheck(if (found()) 0L else at)
         return answered
     }
 
     /** The Settings button: now, whatever the throttle says, offering a skipped version too. */
     suspend fun checkNow() {
         val at = now()
-        if (check(false, prefs.skippedVersion())) prefs.setLastCheck(at)
+        if (check(false, prefs.skippedVersion())) prefs.setLastCheck(if (found()) 0L else at)
     }
 
     /** Whether the popup should open by itself for [version]. Tapping the item opens it regardless. */
@@ -102,6 +106,14 @@ class UpdateScheduler(
      */
     suspend fun remindLater() {
         prefs.setSnoozedUntil(now() + SNOOZE_MS)
+        prefs.setPopupShownFor("")
+    }
+
+    /**
+     * The popup sent the viewer to Android's "allow installs from this app". Android 11 and later
+     * closes the app as that is switched on, so the popup opens again on the next launch.
+     */
+    suspend fun leftToAllow() {
         prefs.setPopupShownFor("")
     }
 

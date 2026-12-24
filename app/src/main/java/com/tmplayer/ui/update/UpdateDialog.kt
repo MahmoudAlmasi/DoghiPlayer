@@ -139,6 +139,7 @@ fun UpdateDialog(onDismiss: () -> Unit) {
             // A second press while it runs does nothing: one download, one install.
             state.busy() -> Unit
             offer != null && !allowed -> {
+                Background.scope.launch { scheduler.leftToAllow() }
                 val _ = runCatching { context.startActivity(Updates.unknownSourcesIntent(context)) }
             }
             // Outlives the dialog: Back on a remote closes it, and the download carries on, with

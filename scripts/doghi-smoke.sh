@@ -70,19 +70,24 @@ python3 -m http.server 8099 --bind 127.0.0.1 --directory feed >/dev/null 2>&1 &
 SERVER=$!
 adb reverse tcp:8099 tcp:8099
 echo "before: $(version)"
-adb shell am force-stop "$APP"
-adb shell am start -n "$CATALOG" --es offer 1.0.2 --es url http://127.0.0.1:8099/new.apk \
-  --es sha "$(sha256sum feed/new.apk | cut -d' ' -f1)" --es size "$(stat -c %s feed/new.apk)" >/dev/null
-sleep 8; shot offer
-key 23; sleep 4; shot offer-leave
-adb shell appops set "$APP" REQUEST_INSTALL_PACKAGES allow
-key 4; sleep 3; shot offer-allowed
+offer() {
+  adb shell am force-stop "$APP"
+  adb shell am start -n "$CATALOG" --es offer 1.0.2 --es url http://127.0.0.1:8099/new.apk \
+    --es sha "$(sha256sum feed/new.apk | cut -d' ' -f1)" --es size "$(stat -c %s feed/new.apk)" >/dev/null
+  sleep 8
+}
+offer; shot offer
+# To Android's own switch, whose turning on closes the app: opened again, it installs.
+key 23; sleep 4; key 23; sleep 3; shot offer-leave
+adb shell pidof "$APP" >/dev/null && echo "the switch leaves the app open" || echo "the switch closes the app"
+offer; shot offer-allowed
 key 23; sleep 12; shot offer-installer
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -oE 'text="[^"]+"|focused="true"' | tr '\n' ' ' | cut -c1-600; echo
 for _ in 1 2 3; do
   [ "$(version)" = "versionName=1.0.2" ] && break
-  key 23; sleep 8; shot offer-installed; key 22
+  key 23; sleep 8; key 22
 done
+shot offer-installed
 echo "after: $(version)"
 kill "$SERVER" || true
 [ "$(version)" = "versionName=1.0.2" ] || echo "::error::the new version did not install over the old one"

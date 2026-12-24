@@ -34,6 +34,7 @@ class UpdateSchedulerTest {
     private var answers = true
     private val checks = mutableListOf<Pair<Boolean, String>>()
     private var skippedState = 0
+    private var newer = false
 
     private fun scheduler(now: () -> Long = { clock }) = UpdateScheduler(
         prefs = prefs,
@@ -43,6 +44,7 @@ class UpdateSchedulerTest {
             answers
         },
         onSkip = { skippedState++ },
+        found = { newer },
     )
 
     @Test
@@ -65,6 +67,32 @@ class UpdateSchedulerTest {
         clock += 1
         scheduler().checkIfDue()
         assertEquals(2, checks.size)
+    }
+
+    @Test
+    fun `a newer version is asked for again on the next launch, not six hours later`() = runTest {
+        newer = true
+        assertTrue(scheduler().checkIfDue())
+        clock += 60_000
+        assertTrue(scheduler().checkIfDue())
+        // Installed since: the hours count again.
+        newer = false
+        clock += 60_000
+        assertTrue(scheduler().checkIfDue())
+        clock += 60_000
+        assertFalse(scheduler().checkIfDue())
+        // Found by the button, soon after a check that found nothing.
+        newer = true
+        scheduler().checkNow()
+        assertTrue(scheduler().checkIfDue())
+    }
+
+    @Test
+    fun `sent to allow installs, the viewer meets the popup again on the next launch`() = runTest {
+        val s = scheduler()
+        s.popupShown("1.20.0")
+        s.leftToAllow()
+        assertTrue(s.shouldPopUp("1.20.0"))
     }
 
     @Test
