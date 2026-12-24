@@ -125,6 +125,8 @@ androidx-test-core = { group = "androidx.test", name = "core", version.ref = "an
 json = { group = "org.json", name = "json", version.ref = "json" }
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs_nio", version.ref = "desugarJdkLibs" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+# DoghiPlayer only: a bzip2 reader for its voice (1.20 has no dependencies of its own).
+commons-compress = { group = "org.apache.commons", name = "commons-compress", version = "1.20" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }

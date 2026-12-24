@@ -89,6 +89,9 @@ interface TrackPickerHost {
     /** Other files of the video whose sound is in the other voice (a dub, or the original). */
     fun otherVoices(): List<OtherVoice> = emptyList()
 
+    /** The Persian subtitle read aloud over the video; null where the host has none (the fixtures). */
+    val subtitleDub: SubtitleDub? get() = null
+
     /** Plays [voice]'s file from the same moment. */
     fun playVoice(voice: OtherVoice) = Unit
 }

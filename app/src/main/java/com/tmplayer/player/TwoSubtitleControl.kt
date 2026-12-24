@@ -41,6 +41,8 @@ class TwoSubtitleControl(
     private val drawnHere: () -> Boolean,
     private val redraw: () -> Unit,
     private val say: (String) -> Unit,
+    /** The source that needs no key; tried first. */
+    private val open: OpenSubtitleSource = OpenSubtitleSource({ File(context.cacheDir, "open-subtitles") }),
 ) {
     private val kept by lazy { context.applicationContext.getSharedPreferences("two_subtitles", Context.MODE_PRIVATE) }
     private val handler = Handler(Looper.getMainLooper())
@@ -53,8 +55,13 @@ class TwoSubtitleControl(
     private var inFront = true
     private var askedByItself = false
 
+    /** What the open source listed for each language, and which of them was last shown. */
+    private val listed = HashMap<String, List<OpenSubtitleSource.Entry>>()
+    private val shown = HashMap<String, Int>()
+    private var secondLanguage: String? = null
+
     val usable: Boolean get() = drawnHere()
-    val canSearch: Boolean get() = OnlineSubtitles.available && !com.tmplayer.data.DataSandbox.active && com.tmplayer.data.ChatGate.allowed.value == null
+    val canSearch: Boolean get() = !com.tmplayer.data.DataSandbox.active && com.tmplayer.data.ChatGate.allowed.value == null
     val busy: Boolean get() = finding?.isActive == true
     val label: String? get() = second?.label
     var delayMs: Long = 0
@@ -111,6 +118,9 @@ class TwoSubtitleControl(
     fun reset() {
         finding?.cancel()
         askedByItself = false
+        listed.clear()
+        shown.clear()
+        secondLanguage = null
         if (second != null) clear()
     }
 
@@ -181,13 +191,29 @@ class TwoSubtitleControl(
         return true
     }
 
-    fun find() {
+    fun find() = search { findNow() }
+
+    /** Whether there is another file in [language] to try when the one shown is out of time. */
+    fun hasAnother(language: String): Boolean = (listed[language]?.size ?: 0) > (shown[language] ?: 0) + 1
+
+    /** Shows the next file found in [language] in the place of the last. */
+    fun another(language: String) = search {
+        val video = target() ?: return@search words.none
+        val got = fetchOpen(language, video, (shown[language] ?: -1) + 1) ?: return@search words.none
+        if (secondLanguage == language) {
+            if (show(got.file, ExternalSubtitle.MIME_SUBRIP, got.label)) got.label else words.unreadable
+        } else {
+            lay(got)
+            got.label
+        }
+    }
+
+    private fun search(work: suspend () -> String) {
         if (busy) return
-        val online = OnlineSubtitles.current ?: return say(words.noSearch)
         say(words.searching)
         finding = scope().launch {
             val answer = try {
-                findNow(online)
+                work()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -200,40 +226,103 @@ class TwoSubtitleControl(
 
     private class Got(val file: File, val label: String)
 
-    private suspend fun findNow(online: OnlineSubtitles): String {
+    private suspend fun findNow(): String {
         val video = target() ?: return words.none
         val (first, other) = languages
         // The video's own track is used where it has one, and then no download is spent on it.
         val mainLanguage = if (ownTrack(first) == null && ownTrack(other) != null) other else first
-        val secondLanguage = if (mainLanguage == first) other else first
-        val found = online.search(video.copy(languages = listOf(first, other)))
-        var trouble = found.notice?.let(OnlineWords::notice)
-        suspend fun fetch(language: String): Got? {
-            for (hit in SubtitleSuggestion.candidates(found.hits, language, emptySet(), online.store.now.includeMachine).take(TRIES)) {
-                when (val done = online.download(hit, video)) {
-                    is DownloadResult.Done -> return Got(done.file, nameOf(hit))
-                    is DownloadResult.Failed -> trouble = OnlineWords.notice(done.notice)
-                }
-            }
-            return null
-        }
+        val beside = if (mainLanguage == first) other else first
         val own = ownTrack(mainLanguage)
-        val main = if (own != null) null else fetch(mainLanguage)
-        val beside = fetch(secondLanguage)
+        val main = if (own != null) null else fetch(mainLanguage, video)
+        val extra = fetch(beside, video)
         if (own != null) select(own) else main?.let(::lay)
         val hasMain = own != null || main != null
         return when {
-            hasMain && beside != null -> {
-                val mime = ExternalSubtitle.mimeTypeOf(ExternalSubtitle.extensionOf(beside.file.name))
-                if (mime != null && show(beside.file, mime, beside.label)) words.both else words.unreadable
+            hasMain && extra != null -> {
+                val mime = ExternalSubtitle.mimeTypeOf(ExternalSubtitle.extensionOf(extra.file.name))
+                if (mime != null && show(extra.file, mime, extra.label)) {
+                    secondLanguage = beside
+                    words.both
+                } else {
+                    words.unreadable
+                }
             }
             hasMain -> words.only(OnlineSubtitles.languageName(mainLanguage))
-            beside != null -> {
-                lay(beside)
-                words.only(OnlineSubtitles.languageName(secondLanguage))
+            extra != null -> {
+                lay(extra)
+                words.only(OnlineSubtitles.languageName(beside))
             }
             else -> trouble ?: words.none
+        }.also { trouble = null }
+    }
+
+    private var trouble: String? = null
+
+    private suspend fun fetch(language: String, video: SubtitleTarget): Got? = fetchOpen(language, video, 0) ?: fetchOnline(language, video)
+
+    /** The first file from the open source, from the [from]th on, that is of a video this long. */
+    private suspend fun fetchOpen(language: String, video: SubtitleTarget, from: Int): Got? {
+        val entries = listed[language] ?: run {
+            val all = open.search(video)
+            if (all == null) {
+                trouble = words.noAnswer
+                return null
+            }
+            withContext(Dispatchers.Default) { OpenSubtitleSource.ranked(all, language, video.fileName) }.also { listed[language] = it }
         }
+        for (index in from until minOf(entries.size, from + OPEN_TRIES)) {
+            val file = open.fetch(entries[index]) ?: continue
+            val label = OnlineSubtitles.languageName(language) + "  ·  " + (index + 1)
+            val read = withContext(Dispatchers.IO) { runCatching { SecondSubtitle.read(label, file.readBytes(), ExternalSubtitle.MIME_SUBRIP) }.getOrNull() }
+            if (read == null || !OpenSubtitleSource.covers(read.endMs, video.durationMs)) continue
+            shown[language] = index
+            return Got(file, label)
+        }
+        return null
+    }
+
+    /** OpenSubtitles by its own service, in a build that has a key for it. */
+    private suspend fun fetchOnline(language: String, video: SubtitleTarget): Got? {
+        val online = OnlineSubtitles.current?.takeIf { it.inBuild } ?: return null
+        val found = online.search(video.copy(languages = listOf(language)))
+        found.notice?.let { trouble = OnlineWords.notice(it) }
+        for (hit in SubtitleSuggestion.candidates(found.hits, language, emptySet(), online.store.now.includeMachine).take(TRIES)) {
+            when (val done = online.download(hit, video)) {
+                is DownloadResult.Done -> return Got(done.file, nameOf(hit))
+                is DownloadResult.Failed -> trouble = OnlineWords.notice(done.notice)
+            }
+        }
+        return null
+    }
+
+    // ---- the Persian text the voice reads ------------------------------------------------------
+
+    /** Chooses the video's own Persian track, when it has one. */
+    fun chooseOwnPersian(): Boolean {
+        val own = ownTrack(PERSIAN)?.takeIf { (group, index) -> group.getTrackFormat(index).label !in files.files.map { it.label } } ?: return false
+        select(own)
+        return true
+    }
+
+    /** A Persian subtitle over the video already, else one found for it. */
+    suspend fun persian(): SecondSubtitle? {
+        second?.takeIf { DubText.isPersian(it) }?.let { return it }
+        for (file in files.files.asReversed()) {
+            readLaid(file)?.takeIf { DubText.isPersian(it) }?.let { return it }
+        }
+        if (!canSearch) return null
+        val video = target() ?: return null
+        val got = fetch(PERSIAN, video) ?: return null
+        return withContext(Dispatchers.IO) {
+            val mime = ExternalSubtitle.mimeTypeOf(ExternalSubtitle.extensionOf(got.file.name)) ?: return@withContext null
+            runCatching { SecondSubtitle.read(got.label, got.file.readBytes(), mime) }.getOrNull()
+        }
+    }
+
+    private suspend fun readLaid(file: androidx.media3.common.MediaItem.SubtitleConfiguration): SecondSubtitle? = withContext(Dispatchers.IO) {
+        val path = file.uri.path ?: return@withContext null
+        val mime = file.mimeType ?: return@withContext null
+        runCatching { SecondSubtitle.read(file.label.orEmpty(), File(path).readBytes(), mime) }.getOrNull()
     }
 
     private fun nameOf(hit: SubtitleHit): String = OnlineSubtitles.label(hit)
@@ -272,5 +361,7 @@ class TwoSubtitleControl(
 
         /** A file that does not download is passed over for the next, but the day's downloads are few. */
         const val TRIES = 2
+        const val OPEN_TRIES = 5
+        const val PERSIAN = "fa"
     }
 }

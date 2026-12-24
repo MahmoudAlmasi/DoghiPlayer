@@ -24,7 +24,24 @@ class TwoSubtitleWords private constructor(
     val persianVoice: String,
     val originalVoice: String,
     val voiceDetail: String,
+    val noAnswer: String,
+    private val anotherForm: (String) -> String,
+    val dub: String,
+    val dubDetail: String,
+    private val dubFirstForm: (Int) -> String,
+    val dubStarting: String,
+    val dubOn: String,
+    private val dubFetchingForm: (Int) -> String,
+    val dubNoSubtitle: String,
+    val dubFetchFailed: String,
+    val dubFailed: String,
 ) {
+    fun another(language: String): String = anotherForm(language)
+
+    fun dubFirst(megabytes: Int): String = dubFirstForm(megabytes)
+
+    fun dubFetching(percent: Int): String = dubFetchingForm(percent)
+
     fun find(first: String, second: String): String = findForm(first, second)
 
     fun pair(first: String, second: String): String = pairForm(first, second)
@@ -47,6 +64,11 @@ class TwoSubtitleWords private constructor(
             searching = "Looking for two subtitles", both = "Two subtitles on", onlyForm = { "Only $it was found" },
             none = "No subtitles found for this video", noSearch = "This build has no subtitle search", unreadable = "This subtitle file could not be read",
             persianVoice = "Persian dub", originalVoice = "Original sound", voiceDetail = "Another file of this video, from the same moment",
+            noAnswer = "The subtitle service did not answer", anotherForm = { "Another $it subtitle" },
+            dub = "Persian voice (artificial)", dubDetail = "Reads the Persian subtitle over the original sound",
+            dubFirstForm = { "The first time fetches $it MB" }, dubStarting = "Getting the Persian voice ready", dubOn = "Persian voice on",
+            dubFetchingForm = { "Fetching the Persian voice: $it%" }, dubNoSubtitle = "No Persian subtitle was found to read",
+            dubFetchFailed = "The Persian voice could not be fetched", dubFailed = "The Persian voice does not run on this device",
         )
 
         private val German = TwoSubtitleWords(
@@ -56,6 +78,11 @@ class TwoSubtitleWords private constructor(
             searching = "Zwei Untertitel werden gesucht", both = "Zwei Untertitel an", onlyForm = { "Nur $it wurde gefunden" },
             none = "Keine Untertitel für dieses Video gefunden", noSearch = "Diese Version hat keine Untertitelsuche", unreadable = "Diese Untertiteldatei ist nicht lesbar",
             persianVoice = "Persisch synchronisiert", originalVoice = "Originalton", voiceDetail = "Andere Datei dieses Videos, ab derselben Stelle",
+            noAnswer = "Der Untertiteldienst hat nicht geantwortet", anotherForm = { "Anderer Untertitel: $it" },
+            dub = "Persische Stimme (künstlich)", dubDetail = "Liest den persischen Untertitel über dem Originalton vor",
+            dubFirstForm = { "Beim ersten Mal werden $it MB geladen" }, dubStarting = "Persische Stimme wird vorbereitet", dubOn = "Persische Stimme an",
+            dubFetchingForm = { "Persische Stimme wird geladen: $it %" }, dubNoSubtitle = "Kein persischer Untertitel zum Vorlesen gefunden",
+            dubFetchFailed = "Die persische Stimme konnte nicht geladen werden", dubFailed = "Die persische Stimme läuft auf diesem Gerät nicht",
         )
 
         private val Persian = TwoSubtitleWords(
@@ -65,6 +92,11 @@ class TwoSubtitleWords private constructor(
             searching = "در حال پیدا کردن دو زیرنویس", both = "دو زیرنویس روشن شد", onlyForm = { "فقط $it پیدا شد" },
             none = "برای این ویدئو زیرنویسی پیدا نشد", noSearch = "این نسخه جستجوی زیرنویس ندارد", unreadable = "این فایل زیرنویس خوانده نشد",
             persianVoice = "دوبله‌ی فارسی", originalVoice = "صدای اصلی", voiceDetail = "فایل دیگری از همین ویدئو، از همین لحظه",
+            noAnswer = "سرویس زیرنویس جواب نداد", anotherForm = { "زیرنویس $it دیگر" },
+            dub = "صدای فارسی هوشمند", dubDetail = "زیرنویس فارسی را روی صدای اصلی می‌خواند",
+            dubFirstForm = { "بار اول $it مگابایت دانلود می‌شود" }, dubStarting = "صدای فارسی آماده می‌شود", dubOn = "صدای فارسی روشن شد",
+            dubFetchingForm = { "دانلود صدای فارسی: $it٪" }, dubNoSubtitle = "زیرنویس فارسی برای خواندن پیدا نشد",
+            dubFetchFailed = "صدای فارسی دانلود نشد", dubFailed = "صدای فارسی روی این دستگاه اجرا نمی‌شود",
         )
     }
 }

@@ -50,3 +50,6 @@
 -keep class com.tmplayer.dev.NoPosterDebug { public static void install(); }
 # The same for the frame profiler behind "TMPlayer metrics".
 -keep class com.tmplayer.dev.ScreenProfiler { public static void install(android.app.Application); }
+
+# DoghiPlayer's speech engine is reached from native code by name.
+-keep class com.k2fsa.sherpa.onnx.** { *; }

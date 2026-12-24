@@ -78,6 +78,7 @@ class TwoSubtitlePickerTest {
 
         override val player: Player get() = stand
         override val twoSubtitles = TwoSubtitleControl(this, { throw IllegalStateException("nothing is fetched here") }, { stand }, files, { null }, { true }, { }, { })
+        override val subtitleDub = SubtitleDub(this, { throw IllegalStateException("not started here") }, { stand }, { null }, { false }, { 0L }, { true }, { false }, { }, { }, NoVoice)
         override fun syncDelaysNow() = SyncDelays()
         override fun stepDelay(trackType: Int, direction: Int) = Unit
         override fun subtitleStyleNow() = SubtitleStyle()
@@ -88,6 +89,14 @@ class TwoSubtitlePickerTest {
         override fun playVoice(voice: OtherVoice) {
             chosen = voice
         }
+    }
+
+    private object NoVoice : SpokenVoiceSource {
+        override val megabytes = 67
+        override fun usable(context: android.content.Context) = true
+        override fun ready(context: android.content.Context) = false
+        override suspend fun fetch(context: android.content.Context, progress: (Int) -> Unit) = false
+        override fun open(context: android.content.Context): SpokenVoice? = null
     }
 
     private class StandIn : SimpleBasePlayer(Looper.getMainLooper()) {
@@ -190,6 +199,7 @@ class TwoSubtitlePickerTest {
         val activity = open(C.TRACK_TYPE_AUDIO, television = true)
         val voice = words.persianVoice + "  ·  720p"
         rule.onNodeWithText(voice).assertExists()
+        rule.onNodeWithText(words.dub).assertExists()
         rule.onNodeWithText(voice).requestFocus()
         idle()
         press(voice, Key.DirectionCenter)

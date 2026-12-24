@@ -441,6 +441,8 @@ android {
         sourceSets.getByName("debug").res.directories += "src/doghi/res"
         sourceSets.getByName("release").res.directories += "src/doghi/res"
         sourceSets.getByName("main").res.directories += "src/doghi/mark"
+        // This build is handed out as a debug APK: only the architectures a phone, tablet or TV has.
+        buildTypes.getByName("debug").ndk.abiFilters += releaseAbis
         // Pictures of the catalog's pages, which read the live catalog: asked for by name alone.
         if (providers.gradleProperty("doghiPictures").orNull == "true") {
             sourceSets.getByName("test").kotlin.directories += "src/testDoghi/java"
@@ -588,6 +590,14 @@ dependencies {
     // Telegram: prebuilt TDLib 1.8.61 with a typed coroutine API and native libs for every ABI
     implementation(libs.tdl.coroutines)
     implementation(libs.zxing.core)
+
+    // DoghiPlayer reads Persian subtitles aloud on the device (doghi/PersianVoice.kt): the speech
+    // engine, from the project's own release (settings.gradle.kts), and a bzip2 reader for its
+    // voices. 1.13 on purpose: 2.0 no longer turns Persian text into sounds by itself.
+    if (doghiBuild) {
+        implementation("com.k2fsa.github:sherpa-onnx-static-link-onnxruntime:1.13.8@aar")
+        implementation(libs.commons.compress)
+    }
 
     // Playback: Media3 core and NextLib's FFmpeg audio renderers for DTS / TrueHD / E-AC3
     // tracks the stick can't decode natively. The transport UI and the track picker are the app's

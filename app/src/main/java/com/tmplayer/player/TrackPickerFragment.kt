@@ -363,6 +363,18 @@ class TrackPickerFragment : Fragment() {
     /** The same video in the other voice, where the chat has it as a file of its own. */
     private fun voiceLines(host: TrackPickerHost): List<Line> {
         val words = TwoSubtitleWords.now
+        val dub = host.subtitleDub?.takeIf { it.offered }?.let { dub ->
+            val on = dub.state != SubtitleDub.State.Off
+            val detail = when {
+                dub.state == SubtitleDub.State.Starting -> words.dubStarting
+                dub.installed -> words.dubDetail
+                else -> words.dubDetail + ". " + words.dubFirst(dub.megabytes)
+            }
+            Line("dub", words.dub, detail, selected = on) {
+                close()
+                dub.toggle()
+            }
+        }
         return host.otherVoices().mapIndexed { index, voice ->
             val quality = com.tmplayer.data.VideoCopies.qualityLabel(voice.copy)
             Line(
@@ -374,7 +386,7 @@ class TrackPickerFragment : Fragment() {
                 close()
                 host.playVoice(voice)
             }
-        }
+        } + listOfNotNull(dub)
     }
 
     /** The second subtitle: both found in one press, or a file already over the video beside the track playing. */
@@ -397,6 +409,14 @@ class TrackPickerFragment : Fragment() {
                 )
                 add(line("two_languages", words.languages, words.pair(first, second)) { two.nextLanguages() })
                 add(line("two_every", words.every, if (two.everyVideo) L.commonOn else L.commonOff) { two.everyVideo = !two.everyVideo })
+            }
+            for (language in two.languages.toList()) {
+                if (!two.busy && two.hasAnother(language)) {
+                    add(Line("two_another_$language", words.another(OnlineSubtitles.languageName(language)), icon = TmIcons.Refresh, group = Group.Two) {
+                        close()
+                        two.another(language)
+                    })
+                }
             }
             two.choices().forEachIndexed { index, label ->
                 add(Line("two_file$index", label, words.asSecond, selected = two.label == label, group = Group.Two) {

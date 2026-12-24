@@ -501,6 +501,25 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         say = { showGestureFeedback(it) },
     )
 
+    /** The film's share of the viewer's volume while the Persian voice speaks over it. */
+    private var dubLevel = 1f
+
+    override val subtitleDub: SubtitleDub = SubtitleDub(
+        context = this,
+        scope = { itemScope },
+        player = { player },
+        persian = { twoSubtitles.persian() },
+        ownPersian = { twoSubtitles.chooseOwnPersian() },
+        delayMs = { if (it.label == twoSubtitles.label) twoSubtitles.delayMs else syncDelays.subtitleMs },
+        drawnHere = { player != null && sideEngine == null && !castUp() },
+        muted = { keyMuted },
+        turnDown = { share ->
+            dubLevel = share
+            player?.volume = PlayerVolume.gain(playerVolumePercent, keyMuted) * share
+        },
+        say = { showGestureFeedback(it) },
+    )
+
     override fun otherVoices(): List<OtherVoice> {
         if (castUp()) return emptyList()
         val here = currentItem()
@@ -893,6 +912,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         loopHandler.removeCallbacks(suggestStart)
         loopHandler.removeCallbacks(suggestExpiry)
         suggestChip?.hide()
+        subtitleDub.stop()
         twoSubtitles.reset()
         suggestAction = null
         suggestHandled = false
@@ -4163,7 +4183,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         player = exo
         // M's mute holds across a new engine (a remedy restart, a decoder fallback): only a new
         // video starts with the sound on again ([forgetTheLastVideo], a new screen) (PB-06).
-        exo.volume = PlayerVolume.gain(playerVolumePercent, keyMuted)
+        exo.volume = PlayerVolume.gain(playerVolumePercent, keyMuted) * dubLevel
         crashNote.began("media3")
         startStats()
         traceRecorder.attach(exo)
@@ -5410,6 +5430,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
     /** Puts [cues] on screen, in both copies while a headset has two. */
     private fun showCues(main: List<Cue>) {
         mainCues = main
+        subtitleDub.heard(main)
         val cues = twoSubtitles.over(main)
         shownCues = cues
         SubtitleScripts.typefaceFor(this, cues)?.let { face ->
@@ -9667,7 +9688,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
     private fun toggleKeyMute() {
         keyMuted = !keyMuted
         val gain = if (keyMuted) 0f else PlayerVolume.gain(playerVolumePercent)
-        player?.volume = gain
+        player?.volume = gain * dubLevel
         sideEngine?.volume = gain
         showGestureFeedback(if (keyMuted) L.keysRowMute else L.playerVolumeLevelNow(L.messages.formatter.scalePercent(playerVolumePercent)))
     }
@@ -11017,7 +11038,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         playerVolumePercent = next
         keyMuted = false
         val gain = PlayerVolume.gain(next)
-        player?.volume = gain
+        player?.volume = gain * dubLevel
         sideEngine?.volume = gain
         showGestureFeedback(L.playerVolumeLevelNow(L.messages.formatter.scalePercent(next)))
         playerVolumeSave?.cancel()
@@ -13312,6 +13333,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
     }
 
     override fun onDestroy() {
+        subtitleDub.stop()
         val _ = pipReceiver?.let { runCatching { unregisterReceiver(it) } }
         pipReceiver = null
         // A translation belongs to the video on screen: it ends with the player.

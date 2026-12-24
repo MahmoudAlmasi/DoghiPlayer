@@ -19,7 +19,10 @@ class SecondSubtitle(val label: String, lines: List<Line>) {
 
     class Line(val startUs: Long, val endUs: Long, val text: String)
 
-    private val lines = lines.sortedBy { it.startUs }
+    val lines: List<Line> = lines.sortedBy { it.startUs }
+
+    /** When its last line ends. */
+    val endMs: Long get() = (lines.maxOfOrNull { it.endUs } ?: 0L) / 1000
 
     /** Written from right to left (Persian, Arabic, Hebrew): most of its first lines are. */
     val rightToLeft: Boolean = this.lines.take(SAMPLE).let { some ->

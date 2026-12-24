@@ -12,6 +12,15 @@ under "Shared".
 
 ## Android
 
+### DoghiPlayer's Persian voice (DoghiPlayer build only)
+
+- sherpa-onnx 1.13.8, with ONNX Runtime (MIT) and espeak-ng (GPL-3.0-or-later) inside. Licence:
+  Apache-2.0. Source: <https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8>
+- Apache Commons Compress 1.20. Licence: Apache-2.0. Source:
+  <https://github.com/apache/commons-compress/tree/rel/1.20>
+- The voice `fa_IR-ganji_adabi-medium` is not in the app: it is fetched on first use from the
+  sherpa-onnx project's release. Its model card gives the recordings as CC0.
+
 ### NextLib Media3 Extensions 1.11.1-0.16.0
 
 - Author: Anil Kumar Beesetti and contributors
