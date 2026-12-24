@@ -8,7 +8,7 @@ on:
         type: boolean
         default: false
       films:
-        description: "Also lay real subtitles over the sound of public domain films (slower)"
+        description: "Only lay real subtitles over the sound of public domain films: no APK"
         type: boolean
         default: false
   push:
@@ -63,14 +63,17 @@ jobs:
           echo "local.properties ready (id_len=${#CLEAN_ID}, hash_len=${#CLEAN_HASH})"
 
       - name: Build Debug APK
+        if: ${{ !inputs.films }}
         run: |
           chmod +x gradlew
           ./gradlew :app:assembleDebug -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi --stacktrace
 
       - name: Name the APK after this build
+        if: ${{ !inputs.films }}
         run: mv app/build/outputs/apk/debug/app-debug.apk "DoghiPlayer-${{ github.run_number }}.apk"
 
       - name: Upload APK Artifact
+        if: ${{ !inputs.films }}
         uses: actions/upload-artifact@v4
         with:
           name: DoghiPlayer-APK-${{ github.run_number }}
@@ -93,21 +96,30 @@ jobs:
           film "Night.of.the.Living.Dead.1968" "PhantasmagoriaTheater-NightOfTheLivingDead1968321" || true
           film "His.Girl.Friday.1940" "his_girl_friday" || true
           film "House.on.Haunted.Hill.1959" "house_on_haunted_hill_ipod" || true
-          film "The.Last.Man.on.Earth.1964" "last_man_on_earth" || true
-          film "Charade.1963" "Charade_1963" || true
+          film "The.Last.Man.on.Earth.1964" "TheLastManOnEarth" || true
+          film "Charade.1963" "charade_1963" || true
+          film "D.O.A.1950" "doa_1949" || true
+          film "Detour.1945" "detour" || true
+          film "Carnival.of.Souls.1962" "CarnivalofSouls" || true
           ls -la build/films; true
+
+      - name: Lay real subtitles over the films
+        if: inputs.films
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.FilmFitTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
 
       - name: Test the catalog and draw its pages
         if: inputs.pictures
         run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' --tests 'com.tmplayer.player.TwoSubtitlesTest' --tests 'com.tmplayer.player.TwoSubtitlePickerTest' --tests 'com.tmplayer.player.OtherVoicesTest' --tests 'com.tmplayer.player.OpenSubtitleSourceTest' --tests 'com.tmplayer.player.DubTextTest' --tests 'com.tmplayer.player.SubtitleFitTest' --tests 'com.tmplayer.player.ChatSubtitlesFocusTest' --tests 'com.tmplayer.player.LongTrackListFocusTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
 
       - name: Print the pages' layout
-        if: always() && inputs.pictures
+        if: always() && (inputs.pictures || inputs.films)
         run: |
           for f in build/device-test/review/doghi-*.txt; do echo "##### $(basename "$f")"; cat "$f"; echo; done
 
       - name: Upload the pictures
-        if: always() && inputs.pictures
+        if: always() && (inputs.pictures || inputs.films)
         uses: actions/upload-artifact@v4
         with:
           name: DoghiPlayer-pictures

@@ -91,6 +91,10 @@ class FilmFitTest {
             tell("=== ${sound.nameWithoutExtension}: ${lengthMs / 60_000} min, speech in $speech%, listened in ${(System.nanoTime() - started) / 1_000_000_000} s")
             val pitches = (0 until lengthMs step 2_000).map { heard.pitch(it, it + 2_000) }.filter { it > 0 }
             tell("    voices: ${pitches.count { it < 165 }} low, ${pitches.count { it >= 165 }} high")
+            // Only times, for working out the thresholds elsewhere: two bits for each bin of what was heard.
+            val packed = ByteArray(heard.bins / 4 + 1)
+            for (bin in 0 until heard.bins) packed[bin / 4] = (packed[bin / 4].toInt() or ((heard.at(bin).coerceIn(0, 99) / 25) shl (bin % 4 * 2))).toByte()
+            java.util.Base64.getEncoder().encodeToString(packed).chunked(4_000).forEach { tell("@heard ${sound.nameWithoutExtension} $it") }
             val name = sound.nameWithoutExtension + ".mkv"
             val all = open.search(SubtitleTarget(name, 1)).orEmpty()
             for (language in listOf("fa", "de", "en")) {
@@ -98,6 +102,8 @@ class FilmFitTest {
                 tell("  $language: ${ranked.size} listed")
                 for ((index, entry) in ranked.take(6).withIndex()) {
                     val read = open.fetch(entry)?.let { SecondSubtitle.read(language, it.readBytes(), ExternalSubtitle.MIME_SUBRIP) } ?: continue
+                    read.lines.joinToString(",") { "${it.startUs / 1000}:${(it.endUs - it.startUs) / 1000}:${it.text.length}" }.chunked(4_000)
+                        .forEach { tell("@lines ${sound.nameWithoutExtension} $language$index $it") }
                     val whole = SubtitleFit.find(heard, read.lines, 0, lengthMs) ?: continue
                     tell("    #${index + 1} ${entry.name.take(60)}: last line ${read.endMs / 60_000} min, covers ${OpenSubtitleSource.covers(read.endMs, lengthMs)}; whole film ${show(whole)}")
                     // As it would go while watching from the start: when is it placed, and where.
