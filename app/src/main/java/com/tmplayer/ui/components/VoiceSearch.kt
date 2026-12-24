@@ -11,6 +11,26 @@ import androidx.compose.ui.platform.LocalContext
 import com.tmplayer.data.DeviceQuirks
 import com.tmplayer.data.VoiceRoute
 
+/** What asks the device's speech service to listen: in [language] ("fa-IR"), or in the device's own. */
+fun speechIntent(prompt: String, language: String? = null): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+    putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
+    if (language != null) {
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+        // Some services go by this one, and answer in the system's language without it.
+        putExtra("android.speech.extra.LANGUAGE_PREFERENCE", language)
+        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+    }
+}
+
+/** What the speech service wrote down, the likeliest first; null when nothing was said or it was closed. */
+fun heardIn(resultCode: Int, data: Intent?): List<String>? {
+    if (resultCode != Activity.RESULT_OK) return null
+    // Another app's answer: it may hold anything.
+    val said = runCatching { data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) }.getOrNull().orEmpty()
+    return said.filterNotNull().filter { it.isNotBlank() }.ifEmpty { null }
+}
+
 /**
  * Dictation through whatever speech recogniser the device already has, which on this stick is the
  * mic in the remote.
@@ -29,6 +49,15 @@ fun rememberVoiceSearch(
     prompt: String,
     onKeyboard: (() -> Unit)? = null,
     onResult: (String) -> Unit,
+): (() -> Unit)? = rememberVoiceSearch(prompt, onKeyboard, language = null) { onResult(it.first()) }
+
+/** The same in [language], with everything the service thinks was said, the likeliest first. */
+@Composable
+fun rememberVoiceSearch(
+    prompt: String,
+    onKeyboard: (() -> Unit)? = null,
+    language: String?,
+    onHeard: (List<String>) -> Unit,
 ): (() -> Unit)? {
     val context = LocalContext.current
 
@@ -40,31 +69,16 @@ fun rememberVoiceSearch(
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
-        val spoken = result.data
-            ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-            ?.firstOrNull()
-            ?.takeIf { it.isNotBlank() }
-            ?: return@rememberLauncherForActivityResult
-        onResult(spoken)
-    }
+    ) { result -> heardIn(result.resultCode, result.data)?.let(onHeard) }
 
     return when (route) {
         VoiceRoute.None -> null
         VoiceRoute.Keyboard -> onKeyboard
         VoiceRoute.Recognizer -> {
             {
-                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                    putExtra(
-                        RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
-                    )
-                    putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
-                }
                 // A missing recogniser at this point means it was uninstalled since the probe;
                 // swallowing it keeps a dead mic button from taking the whole screen down.
-                val _ = runCatching { launcher.launch(intent) }
+                val _ = runCatching { launcher.launch(speechIntent(prompt, language)) }
             }
         }
     }

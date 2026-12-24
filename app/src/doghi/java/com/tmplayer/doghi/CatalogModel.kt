@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.tmplayer.data.ChatRepository
 import com.tmplayer.data.CopyHandoff
 import com.tmplayer.data.MediaItem
+import com.tmplayer.data.NetworkMonitor
 import com.tmplayer.data.PostOpen
 import com.tmplayer.data.ResumeRecord
 import com.tmplayer.data.SettingsStore
@@ -22,7 +23,11 @@ import com.tmplayer.data.TgLink
 import com.tmplayer.data.WatchedRecord
 import com.tmplayer.json.JSONArray
 import com.tmplayer.platform.Logger
+import com.tmplayer.ui.theme.Motion
 import com.tmplayer.player.OtherVoices
+import com.tmplayer.player.VoiceCommand
+import com.tmplayer.player.VoiceCommands
+import com.tmplayer.player.VoiceWords
 import com.tmplayer.ui.browse.queueDownloads
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
@@ -101,6 +106,19 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     private var resultPage = 1
     private var searching: Job? = null
     private var loadingMore = false
+    private var gettingAhead: Job? = null
+
+    init {
+        viewModelScope.launch {
+            try {
+                api.trim(if (Motion.television) TV_PICTURES else PICTURES)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w(TAG, "old pictures could not be cleared", e)
+            }
+        }
+    }
 
     /** A film's video being looked up in the channel. */
     var opening by mutableStateOf(false)
@@ -149,17 +167,45 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch {
             if (home !is Load.Ready) home = Load.Waiting
-            api.kept(SomiJson.homeUrl(asked), SomiJson::home)?.let { if (asked == lang) home = Load.Ready(it) }
+            api.kept(SomiJson.homeUrl(asked), SomiJson::home)?.let { if (asked == lang) show(it) }
             val fresh = ask(SomiJson.homeUrl(asked), SomiJson::home)
             refreshing = false
             if (asked != lang) return@launch
-            if (fresh != null) home = Load.Ready(fresh) else if (home !is Load.Ready) home = Load.Failed
+            if (fresh != null) show(fresh) else if (home !is Load.Ready) home = Load.Failed
         }
     }
 
-    fun wantGenre(genre: Genre) = wantRow(genre.id, MovieFilter(genre = genre, sort = MovieSort.Rating), genreRows, genreAsked)
+    private fun show(answer: CatalogHome) {
+        home = Load.Ready(answer)
+        yearRows.putAll(answer.years)
+        genreRows.putAll(answer.genres)
+        lookAhead(answer)
+    }
 
-    fun wantYear(year: Int) = wantRow(year, MovieFilter(year = year, sort = MovieSort.Rating), yearRows, yearAsked)
+    /** The covers further down Home, fetched while the first ones are looked at. Not over a connection that is paid for by size. */
+    private fun lookAhead(answer: CatalogHome) {
+        gettingAhead?.cancel()
+        if (NetworkMonitor.metered.value) return
+        val banner = answer.hero.flatMap { film -> listOfNotNull(film.logo, film.backdrop?.let { pictureAddress(it, BACKDROP_DECODE) }) }
+        val rows = listOf(answer.recent, answer.top) + answer.years.values.take(ROWS_AHEAD) + answer.genres.values
+        val covers = rows.flatMap { it.take(CARDS_AHEAD) }.mapNotNull { film -> film.poster?.let { pictureAddress(it, POSTER_DECODE) } }
+        gettingAhead = viewModelScope.launch {
+            delay(AHEAD_AFTER_MS)
+            api.ahead((banner + covers).distinct())
+        }
+    }
+
+    fun wantGenre(genre: Genre) {
+        if (genre.id !in (home as? Load.Ready)?.value?.genres.orEmpty()) {
+            wantRow(genre.id, MovieFilter(genre = genre, sort = MovieSort.Rating), genreRows, genreAsked)
+        }
+    }
+
+    fun wantYear(year: Int) {
+        if (year !in (home as? Load.Ready)?.value?.years.orEmpty()) {
+            wantRow(year, MovieFilter(year = year, sort = MovieSort.Rating), yearRows, yearAsked)
+        }
+    }
 
     private fun wantRow(key: Int, films: MovieFilter, rows: MutableMap<Int, List<Movie>>, taken: MutableSet<Int>) {
         if (!taken.add(key)) return
@@ -317,6 +363,73 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Does what was said ([VoiceCommands]). [heard] is what the speech service made of it, the likeliest
+     * first: a name is looked for in each until the catalog knows one. A name with one film is played, one
+     * with several is shown to choose from, and words that are no command are looked for as a name.
+     */
+    fun hear(
+        heard: List<String>,
+        last: ResumeRecord?,
+        onPlay: (MediaItem, String) -> Unit,
+        onResume: (ResumeRecord) -> Unit,
+        onMessage: (String) -> Unit,
+    ) {
+        val said = heard.filter { it.isNotBlank() }.take(HEARD)
+        if (said.isEmpty()) return
+        val words = CatalogWords.of(lang)
+        val spoken = VoiceWords.now
+        when (val command = said.firstNotNullOfOrNull(VoiceCommands::parse)) {
+            VoiceCommand.Back -> back()
+            VoiceCommand.Home -> goHome()
+            VoiceCommand.MyList -> openMyList()
+            is VoiceCommand.Browse -> {
+                val genre = command.genre?.let { id -> facets.genres.firstOrNull { it.id == id } }
+                if (command.genre != null && genre == null) return onMessage(spoken.nothing(said.first()))
+                openBrowse(MovieFilter(genre = genre, year = command.year, audio = PERSIAN_DUB.takeIf { command.dubbed }), null)
+            }
+            is VoiceCommand.Sound -> if (command.dubbed) openBrowse(MovieFilter(audio = PERSIAN_DUB), null) else onMessage(spoken.nothing(said.first()))
+            is VoiceCommand.Find -> look(said, playIt = false, onPlay, onMessage)
+            is VoiceCommand.Play -> {
+                val here = (page as? CatalogPage.Film)?.let { (films[it.id] as? Load.Ready)?.value }
+                when {
+                    command.title != null -> look(said, playIt = true, onPlay, onMessage)
+                    here != null -> here.versions.firstOrNull()?.let { open(here, it, onPlay, onMessage) } ?: onMessage(words.noVideo)
+                    last != null -> onResume(last)
+                    else -> (home as? Load.Ready)?.value?.hero?.firstOrNull()?.let { playNow(it, onPlay, onMessage) }
+                }
+            }
+            null -> look(said, playIt = false, onPlay, onMessage)
+            // The player's own: nothing plays here.
+            else -> onMessage(spoken.unclear(said.first()))
+        }
+    }
+
+    private fun look(said: List<String>, playIt: Boolean, onPlay: (MediaItem, String) -> Unit, onMessage: (String) -> Unit) {
+        val names = said.map(VoiceCommands::title).flatMap { name ->
+            // "گلادیاتورو": the و of speech, heard as part of the name.
+            listOfNotNull(name, name.removeSuffix("و").takeIf { it != name && it.length > 2 })
+        }.filter { it.isNotBlank() }.distinct()
+        if (names.isEmpty()) return onMessage(VoiceWords.now.nothing(said.first()))
+        viewModelScope.launch {
+            var answered = false
+            for (name in names) {
+                val filter = MovieFilter(query = name)
+                val found = ask(SomiJson.browseUrl(filter, lang, 1, PAGE_SIZE), SomiJson::page) ?: continue
+                answered = true
+                val only = found.items.singleOrNull()
+                when {
+                    found.items.isEmpty() -> continue
+                    only != null && playIt -> playNow(only, onPlay, onMessage)
+                    only != null -> openFilm(only, null)
+                    else -> openBrowse(filter, null)
+                }
+                return@launch
+            }
+            onMessage(if (answered) VoiceWords.now.nothing(names.first()) else CatalogWords.of(lang).failed)
+        }
+    }
+
     private suspend fun detailOf(id: String): MovieDetail? {
         (films[id] as? Load.Ready)?.let { return it.value }
         val url = SomiJson.movieUrl(id, lang)
@@ -451,6 +564,18 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         const val PERSIAN_DUB = "fa_dub"
         const val OTHER_VIDEOS = 3
         const val OTHER_VIDEOS_MS = 3_000L
+
+        /** How many of the speech service's guesses are tried. */
+        const val HEARD = 4
+
+        /** The covers of a row that show before it is moved, and of how many years. */
+        const val CARDS_AHEAD = 7
+        const val ROWS_AHEAD = 3
+        const val AHEAD_AFTER_MS = 900L
+
+        /** The most the catalog's pictures may keep of the device. */
+        const val TV_PICTURES = 48L * 1024 * 1024
+        const val PICTURES = 160L * 1024 * 1024
     }
 }
 

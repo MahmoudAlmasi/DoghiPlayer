@@ -62,22 +62,64 @@ jobs:
           if [ -n "$CLEAN_SUBS" ]; then printf 'OPENSUBTITLES_API_KEY=%s\n' "$CLEAN_SUBS" >> local.properties; else echo "::notice::OPENSUBTITLES_API_KEY is not set: subtitles come from the open source alone"; fi
           echo "local.properties ready (id_len=${#CLEAN_ID}, hash_len=${#CLEAN_HASH})"
 
-      - name: Build Debug APK
+      # One key for every build, so a new one installs over the last and keeps the sign in. The secret is
+      # "password:keystore in base64", alias doghi. Without it each build is signed by a key of its own.
+      - name: Write the signing key
+        if: ${{ !inputs.films }}
+        env:
+          DOGHI_KEY: ${{ secrets.DOGHI_KEY }}
+        run: |
+          CLEAN=$(printf '%s' "$DOGHI_KEY" | tr -d '[:space:]')
+          if [ -z "$CLEAN" ]; then echo "::notice::DOGHI_KEY is not set: this APK does not install over an earlier one"; exit 0; fi
+          PASS="${CLEAN%%:*}"
+          echo "::add-mask::$PASS"
+          printf '%s' "${CLEAN#*:}" | base64 -d > release.keystore
+          printf 'storeFile=release.keystore\nstorePassword=%s\nkeyAlias=doghi\nkeyPassword=%s\n' "$PASS" "$PASS" > keystore.properties
+
+      # The release build: shrunk, compiled ahead of time and not debuggable. A debug APK opened Home four
+      # times slower on a weak television and was twice the size.
+      - name: Build the APKs
         if: ${{ !inputs.films }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi --stacktrace
+          ./gradlew :app:assembleRelease -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi --stacktrace
 
-      - name: Name the APK after this build
+      - name: Name the APKs after this build
         if: ${{ !inputs.films }}
-        run: mv app/build/outputs/apk/debug/app-debug.apk "DoghiPlayer-${{ github.run_number }}.apk"
+        run: |
+          ls -la app/build/outputs/apk/release
+          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk "DoghiPlayer-${{ github.run_number }}-TV.apk"
+          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk "DoghiPlayer-${{ github.run_number }}-Tablet.apk"
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for apk in DoghiPlayer-*.apk; do
+            echo "== $apk"
+            du -h "$apk"
+            "$TOOLS/aapt2" dump badging "$apk" | grep -E "^package|^native-code|debuggable|leanback" || true
+            "$TOOLS/apksigner" verify --print-certs "$apk" | grep "SHA-256"
+            unzip -lv "$apk" | awk '{print $3, $1, $NF}' | sort -rn | head -12
+          done
 
-      - name: Upload APK Artifact
+      - name: Upload the television's APK
         if: ${{ !inputs.films }}
         uses: actions/upload-artifact@v4
         with:
-          name: DoghiPlayer-APK-${{ github.run_number }}
-          path: DoghiPlayer-*.apk
+          name: DoghiPlayer-TV-${{ github.run_number }}
+          path: DoghiPlayer-*-TV.apk
+
+      - name: Upload the tablet's and phone's APK
+        if: ${{ !inputs.films }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DoghiPlayer-Tablet-${{ github.run_number }}
+          path: DoghiPlayer-*-Tablet.apk
+
+      - name: Upload the crash report mapping
+        if: ${{ !inputs.films }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapping-${{ github.run_number }}
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: ignore
 
       - name: Fetch the sound of public domain films
         if: inputs.films
@@ -111,7 +153,7 @@ jobs:
 
       - name: Test the catalog and draw its pages
         if: inputs.pictures
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' --tests 'com.tmplayer.player.TwoSubtitlesTest' --tests 'com.tmplayer.player.TwoSubtitlePickerTest' --tests 'com.tmplayer.player.OtherVoicesTest' --tests 'com.tmplayer.player.OpenSubtitleSourceTest' --tests 'com.tmplayer.player.DubTextTest' --tests 'com.tmplayer.player.SubtitleFitTest' --tests 'com.tmplayer.player.ChatSubtitlesFocusTest' --tests 'com.tmplayer.player.LongTrackListFocusTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' --tests 'com.tmplayer.player.TwoSubtitlesTest' --tests 'com.tmplayer.player.TwoSubtitlePickerTest' --tests 'com.tmplayer.player.OtherVoicesTest' --tests 'com.tmplayer.player.OpenSubtitleSourceTest' --tests 'com.tmplayer.player.DubTextTest' --tests 'com.tmplayer.player.SubtitleFitTest' --tests 'com.tmplayer.player.VoiceCommandsTest' --tests 'com.tmplayer.player.TvRowFocusTest' --tests 'com.tmplayer.ui.components.VoiceSearchTest' --tests 'com.tmplayer.player.ChatSubtitlesFocusTest' --tests 'com.tmplayer.player.LongTrackListFocusTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
 
       - name: Print the pages' layout
         if: always() && (inputs.pictures || inputs.films)

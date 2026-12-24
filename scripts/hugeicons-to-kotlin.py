@@ -250,6 +250,7 @@ DRAWABLES: list[Drawable] = [
     Drawable("ic_seek_back", "GoBackward10Sec", "The jump back beside play, without its 10.", keep=[0]),
     Drawable("ic_seek_forward", "GoForward10Sec", "The jump forward beside play, without its 10.", keep=[0]),
     Drawable("ic_episodes", "ListVideo", "The player's episodes button."),
+    Drawable("ic_mic", "Mic01", "Voice commands, on the player row.", size=36, tint=True),
     Drawable("ic_subtitles", "Subtitle", "Subtitles, on the player row and in settings.", size=36, tint=True),
     Drawable("ic_audio_language", "Headphones", "Audio track, on the player row and in settings.", size=36, tint=True),
     Drawable("ic_speed", "DashboardSpeed02", "Playback speed.", size=36, tint=True),

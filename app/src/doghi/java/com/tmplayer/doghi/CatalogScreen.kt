@@ -108,6 +108,7 @@ import com.tmplayer.data.OfflineDownloads
 import com.tmplayer.data.ResumeRecord
 import com.tmplayer.data.SettingsStore
 import com.tmplayer.data.WatchedRecord
+import com.tmplayer.player.VoiceWords
 import com.tmplayer.ui.browse.ScrollToTopOnReselect
 import com.tmplayer.ui.browse.toTop
 import com.tmplayer.ui.browse.TouchDestination
@@ -121,6 +122,7 @@ import com.tmplayer.ui.components.LocalBottomChrome
 import com.tmplayer.ui.components.pressable
 import com.tmplayer.ui.components.TouchPullRefresh
 import com.tmplayer.ui.components.TvSearchField
+import com.tmplayer.ui.components.rememberVoiceSearch
 import com.tmplayer.ui.i18n.LocalStrings
 import com.tmplayer.ui.icons.TmIcons
 import com.tmplayer.ui.theme.focusFillOver
@@ -177,6 +179,17 @@ fun CatalogScreen(
     ScrollToTopOnReselect(TouchDestination.Home) { animate -> model.homeScroll.toTop(animate) }
     val scope = rememberCoroutineScope()
     val sizes = rememberSizes()
+    val listen = rememberVoiceSearch(VoiceWords.now.prompt, onKeyboard = model::openSearch, language = VoiceWords.LANGUAGE) { heard ->
+        model.hear(heard, continueWatching.firstOrNull(), onPlay, onResume, onMessage)
+    }
+    // Said in the player, where only the catalog has the answer.
+    val fromPlayer by BuildHome.heard.collectAsStateWithLifecycle()
+    LaunchedEffect(fromPlayer, model.lang) {
+        val heard = fromPlayer ?: return@LaunchedEffect
+        if (model.lang.isEmpty()) return@LaunchedEffect
+        BuildHome.heard.value = null
+        model.hear(heard, continueWatching.firstOrNull(), onPlay, onResume, onMessage)
+    }
     val shell = Shell(
         words = words,
         sizes = sizes,
@@ -186,9 +199,17 @@ fun CatalogScreen(
         onOpenSettings = onOpenSettings,
         onOpenDownloads = onOpenDownloads,
         onMessage = onMessage,
+        onVoice = listen ?: { onMessage(VoiceWords.now.missing) },
     )
     BackHandler(enabled = model.pages.size > 1) { model.back() }
-    Box(Modifier.fillMaxSize().background(Tone.background)) {
+    // The remote's own search key, on the ones that hand it to the app, asks as the microphone does.
+    Box(
+        Modifier.fillMaxSize().background(Tone.background).onPreviewKeyEvent { event ->
+            if (event.key != Key.Search) return@onPreviewKeyEvent false
+            if (event.type == KeyEventType.KeyDown) shell.onVoice()
+            true
+        },
+    ) {
         val page: @Composable (CatalogPage) -> Unit = { shown ->
             when (shown) {
                 CatalogPage.Home -> HomePage(model, shell, continueWatching, onResume)
@@ -234,6 +255,8 @@ private class Shell(
     val onOpenSettings: () -> Unit,
     val onOpenDownloads: () -> Unit,
     val onMessage: (String) -> Unit,
+    /** Listens for a sentence ([CatalogModel.hear]), or says why it cannot. */
+    val onVoice: () -> Unit,
 )
 
 @Composable
@@ -379,6 +402,7 @@ private fun TopBar(model: CatalogModel, shell: Shell, modifier: Modifier = Modif
     ) {
         BrandLockup(layout = BrandLayout.Row)
         Spacer(Modifier.weight(1f))
+        Pill(VoiceWords.now.speak, shell.onVoice, icon = TmIcons.Mic, iconOnly = true, quiet = !sizes.tv)
         if (sizes.tv) {
             Pill(words.search, { model.openBrowse(MovieFilter(), "bar/search") }, Modifier.returnHere(model, "bar/search"), icon = TmIcons.Search)
             Pill(words.myList, model::openMyList, icon = TmIcons.Bookmark)
@@ -582,7 +606,7 @@ private fun FilmHeading(model: CatalogModel, film: Movie, words: CatalogWords, l
         )
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Rating(film.rating)
+        Rating(film.rating, from = film.ratingFrom)
         Text(facts(film, words, long = true), color = Tone.text, style = MaterialTheme.typography.bodyMedium)
     }
     if (film.genres.isNotEmpty()) {

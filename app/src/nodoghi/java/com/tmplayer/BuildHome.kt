@@ -17,6 +17,9 @@ object BuildHome {
 
     fun goSearch() = Unit
 
+    /** What was said in the player and only Home can answer. */
+    fun hear(heard: List<String>) = Unit
+
     /** The bar's second place with its icon, or null for Chats. */
     @Composable
     fun secondPlace(): Pair<String, ImageVector>? = null

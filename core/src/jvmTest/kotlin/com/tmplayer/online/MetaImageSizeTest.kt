@@ -59,4 +59,18 @@ class MetaImageSizeTest {
         val crop = "https://media.themoviedb.org/t/p/w1920_and_h800_multi_faces/b.jpg"
         assertEquals(crop, MetaImageSize.atLeast(crop, 1920))
     }
+
+    @Test
+    fun `a picture is asked for at the size it is drawn`() {
+        val base = "https://image.tmdb.org/t/p"
+        assertEquals("$base/w342/a.jpg", MetaImageSize.fit("$base/w500/a.jpg", 205))
+        assertEquals("$base/w185/a.jpg", MetaImageSize.fit("$base/w500/a.jpg", 160))
+        assertEquals("$base/w500/a.jpg", MetaImageSize.fit("$base/w342/a.jpg", 400))
+        assertEquals("$base/w780/b.jpg", MetaImageSize.fit("$base/w1280/b.jpg", 768))
+        assertEquals("$base/w1280/b.jpg", MetaImageSize.fit("$base/w1280/b.jpg", 1280))
+        // Larger than any copy: the original; no size, a face, or another place: as named.
+        assertEquals("$base/original/b.jpg", MetaImageSize.fit("$base/w1280/b.jpg", 1900))
+        for (url in listOf("$base/w185/face.jpg", "https://example.org/w500/a.jpg", "", "garbage")) assertEquals(url, MetaImageSize.fit(url, 90))
+        assertEquals("$base/w500/a.jpg", MetaImageSize.fit("$base/w500/a.jpg", 0))
+    }
 }

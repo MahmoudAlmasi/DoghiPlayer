@@ -523,6 +523,93 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         say = { showGestureFeedback(it) },
     )
 
+    /** The row's microphone and the remote's search key: a sentence in Persian ([VoiceCommands]). */
+    private val voice = PlayerVoice(this, player = { playing }, say = { showGestureFeedback(it) }, act = ::doSaid)
+
+    /** Does what was said; true when the video goes on as it was before the microphone. */
+    private fun doSaid(command: VoiceCommand?, heard: List<String>): Boolean {
+        when (command) {
+            null -> showGestureFeedback(VoiceWords.now.unclear(heard.first()))
+            is VoiceCommand.Play -> {
+                if (command.title != null) return askHome(heard)
+                playing?.play()
+                return false
+            }
+            VoiceCommand.Pause -> {
+                showGestureFeedback(L.commonPause)
+                return false
+            }
+            is VoiceCommand.Jump -> {
+                skipBy(command.ms)
+                playing?.let { showGestureFeedback(Translator.messages.formatter.clock(it.currentPosition)) }
+            }
+            is VoiceCommand.GoTo -> {
+                val exo = playing
+                if (exo != null && !refuseSeek()) {
+                    exo.seekTo(if (exo.duration > 0) command.ms.coerceIn(0L, (exo.duration - END_GUARD_MS).coerceAtLeast(0L)) else command.ms)
+                    showGestureFeedback(Translator.messages.formatter.clock(exo.currentPosition))
+                }
+            }
+            VoiceCommand.StartOver -> startOver()
+            is VoiceCommand.Volume -> stepVolume(command.up)
+            is VoiceCommand.Mute -> if (keyMuted != command.on) toggleKeyMute()
+            is VoiceCommand.Subtitles -> turnSubtitles(command.on)
+            is VoiceCommand.Sound -> turnSound(command.dubbed)
+            VoiceCommand.Back -> {
+                leaveByBack()
+                return false
+            }
+            VoiceCommand.Home, VoiceCommand.MyList, is VoiceCommand.Find, is VoiceCommand.Browse -> return askHome(heard)
+        }
+        return true
+    }
+
+    /** What only Home can answer (another video, a list): the player closes and Home hears it. */
+    private fun askHome(heard: List<String>): Boolean {
+        com.tmplayer.BuildHome.hear(heard)
+        leaveByBack()
+        return false
+    }
+
+    /** The device's own volume, a few steps at a time; the player's where the device's is fixed (a TV box on HDMI). */
+    private fun stepVolume(up: Boolean) {
+        val audio = getSystemService(AUDIO_SERVICE) as? android.media.AudioManager
+        if (audio == null || audio.isVolumeFixed) return setPlayerVolume(playerVolumePercent + if (up) SPOKEN_VOLUME_PERCENT else -SPOKEN_VOLUME_PERCENT)
+        val way = if (up) android.media.AudioManager.ADJUST_RAISE else android.media.AudioManager.ADJUST_LOWER
+        repeat(SPOKEN_VOLUME_STEPS) {
+            val _ = runCatching { audio.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, way, android.media.AudioManager.FLAG_SHOW_UI) }
+        }
+    }
+
+    private fun turnSubtitles(on: Boolean) {
+        val text = tracksOfType(playing?.currentTracks ?: return, C.TRACK_TYPE_TEXT)
+        val showing = text.any { (group, index) -> group.isTrackSelected(index) }
+        if (on) {
+            when {
+                showing || twoSubtitles.active -> Unit
+                text.isNotEmpty() -> toggleCaptions()
+                twoSubtitles.usable && twoSubtitles.canSearch -> twoSubtitles.find()
+                else -> showGestureFeedback(L.playerNoSubtitles)
+            }
+            return
+        }
+        if (twoSubtitles.active) twoSubtitles.clear()
+        if (showing) toggleCaptions() else showGestureFeedback(L.playerSubtitlesOff)
+    }
+
+    /** The dub or the original: the video's other file, or the other track of this one. */
+    private fun turnSound(dubbed: Boolean) {
+        otherVoices().firstOrNull { it.persian == dubbed }?.let { return playVoice(it) }
+        val exo = playing ?: return
+        val other = tracksOfType(exo.currentTracks, C.TRACK_TYPE_AUDIO).firstOrNull { (group, index) ->
+            val language = group.getTrackFormat(index).language.orEmpty()
+            !group.isTrackSelected(index) && group.isTrackSupported(index) && (language.startsWith("fa") || language.startsWith("per")) == dubbed
+        } ?: return showGestureFeedback(VoiceWords.now.noOtherSound)
+        exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+            .setOverrideForType(TrackSelectionOverride(other.first.mediaTrackGroup, other.second))
+            .build()
+    }
+
     override fun otherVoices(): List<OtherVoice> {
         if (castUp()) return emptyList()
         val here = currentItem()
@@ -2568,6 +2655,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
             // A long press on it opens every shape as a page (T5); More carries no second line for them.
             onShapes = { controls?.let { showShapesPage(it.shapeAnchor()) } },
             onLock = ::lockScreen,
+            onVoice = if (com.tmplayer.BuildVoice.commands) voice::listen else null,
             // Back and forward beside play (R5): the "Double tap to jump" step on a phone, ten on a television, the figure on the button.
             onSeekButton = { forward -> jumpFromRemote(forward, fixedStepMs = seekButtonMs()) },
             // Icons only (user, 2026-11-19): the words under the six icons ([ControlLabels]) are not
@@ -8933,8 +9021,12 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
     }
 
     // The Search key nothing took: the window's own default crashes some Android 14 TV boxes.
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
-        com.tmplayer.SearchKeyGuard.swallows(keyCode) || super.onKeyDown(keyCode, event)
+    // In a build that takes spoken commands it listens for one.
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (!com.tmplayer.SearchKeyGuard.swallows(keyCode)) return super.onKeyDown(keyCode, event)
+        if (com.tmplayer.BuildVoice.commands && event.repeatCount == 0 && !locked) voice.listen()
+        return true
+    }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
         com.tmplayer.SearchKeyGuard.swallows(keyCode) || super.onKeyUp(keyCode, event)
@@ -13803,6 +13895,10 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         private const val FFMPEG_MAX_DROPPED_TO_NOTIFY = 50
         private const val FFMPEG_VIDEO_BUFFERS = 4
         private const val END_GUARD_MS = 1_000L
+
+        /** How far one "louder" or "quieter" goes. */
+        private const val SPOKEN_VOLUME_STEPS = 3
+        private const val SPOKEN_VOLUME_PERCENT = 20
         /** What a held finger runs the picture at, the same figure every player uses for it. */
         /** The phone's top bar height (16dp over a 48dp glass row), which the corner chips sit under. */
         private const val TOP_BAR_DP = 64

@@ -176,6 +176,7 @@ shows through in the background. They are listed under Selected twins below.
 | `ic_seek_back` | GoBackward10Sec |  | 24 dp | The jump back beside play, without its 10. |
 | `ic_seek_forward` | GoForward10Sec |  | 24 dp | The jump forward beside play, without its 10. |
 | `ic_episodes` | ListVideo |  | 24 dp | The player's episodes button. |
+| `ic_mic` | Mic01 |  | 36 dp | Voice commands, on the player row. |
 | `ic_subtitles` | Subtitle |  | 36 dp | Subtitles, on the player row and in settings. |
 | `ic_audio_language` | Headphones |  | 36 dp | Audio track, on the player row and in settings. |
 | `ic_speed` | DashboardSpeed02 |  | 36 dp | Playback speed. |

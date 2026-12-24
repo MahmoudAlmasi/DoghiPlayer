@@ -14,6 +14,9 @@ HSPLcom/tmplayer/ui/theme/**;->**(**)**
 HSPLcom/tmplayer/ui/online/**;->**(**)**
 HSPLcom/tmplayer/data/**;->**(**)**
 HSPLcom/tmplayer/online/**;->**(**)**
+# The DoghiPlayer build's own Home; no such code in the others.
+HSPLcom/tmplayer/doghi/**;->**(**)**
+HSPLcom/tmplayer/json/**;->**(**)**
 # Opening a video and the controls over it.
 HSPLcom/tmplayer/player/**;->**(**)**
 HSPLcom/tmplayer/ui/player/**;->**(**)**

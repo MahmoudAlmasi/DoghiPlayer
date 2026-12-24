@@ -1,22 +1,33 @@
 package com.tmplayer
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import com.tmplayer.data.AddedChat
 import com.tmplayer.data.AddedChoice
 import com.tmplayer.data.AddedMode
+import com.tmplayer.data.DeviceFitRules
+import com.tmplayer.data.DeviceQuirks
 import com.tmplayer.data.MediaItem
 import com.tmplayer.data.ResumeRecord
 import com.tmplayer.data.SettingsStore
+import com.tmplayer.data.Trickplay
 import com.tmplayer.data.WatchedRecord
 import com.tmplayer.doghi.CatalogPlace
 import com.tmplayer.doghi.CatalogScreen
 import com.tmplayer.doghi.CatalogWords
+import com.tmplayer.platform.JobFailures
 import com.tmplayer.ui.i18n.LocalStrings
 import com.tmplayer.ui.icons.TmIcons
+import com.tmplayer.ui.onboarding.DeviceProbes
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * The DoghiPlayer build's Home (-PtmBrand=doghi): the films of one channel, @somi2009, from their own
@@ -28,6 +39,7 @@ object BuildHome {
 
     /** @somi2009, the one chat this build shows. */
     const val CHANNEL_ID = -1005837574828L
+    private const val FITTED = "fitted"
     private val choice = AddedChoice(AddedMode.Picked, listOf(AddedChat(CHANNEL_ID, "somi2009")))
 
     /** Where the bar was pressed to go, for the catalog to follow. */
@@ -38,6 +50,11 @@ object BuildHome {
     fun goSecond() { asked.value = CatalogPlace.MyList }
 
     fun goSearch() { asked.value = CatalogPlace.Search }
+
+    /** What was said in the player and only the catalog can answer, until it has. */
+    internal val heard = MutableStateFlow<List<String>?>(null)
+
+    fun hear(words: List<String>) { heard.value = words }
 
     /** The bar's second place, which is Chats in the other builds: My list. */
     @Composable
@@ -51,6 +68,26 @@ object BuildHome {
         }
         LaunchedEffect(settings) {
             settings.setupPending.collectLatest { pending -> if (pending) settings.markSetupDone() }
+        }
+        // The setup also fits the app to a weak device; skipped with its questions, it left a slow television with
+        // every picture and motion on. What it would have chosen is chosen here, once: each stays its own switch
+        // in Settings. A television streams through a small window as well, whatever is free on it today.
+        val context = LocalContext.current.applicationContext
+        LaunchedEffect(settings) {
+            val once = context.getSharedPreferences("doghi_device", Context.MODE_PRIVATE)
+            if (once.getBoolean(FITTED, false)) return@LaunchedEffect
+            try {
+                val probe = withContext(Dispatchers.IO) { DeviceProbes.read(context) }
+                val thumbnails = Trickplay.ANDROID_PICTURES_SHOWN && DeviceQuirks.trickplayMemory(context)
+                settings.applyRecommendations(DeviceFitRules.recommendations(DeviceFitRules.assess(probe), settings.lightSettings.first(), thumbnails), byDevice = true)
+                if (probe.tv && settings.lowStorageModeUnset()) settings.setLowStorageMode(true)
+                once.edit().putBoolean(FITTED, true).apply()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Asked again at the next start.
+                JobFailures.handle("doghi device fit", e)
+            }
         }
         // The app's tour is about chats, which this build does not show.
         LaunchedEffect(settings) {

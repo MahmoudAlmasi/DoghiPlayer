@@ -24,6 +24,23 @@ object MetaImageSize {
     }
 
     /**
+     * [url] at the smallest copy of a TMDB poster or backdrop that is still [pixels] wide, up or down
+     * from the size it names: a television draws a poster from 205 pixels, and the `w500` copy is
+     * twice the download of the `w342` one for the same picture. Any other picture is left as named.
+     */
+    fun fit(url: String, pixels: Int): String {
+        if (pixels <= 0) return url
+        val (head, size, tail) = TMDB.matchEntire(url)?.destructured ?: return url
+        val ladder = when (size) {
+            "w342", "w500" -> POSTER_COPIES
+            "w780", "w1280" -> BACKDROP_COPIES
+            else -> return url
+        }
+        val width = ladder.firstOrNull { it >= pixels } ?: return atLeast(url, pixels)
+        return "${head}w$width$tail"
+    }
+
+    /**
      * An episode's still at the copy that suits a card [pixels] wide on the screen: TMDB's `w185`
      * for a small card, `w300` up to well past its own width (a still drawn larger than its
      * pixels still reads at a card's size, and arrives at once), and the original only past that. Up or
@@ -105,6 +122,9 @@ object MetaImageSize {
         "w1280" to listOf("original"),
     )
     private val TMDB_WIDTHS = mapOf("w185" to 185, "w342" to 342, "w500" to 500, "w780" to 780, "w1280" to 1280)
+
+    private val POSTER_COPIES = listOf(185, 342, 500, 780)
+    private val BACKDROP_COPIES = listOf(300, 780, 1280)
 
     /** The widest card a `w300` still is drawn on before the original is asked for. */
     private const val STILL_STRETCH = 420

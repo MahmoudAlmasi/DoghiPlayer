@@ -80,7 +80,7 @@ val supportEnabled: Boolean = when (val flag = (findProperty("tmSupport") as Str
 
 // The DoghiPlayer build, a renamed fork, switched on by its workflow (build-doghi-apk.yml):
 //
-//     ./gradlew :app:assembleDebug -PtmBrand=doghi
+//     ./gradlew :app:assembleRelease -PtmBrand=doghi
 //
 // It takes its name, icon, TV banner and splash from src/doghi/res, puts its name into the UI text (Brand
 // in :core) and never asks for TMPlayer's releases, which are another app with another id and key.
@@ -325,7 +325,9 @@ android {
             isEnable = gradle.startParameter.taskNames.any { it.contains("Release") && !it.contains("bundle", ignoreCase = true) }
             reset()
             include(*releaseAbis.toTypedArray())
-            isUniversalApk = true
+            // DoghiPlayer is handed out as one file for televisions and one for phones and tablets: with its
+            // speech engine both architectures in one APK would be the size this split is there to avoid.
+            isUniversalApk = !doghiBuild
         }
     }
 
@@ -375,7 +377,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release")
+            // DoghiPlayer without a key of its own is still installable, signed as a debug build is.
+            signingConfig = signingConfigs.findByName("release") ?: if (doghiBuild) signingConfigs.getByName("debug") else null
         }
         // A preview build for testers in the community group: the release build (minified,
         // signed, the same speed) under its own package, so it installs beside the real app and
@@ -442,7 +445,7 @@ android {
         sourceSets.getByName("release").res.directories += "src/doghi/res"
         sourceSets.getByName("main").res.directories += "src/doghi/mark"
         sourceSets.getByName("main").assets.directories += "src/doghi/assets"
-        // This build is handed out as a debug APK: only the architectures a phone, tablet or TV has.
+        // Only the architectures a phone, tablet or TV has.
         buildTypes.getByName("debug").ndk.abiFilters += releaseAbis
         // Pictures of the catalog's pages, which read the live catalog: asked for by name alone.
         if (providers.gradleProperty("doghiPictures").orNull == "true") {

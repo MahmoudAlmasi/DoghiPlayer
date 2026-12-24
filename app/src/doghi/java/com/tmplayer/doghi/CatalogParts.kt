@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -67,6 +68,7 @@ import androidx.compose.ui.window.Dialog
 import com.tmplayer.R
 import com.tmplayer.data.ResumeRecord
 import com.tmplayer.data.Thumbnails
+import com.tmplayer.online.MetaImageSize
 import com.tmplayer.ui.components.pressable
 import com.tmplayer.ui.icons.TmIcons
 import com.tmplayer.ui.theme.Corner
@@ -76,21 +78,34 @@ import com.tmplayer.ui.theme.focusFillOver
 import com.tmplayer.ui.theme.focusRing
 import com.tmplayer.ui.theme.rememberReducedMotion
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /** How large things are on this device: a television is read from across the room, a tablet has the room. */
 class CatalogSizes(val tv: Boolean, val wide: Boolean, val side: Dp, val poster: Dp, val still: Dp, val gap: Dp, val hero: Dp)
 
-/** A picture from the catalog, from memory, the disk or the network; null until it is here. */
+/** The copy of the picture at [url] that suits [decodeWidth] on this device: what is fetched, kept and looked for. */
+fun pictureAddress(url: String, decodeWidth: Int): String = MetaImageSize.fit(url, Thumbnails.lighter(decodeWidth))
+
+/**
+ * A picture from the catalog, from memory, the disk or the network; null until it is here.
+ *
+ * Remembered by its address: a place that goes on to another film (the banner, a row read again) must
+ * be empty until that film's picture is here, and used to show the last film's until then.
+ */
 @Composable
 fun rememberPicture(api: SomiApi, url: String?, decodeWidth: Int, transparent: Boolean = false): ImageBitmap? {
-    val picture by produceState<ImageBitmap?>(url?.let { Thumbnails.peekOnline(it, decodeWidth) }, url, decodeWidth) {
-        value = if (url == null) {
-            null
-        } else {
-            Thumbnails.peekOnline(url, decodeWidth) ?: Thumbnails.online(url, decodeWidth, alpha = transparent) { api.picture(url) }
+    val address = url?.let { if (transparent) it else pictureAddress(it, decodeWidth) }
+    return key(address, decodeWidth) {
+        val picture by produceState(address?.let { Thumbnails.peekOnline(it, decodeWidth) }, address) {
+            if (address == null || value != null) return@produceState
+            for (wait in PICTURE_WAITS_MS) {
+                delay(wait)
+                value = Thumbnails.peekOnline(address, decodeWidth) ?: Thumbnails.online(address, decodeWidth, alpha = transparent) { api.picture(address) }
+                if (value != null) return@produceState
+            }
         }
+        picture
     }
-    return picture
 }
 
 /** [rememberPicture] drawn, coming in softly when it had to be waited for. */
@@ -104,7 +119,8 @@ fun CatalogPicture(
     alignment: Alignment = Alignment.Center,
 ) {
     val picture = rememberPicture(api, url, decodeWidth)
-    val still = rememberStill()
+    // A television draws its pictures at once: a row of them fading in together is a second of dropped frames there.
+    val still = rememberStill() || Motion.television
     val shown by animateFloatAsState(if (picture != null) 1f else 0f, Motion.standard(if (still) 0 else Motion.Slow), label = "picture")
     if (picture != null) {
         Image(picture, contentDescription = null, modifier = modifier.graphicsLayer { alpha = shown }, contentScale = contentScale, alignment = alignment)
@@ -246,13 +262,22 @@ fun facts(movie: Movie, words: CatalogWords, long: Boolean): String = listOfNotN
 
 fun ratingText(rating: Double): String = String.format(Locale.ROOT, "%.1f", rating)
 
-/** The score and its star. */
+/** Whose score it is, as written beside it. */
+fun ratingName(from: String): String = when (from) {
+    "imdb" -> "IMDb"
+    "tmdb" -> "TMDB"
+    else -> ""
+}
+
+/** The score and its star, and with [from] whose it is. */
 @Composable
-fun Rating(rating: Double, modifier: Modifier = Modifier) {
+fun Rating(rating: Double, modifier: Modifier = Modifier, from: String = "") {
     if (rating <= 0.0) return
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(TmIcons.Star, contentDescription = null, tint = Tone.caution, modifier = Modifier.size(16.dp))
         Text(ratingText(rating), color = Tone.text, style = MaterialTheme.typography.labelLarge)
+        val name = ratingName(from)
+        if (name.isNotEmpty()) Text(name, color = Tone.muted, style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -485,6 +510,9 @@ fun Chooser(title: String, choices: List<Choice>, onClose: () -> Unit) {
         }
     }
 }
+
+/** When a picture is asked for: at once, and again when it could not be had. */
+private val PICTURE_WAITS_MS = longArrayOf(0L, 2_500L, 10_000L)
 
 const val POSTER_DECODE = 342
 const val WIDE_DECODE = 640

@@ -53,3 +53,9 @@
 
 # DoghiPlayer's speech engine is reached from native code by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }
+
+# The bzip2 reader of its voices comes in a library of many formats, whose own libraries are not here.
+-dontwarn org.tukaani.xz.**
+-dontwarn com.github.luben.zstd.**
+-dontwarn org.brotli.dec.**
+-dontwarn org.objectweb.asm.**

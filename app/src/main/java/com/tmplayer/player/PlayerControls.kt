@@ -102,6 +102,8 @@ class PlayerControls(
      * which the More panel carries no second line for (T5).
      */
     private val onShapes: () -> Unit = {},
+    /** The row's microphone: listens for a spoken command. Null in a build that takes none, and the button stays away. */
+    private val onVoice: (() -> Unit)? = null,
     /** Whether this opening of the player says the words under the six icons ([ControlLabels]). */
     showLabels: Boolean = false,
 ) {
@@ -206,6 +208,9 @@ class PlayerControls(
     private val copyButton: TextView = root.findViewById(R.id.control_copy)
     private val speedButton: ImageButton = root.findViewById(R.id.control_speed)
     private val speedIcon = speedButton.drawable
+
+    /** Before More at the row's end; on a phone only while the row has room for everything. */
+    private val voiceButton: View = root.findViewById(R.id.control_voice)
     private val speedPadding = speedButton.paddingLeft
 
     /** The television's Next episode button; shown only while there is a next episode. */
@@ -440,6 +445,7 @@ class PlayerControls(
         wire(episodesButton) { onEpisodes() }
         wire(copyButton) { onCopies() }
         wire(nextEpisodeButton) { nextEpisodeToPlay?.let(onPlayEpisode) }
+        onVoice?.let { listen -> wire(voiceButton, listen) }
         wire(previousEpisodeButton) { previousEpisodeToPlay?.let(onPlayEpisode) }
         episodesButton.text = L.episodesTitle
         if (isTv) {
@@ -956,6 +962,7 @@ class PlayerControls(
      */
     private fun fitRow() {
         if (isTv) {
+            voiceButton.visibility = if (onVoice != null) View.VISIBLE else View.GONE
             slotOf(shapeButton).visibility = View.VISIBLE
             slotOf(lockButton).visibility = View.GONE
             topShapeButton.visibility = View.GONE
@@ -987,6 +994,7 @@ class PlayerControls(
     private fun giveUp(step: Int) {
         val extras = if (step == 0) View.VISIBLE else View.GONE
         slotOf(shapeButton).visibility = extras
+        voiceButton.visibility = if (onVoice != null) extras else View.GONE
         slotOf(speedButton).visibility = if (step < 4) View.VISIBLE else View.GONE
         pillWords(episodesButton, L.episodesTitle, words = step < 2, spoken = null, alone = L.episodesTitle)
         pillWords(
@@ -1061,6 +1069,7 @@ class PlayerControls(
         // and the glyph and the answer over the picture say which shape it is on.
         slotOf(shapeButton).visibility = View.VISIBLE
         wire(more) { onMore(more) }
+        if (onVoice != null) voiceButton.visibility = View.VISIBLE
         timeText.isFocusable = true
         timeText.isClickable = true
         // TalkBack (WP-17): a button that says what OK does ([renderClock] names it) and, as its state,
@@ -1096,6 +1105,7 @@ class PlayerControls(
             shapeButton,
             previousEpisodeButton,
             nextEpisodeButton,
+            voiceButton,
             more,
             centerPlay,
             seekBack,
@@ -1136,6 +1146,7 @@ class PlayerControls(
             R.id.control_rotate to L.playerScreenOrientation,
             R.id.control_lock to L.playerLockScreen,
             R.id.control_tv_more to L.commonMore,
+            R.id.control_voice to VoiceWords.now.speak,
             R.id.control_tv_previous_episode to L.playerPreviousEpisode,
             R.id.control_tv_next_episode to L.playerNextEpisode,
             R.id.control_episodes to L.episodesTitle,

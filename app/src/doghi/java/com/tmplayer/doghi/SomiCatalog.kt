@@ -3,12 +3,24 @@ package com.tmplayer.doghi
 import com.tmplayer.json.JSONArray
 import com.tmplayer.json.JSONObject
 import com.tmplayer.online.HttpRequest
+import com.tmplayer.online.HttpTransport
 import com.tmplayer.online.UrlConnectionTransport
 import java.io.File
 import java.io.IOException
 import java.net.URLEncoder
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 /** One genre, by TMDB's id, named in the language asked for. */
@@ -23,6 +35,8 @@ data class Movie(
     val year: Int = 0,
     val runtimeMin: Int = 0,
     val rating: Double = 0.0,
+    /** Whose score [rating] is ("imdb", "tmdb"), or blank. */
+    val ratingFrom: String = "",
     val certification: String = "",
     val poster: String? = null,
     val backdrop: String? = null,
@@ -66,7 +80,14 @@ data class MovieDetail(
     val similar: List<Movie>,
 )
 
-data class CatalogHome(val hero: List<Movie>, val recent: List<Movie>, val top: List<Movie>)
+/** Home's films. [years] and [genres] are its rows when they came with it; else each is asked for as it is shown. */
+data class CatalogHome(
+    val hero: List<Movie>,
+    val recent: List<Movie>,
+    val top: List<Movie>,
+    val years: Map<Int, List<Movie>> = emptyMap(),
+    val genres: Map<Int, List<Movie>> = emptyMap(),
+)
 
 /** What the catalog can be filtered by: only values at least one film has. */
 data class Facets(
@@ -101,7 +122,8 @@ data class MovieFilter(
 object SomiJson {
     const val BASE = "https://somi-catalog.somitv.workers.dev"
 
-    fun homeUrl(lang: String): String = "$BASE/catalog/home?lang=$lang"
+    /** "view=app" is Home with every row in one short answer; a catalog that does not know it sends the long one. */
+    fun homeUrl(lang: String): String = "$BASE/catalog/home?lang=$lang&view=app"
 
     fun facetsUrl(lang: String): String = "$BASE/catalog/facets?lang=$lang"
 
@@ -127,14 +149,20 @@ object SomiJson {
 
     fun home(json: String): CatalogHome {
         val root = JSONObject(json)
-        return CatalogHome(movies(root.optJSONArray("hero")), movies(root.optJSONArray("recently_added")), movies(root.optJSONArray("top_rated")))
+        val cards = root.optJSONArray("cards")
+            ?: return CatalogHome(movies(root.optJSONArray("hero")), movies(root.optJSONArray("recently_added")), movies(root.optJSONArray("top_rated")))
+        // Every film once, and the rows as lists of their ids.
+        val films = movies(cards).associateBy { it.id }
+        fun row(ids: JSONArray?) = ids.texts().mapNotNull(films::get).distinct()
+        fun rows(name: String, key: String) = root.optJSONArray(name).objects().associate { it.optInt(key) to row(it.optJSONArray("ids")) }.filter { it.key > 0 && it.value.isNotEmpty() }
+        return CatalogHome(row(root.optJSONArray("hero")), row(root.optJSONArray("recently_added")), row(root.optJSONArray("top_rated")), rows("year_rows", "year"), rows("genre_rows", "id"))
     }
 
     /** A film as the app keeps one of its own (My list, a video's film), read back by [kept]. */
     fun keep(movie: Movie): JSONObject {
         val json = JSONObject()
             .put("id", movie.id).put("title", movie.title).put("year", movie.year).put("runtime_min", movie.runtimeMin)
-            .put("rating", movie.rating).put("certification", movie.certification)
+            .put("rating", movie.rating).put("rating_source", movie.ratingFrom).put("certification", movie.certification)
             .put("versions_summary", JSONObject().put("max_quality", movie.quality).put("has_fa_dub", movie.dub).put("has_fa_sub", movie.sub))
         movie.poster?.let { json.put("poster", it) }
         movie.backdrop?.let { json.put("backdrop", it) }
@@ -206,7 +234,8 @@ object SomiJson {
             overview = json.optString("overview"),
             year = json.optInt("year"),
             runtimeMin = json.optInt("runtime_min"),
-            rating = json.optDouble("rating", 0.0),
+            rating = json.optDouble("rating", 0.0).takeIf { it > 0.0 && it <= 10.0 } ?: 0.0,
+            ratingFrom = json.optString("rating_source"),
             certification = json.optString("certification"),
             poster = json.optString("poster").ifBlank { null },
             backdrop = json.optString("backdrop").ifBlank { null },
@@ -234,9 +263,19 @@ object SomiJson {
  * Asks the catalog, keeping each answer on the disk so the last one can be shown at once and while
  * there is no network. Pictures are kept the same way.
  */
-class SomiApi(cacheDir: File) {
+class SomiApi(cacheDir: File, private val web: HttpTransport = UrlConnectionTransport) {
     private val answers = File(cacheDir, "somi/json")
     private val pictures = File(cacheDir, "somi/art")
+
+    /**
+     * How many pictures the screen fetches at once. A row used to ask for all of its own together, each on a
+     * connection of its own with a handshake of its own; a few at a time reuse the connections and the first
+     * pictures are whole sooner.
+     */
+    private val onScreen = Semaphore(AT_ONCE)
+
+    /** One turn for each picture being fetched: the screen and [ahead] may want the same one. */
+    private val underWay = ConcurrentHashMap<String, Mutex>()
 
     /** The last answer from [url] as [read] makes of it, or null when there is none that reads. */
     suspend fun <T> kept(url: String, read: (String) -> T): T? = withContext(Dispatchers.IO) {
@@ -258,25 +297,100 @@ class SomiApi(cacheDir: File) {
     /** The picture at [url] on the disk, fetched when it is not there yet. */
     suspend fun picture(url: String): File? = withContext(Dispatchers.IO) {
         val file = fileFor(pictures, url)
-        if (file.isFile && file.length() > 0L) return@withContext file
-        write(file, get(url, "image/*"))
-        file
+        if (here(file)) file else onScreen.withPermit { fetch(url, file) }
     }
 
+    /**
+     * Puts [urls] on the disk before a card asks for them, a few at a time beside what the screen wants. One
+     * that cannot be had is left: its card asks again when it is shown.
+     */
+    suspend fun ahead(urls: List<String>) = withContext(Dispatchers.IO) {
+        val next = AtomicInteger()
+        coroutineScope {
+            repeat(AHEAD_AT_ONCE) {
+                launch {
+                    while (true) {
+                        val url = urls.getOrNull(next.getAndIncrement()) ?: break
+                        val file = fileFor(pictures, url)
+                        if (here(file)) continue
+                        try {
+                            fetch(url, file)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            continue
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Lets the oldest pictures and answers go once they take more than [pictureBytes] and a share of it. */
+    suspend fun trim(pictureBytes: Long) = withContext(Dispatchers.IO) {
+        trim(pictures, pictureBytes)
+        trim(answers, pictureBytes / 8)
+    }
+
+    private fun trim(folder: File, most: Long) {
+        val files = folder.listFiles().orEmpty().filter { it.isFile }.sortedByDescending { it.lastModified() }
+        var kept = 0L
+        for (file in files) {
+            kept += file.length()
+            // A half written one left by a run that ended goes too.
+            if (kept > most || file.name.endsWith(PART) && System.currentTimeMillis() - file.lastModified() > DAY_MS) file.delete()
+        }
+    }
+
+    private fun here(file: File): Boolean = file.isFile && file.length() > 0L
+
+    private suspend fun fetch(url: String, file: File): File {
+        val turn = underWay.getOrPut(url) { Mutex() }
+        try {
+            return turn.withLock {
+                // Begun, it is finished and kept even when the card that wanted it has scrolled away.
+                if (!here(file)) withContext(NonCancellable) { write(file, getPicture(url)) }
+                file
+            }
+        } finally {
+            underWay.remove(url)
+        }
+    }
+
+    /** A picture, asked for once more when the connection and not the server failed it. */
+    private suspend fun getPicture(url: String): ByteArray = try {
+        get(url, "image/*")
+    } catch (e: Refused) {
+        throw e
+    } catch (_: IOException) {
+        delay(AGAIN_MS)
+        get(url, "image/*")
+    }
+
+    private class Refused(code: Int) : IOException("the catalog answered $code")
+
     private suspend fun get(url: String, accept: String): ByteArray {
-        val answer = UrlConnectionTransport.send(HttpRequest("GET", url, mapOf("Accept" to accept, "User-Agent" to "DoghiPlayer")))
-        if (answer.code !in 200..299) throw IOException("the catalog answered ${answer.code}")
+        val answer = web.send(HttpRequest("GET", url, mapOf("Accept" to accept, "User-Agent" to "DoghiPlayer")))
+        if (answer.code !in 200..299) throw Refused(answer.code)
         return answer.body
     }
 
     /** Written beside and moved in, so a reader never meets half a file. */
     private fun write(file: File, bytes: ByteArray) {
         file.parentFile?.mkdirs()
-        val part = File(file.path + "." + System.nanoTime() + ".part")
+        val part = File(file.path + "." + System.nanoTime() + PART)
         part.writeBytes(bytes)
         if (!part.renameTo(file)) part.delete()
     }
 
     private fun fileFor(folder: File, url: String): File =
         File(folder, MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }.take(40))
+
+    private companion object {
+        const val PART = ".part"
+        const val AT_ONCE = 6
+        const val AHEAD_AT_ONCE = 2
+        const val AGAIN_MS = 600L
+        const val DAY_MS = 86_400_000L
+    }
 }
