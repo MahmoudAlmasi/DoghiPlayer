@@ -25,6 +25,7 @@ class TdSessionPolicyTest {
     private val allowed = mapOf(
         "app/src/dev/java/com/tmplayer/dev/ChatDumpReceiver.kt" to (1 to "the dev build's chat dump, a read of the signed in profile"),
         "app/src/dev/java/com/tmplayer/dev/NameDumpReceiver.kt" to (1 to "the dev build's name dump, a read"),
+        "app/src/doghi/java/com/tmplayer/doghi/CatalogModel.kt" to (1 to "DoghiPlayer's catalog finding the post of the film just pressed, a read for the screen on screen"),
         "app/src/main/java/com/tmplayer/App.kt" to (2 to "the storage trim after sign in, of the open profile's own cache, and the cache trim at start"),
         "app/src/main/java/com/tmplayer/MainActivity.kt" to (1 to "a press in the shell, keyed on the open profile"),
         "app/src/main/java/com/tmplayer/data/DownloadFinisher.kt" to (2 to "a finished download's move, in the download service as its owner, checked (OwnedSessions.ensure) before each delete"),

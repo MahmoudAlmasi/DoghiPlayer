@@ -372,7 +372,8 @@ android {
             // reference environment still runs one. Only the file the public downloads is cut.
             //
             // See releaseAbis above for the list itself and how to override it for a one-off.
-            ndk.abiFilters += releaseAbis
+            // DoghiPlayer has no universal APK, and AGP takes no filter beside splits then: they name the same list.
+            if (!doghiBuild) ndk.abiFilters += releaseAbis
 
             isMinifyEnabled = true
             isShrinkResources = true
@@ -446,7 +447,7 @@ android {
         sourceSets.getByName("main").res.directories += "src/doghi/mark"
         sourceSets.getByName("main").assets.directories += "src/doghi/assets"
         // Only the architectures a phone, tablet or TV has.
-        buildTypes.getByName("debug").ndk.abiFilters += releaseAbis
+        if (!splits.abi.isEnable) buildTypes.getByName("debug").ndk.abiFilters += releaseAbis
         // Pictures of the catalog's pages, which read the live catalog: asked for by name alone.
         if (providers.gradleProperty("doghiPictures").orNull == "true") {
             sourceSets.getByName("test").kotlin.directories += "src/testDoghi/java"
