@@ -28,7 +28,6 @@ for round in 1 2; do
   sleep 12
   adb shell pidof "$APP" >/dev/null || { crashed "opening"; echo "::error::the app is not running"; exit 1; }
 done
-shot signin
 
 # The catalog, from nothing and again from its kept answer.
 adb shell am force-stop "$APP"
@@ -38,13 +37,15 @@ sleep 14; shot home-first; frames "opening"
 adb shell am force-stop "$APP"
 adb shell am start -W -n "$CATALOG" | grep -E "TotalTime" | sed "s/^/catalog again: /"
 sleep 4; shot home-after-4s
+key 20; sleep 1; shot first-row
 key 20 20 20; sleep 1; shot rows
 key 22 22 22 22 22 22 22 22; sleep 1; shot row-right; frames "a row"
 key 20 20 20 20 20 20 20 20 20 20 20 20; sleep 2; shot far-down; frames "down the page"
 key 23; sleep 5; shot video-page; crashed "a video's page" || true
 key 4; sleep 2; shot back-again
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do key 19; done
-sleep 1; shot top
+key 4; sleep 2; shot back-to-top
+key 20 20; sleep 1; key 19 19; sleep 1; shot up-to-banner
+key 19; sleep 1; shot top
 key 84; sleep 4; shot voice; key 4; sleep 1
 adb logcat -d -s doghi-smoke | tail -5
 adb shell dumpsys meminfo "$APP" | grep -E "TOTAL PSS|Graphics:|Java Heap:|Native Heap:" | head -4 || true

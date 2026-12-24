@@ -108,6 +108,9 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     private var loadingMore = false
     private var gettingAhead: Job? = null
 
+    /** The rows of the years and genres came with Home ([CatalogHome.years]) and need no question of their own. */
+    private var rowsCame = false
+
     init {
         viewModelScope.launch {
             try {
@@ -124,7 +127,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     var opening by mutableStateOf(false)
         private set
 
-    val homeScroll = LazyListState()
+    val homeScroll = pageListState()
     val gridScroll = LazyGridState()
     private val rowScrolls = HashMap<String, LazyListState>()
 
@@ -134,6 +137,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     fun speak(language: String) {
         if (lang == language) return
         lang = language
+        rowsCame = false
         genreRows.clear()
         yearRows.clear()
         yearAsked.clear()
@@ -177,6 +181,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
 
     private fun show(answer: CatalogHome) {
         home = Load.Ready(answer)
+        rowsCame = answer.years.isNotEmpty()
         yearRows.putAll(answer.years)
         genreRows.putAll(answer.genres)
         lookAhead(answer)
@@ -196,15 +201,13 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun wantGenre(genre: Genre) {
-        if (genre.id !in (home as? Load.Ready)?.value?.genres.orEmpty()) {
-            wantRow(genre.id, MovieFilter(genre = genre, sort = MovieSort.Rating), genreRows, genreAsked)
-        }
+        if (rowsCame && genre.id in genreRows) return
+        wantRow(genre.id, MovieFilter(genre = genre, sort = MovieSort.Rating), genreRows, genreAsked)
     }
 
     fun wantYear(year: Int) {
-        if (year !in (home as? Load.Ready)?.value?.years.orEmpty()) {
-            wantRow(year, MovieFilter(year = year, sort = MovieSort.Rating), yearRows, yearAsked)
-        }
+        if (rowsCame && year in yearRows) return
+        wantRow(year, MovieFilter(year = year, sort = MovieSort.Rating), yearRows, yearAsked)
     }
 
     private fun wantRow(key: Int, films: MovieFilter, rows: MutableMap<Int, List<Movie>>, taken: MutableSet<Int>) {

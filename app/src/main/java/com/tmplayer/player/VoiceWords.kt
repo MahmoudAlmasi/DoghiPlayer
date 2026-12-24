@@ -33,8 +33,8 @@ class VoiceWords private constructor(
 
         private val English = VoiceWords(
             speak = "Speak",
-            prompt = "Say it in Persian: «گلادیاتور رو پخش کن»",
-            playerPrompt = "Say it in Persian: «ده دقیقه برو جلو»",
+            prompt = "Say it in Persian: \u2067«گلادیاتور رو پخش کن»\u2069",
+            playerPrompt = "Say it in Persian: \u2067«ده دقیقه برو جلو»\u2069",
             missing = "This device has no speech service. Install “Speech Recognition & Synthesis” by Google and try again.",
             noOtherSound = "This video has no other sound.",
             nothingForm = { "Nothing found for “$it”." },
@@ -43,8 +43,8 @@ class VoiceWords private constructor(
 
         private val German = VoiceWords(
             speak = "Sprechen",
-            prompt = "Sag es auf Persisch: «گلادیاتور رو پخش کن»",
-            playerPrompt = "Sag es auf Persisch: «ده دقیقه برو جلو»",
+            prompt = "Sag es auf Persisch: \u2067«گلادیاتور رو پخش کن»\u2069",
+            playerPrompt = "Sag es auf Persisch: \u2067«ده دقیقه برو جلو»\u2069",
             missing = "Auf diesem Gerät fehlt die Spracherkennung. Installiere „Spracherkennung und Sprachsynthese“ von Google und versuch es noch einmal.",
             noOtherSound = "Dieses Video hat keinen anderen Ton.",
             nothingForm = { "Nichts gefunden zu „$it“." },

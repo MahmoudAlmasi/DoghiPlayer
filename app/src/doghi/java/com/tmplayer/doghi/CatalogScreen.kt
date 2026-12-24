@@ -45,7 +45,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -72,7 +71,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -120,6 +118,7 @@ import com.tmplayer.ui.components.IndeterminateSpinner
 import com.tmplayer.ui.components.isTouch
 import com.tmplayer.ui.components.LocalBottomChrome
 import com.tmplayer.ui.components.pressable
+import com.tmplayer.ui.components.StillWhenVisible
 import com.tmplayer.ui.components.TouchPullRefresh
 import com.tmplayer.ui.components.TvSearchField
 import com.tmplayer.ui.components.rememberVoiceSearch
@@ -216,8 +215,8 @@ fun CatalogScreen(
         val page: @Composable (CatalogPage) -> Unit = { shown ->
             when (shown) {
                 CatalogPage.Home -> HomePage(model, shell, continueWatching, onResume)
-                CatalogPage.MyList -> MyListPage(model, shell)
-                CatalogPage.Browse -> BrowsePage(model, words, sizes)
+                CatalogPage.MyList -> StillWhenVisible(sizes.tv) { MyListPage(model, shell) }
+                CatalogPage.Browse -> StillWhenVisible(sizes.tv) { BrowsePage(model, words, sizes) }
                 is CatalogPage.Film -> FilmPage(model, shown.id, shell, settings, continueWatching)
             }
         }
@@ -314,7 +313,17 @@ private fun HomePage(model: CatalogModel, shell: Shell, continueWatching: List<R
             }
         }
     }
-    if (sizes.tv) rows() else TouchPullRefresh(isRefreshing = model.refreshing, onRefresh = model::refresh, modifier = Modifier.fillMaxSize()) { rows() }
+    // Back from down the page goes to its top first, and leaves the app from there.
+    val scope = rememberCoroutineScope()
+    val down by remember(model) { derivedStateOf { model.homeScroll.firstVisibleItemIndex > 0 } }
+    BackHandler(enabled = sizes.tv && down) {
+        scope.launch {
+            model.homeScroll.scrollToItem(0)
+            withFrameNanos { }
+            runCatching { first.requestFocus() }
+        }
+    }
+    if (sizes.tv) RemotePage(model.homeScroll, tv = true, rows) else TouchPullRefresh(isRefreshing = model.refreshing, onRefresh = model::refresh, modifier = Modifier.fillMaxSize()) { rows() }
 }
 
 private fun LazyListScope.homeRows(
@@ -334,12 +343,7 @@ private fun LazyListScope.homeRows(
         item(key = "continue") {
             Column(Modifier.fillMaxWidth().padding(top = 22.dp)) {
                 RowTitle(words.continueWatching, sizes)
-                LazyRow(
-                    state = model.rowScroll("continue"),
-                    contentPadding = PaddingValues(horizontal = sizes.side, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(sizes.gap),
-                    modifier = Modifier.fillMaxWidth().focusRestorer().focusGroup(),
-                ) {
+                CatalogRow(sizes, state = model.rowScroll("continue")) {
                     items(continueWatching, key = { "${it.chatId}:${it.messageId}" }) { record ->
                         ContinueCard(model, record, words, { onResume(record) }, sizes)
                     }
@@ -422,12 +426,7 @@ private fun TopBar(model: CatalogModel, shell: Shell, modifier: Modifier = Modif
 
 @Composable
 private fun PillRow(sizes: CatalogSizes, top: Dp = 16.dp, content: LazyListScope.() -> Unit) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = sizes.side, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = top).focusRestorer().focusGroup(),
-        content = content,
-    )
+    CatalogRow(sizes, Modifier.padding(top = top), gap = 8.dp, content = content)
 }
 
 /** Home before its first answer: the shapes of what is coming. */
@@ -479,8 +478,10 @@ private fun Hero(model: CatalogModel, films: List<Movie>, shell: Shell, first: F
         var index by remember { mutableIntStateOf(0) }
         var held by remember { mutableStateOf(false) }
         val shown = index.coerceIn(films.indices)
-        LaunchedEffect(films.size, held, shown) {
-            if (held || films.size < 2) return@LaunchedEffect
+        // Kept composed a little past the edge of the screen: out of sight it stands still and fetches nothing.
+        val inSight by remember(model) { derivedStateOf { model.homeScroll.firstVisibleItemIndex == 0 } }
+        LaunchedEffect(films.size, held, shown, inSight) {
+            if (held || films.size < 2 || !inSight) return@LaunchedEffect
             delay(HERO_MS)
             index = (shown + 1) % films.size
         }
@@ -833,8 +834,8 @@ private fun FilmPage(model: CatalogModel, id: String, shell: Shell, settings: Se
     }
     val film = detail.movie
     val centred = !sizes.wide
-    val scroll = remember { LazyListState() }
-    LazyColumn(state = scroll, contentPadding = PaddingValues(bottom = footRoom()), modifier = Modifier.fillMaxSize()) {
+    val scroll = remember { pageListState() }
+    RemotePage(scroll, sizes.tv) { LazyColumn(state = scroll, contentPadding = PaddingValues(bottom = footRoom()), modifier = Modifier.fillMaxSize()) {
         item(key = "top") {
             Box(Modifier.fillMaxWidth()) {
                 ArtOver(model, film.backdrop, Modifier.fillMaxWidth().height(sizes.hero))
@@ -871,18 +872,14 @@ private fun FilmPage(model: CatalogModel, id: String, shell: Shell, settings: Se
             item(key = "cast") {
                 Column(Modifier.fillMaxWidth().padding(top = 22.dp)) {
                     RowTitle(words.cast, sizes)
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = sizes.side, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(sizes.gap),
-                        modifier = Modifier.fillMaxWidth().focusRestorer().focusGroup(),
-                    ) {
+                    CatalogRow(sizes) {
                         items(detail.cast) { person -> PersonCard(model, person) }
                     }
                 }
             }
         }
         filmRow(model, "similar$id", words.similar, detail.similar, words, sizes)
-    }
+    } }
 }
 
 /** Play (or carry on), the other videos of the film when there are some, and what else can be done with it. */

@@ -8,7 +8,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -372,12 +369,7 @@ fun FilmRow(
                 }
             }
         }
-        LazyRow(
-            state = model.rowScroll(key),
-            contentPadding = PaddingValues(horizontal = sizes.side, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(sizes.gap),
-            modifier = Modifier.fillMaxWidth().focusRestorer().focusGroup(),
-        ) {
+        CatalogRow(sizes, state = model.rowScroll(key)) {
             items(films, key = { it.id }) { film ->
                 PosterCard(model, film, words, "$key/${film.id}", Modifier.width(sizes.poster))
             }
