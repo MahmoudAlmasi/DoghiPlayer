@@ -78,7 +78,7 @@ class TwoSubtitlePickerTest {
 
         override val player: Player get() = stand
         override val twoSubtitles = TwoSubtitleControl(this, { throw IllegalStateException("nothing is fetched here") }, { stand }, files, { null }, { true }, { }, { })
-        override val subtitleDub = SubtitleDub(this, { throw IllegalStateException("not started here") }, { stand }, { null }, { false }, { 0L }, { true }, { false }, { }, { }, NoVoice)
+        override val subtitleDub = SubtitleDub(this, { throw IllegalStateException("not started here") }, { stand }, { null }, { false }, { _, _ -> 0 }, { true }, { false }, { }, { }, { }, NoVoice)
         override fun syncDelaysNow() = SyncDelays()
         override fun stepDelay(trackType: Int, direction: Int) = Unit
         override fun subtitleStyleNow() = SubtitleStyle()
@@ -92,7 +92,7 @@ class TwoSubtitlePickerTest {
     }
 
     private object NoVoice : SpokenVoiceSource {
-        override val megabytes = 67
+        override fun megabytes(context: android.content.Context) = 134
         override fun usable(context: android.content.Context) = true
         override fun ready(context: android.content.Context) = false
         override suspend fun fetch(context: android.content.Context, progress: (Int) -> Unit) = false

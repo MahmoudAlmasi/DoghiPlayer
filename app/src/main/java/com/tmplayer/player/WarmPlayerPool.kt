@@ -110,6 +110,10 @@ object WarmPlayerPool {
         @Volatile
         var volumeBoost: VolumeBoostProcessor? = null
 
+        /** Hears the sound on its way to the speaker, for whoever asks. */
+        @Volatile
+        var speechTap: SpeechTap? = null
+
         @Volatile
         var codecPrewarmActive: Boolean = false
 

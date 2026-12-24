@@ -70,17 +70,19 @@ class OpenSourcesLiveTest {
     @Test
     fun `the voice is fetched, checked and unpacked`() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
-        assertFalse(PersianVoice.ready(context))
-        var last = 0
-        assertTrue(PersianVoice.fetch(context) { last = it })
-        assertEquals(100, last)
-        assertTrue(PersianVoice.ready(context))
-        val home = File(context.filesDir, "voices/ganji_adabi-1")
+        for (pack in listOf(PersianVoice.MAN, PersianVoice.WOMAN)) {
+        assertFalse(PersianVoice.has(context, pack))
+        var last = 0L
+        assertTrue(PersianVoice.fetch(context, pack) { last = it })
+        assertEquals(pack.bytes, last)
+        assertTrue(PersianVoice.has(context, pack))
+        val home = PersianVoice.folder(context, pack)
         assertTrue(File(home, "espeak-ng-data/phontab").isFile)
         assertTrue(File(home, "espeak-ng-data/lang/ira/fa").isFile)
         assertFalse(File(home, "espeak-ng-data/ru_dict").exists())
-        assertEquals(listOf("ganji_adabi-1"), home.parentFile?.list()?.toList())
+        assertEquals(listOf(pack.folder), home.parentFile?.list()?.toList())
         home.deleteRecursively()
+        }
         Unit
     }
 

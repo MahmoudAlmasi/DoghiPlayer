@@ -402,7 +402,7 @@ class TrackPickerFragment : Fragment() {
         return buildList {
             if (two.canSearch) {
                 add(
-                    Line("two_find", words.find(first, second), if (two.busy) words.searching else words.findDetail, icon = TmIcons.Search, enabled = !two.busy, group = Group.Two) {
+                    Line("two_find", words.find(first, second), if (two.busy) words.searching else two.fitWords ?: words.findDetail, icon = TmIcons.Search, enabled = !two.busy, group = Group.Two) {
                         close()
                         two.find()
                     },
@@ -424,9 +424,9 @@ class TrackPickerFragment : Fragment() {
                     two.toggle(label)
                 })
             }
-            if (two.label != null) {
+            if (two.active) {
                 val step = L.tracksDelayStep(SyncDelays.label(two.delayMs))
-                add(line("two_swap", words.swap, two.label) { two.swap() })
+                if (two.label != null) add(line("two_swap", words.swap) { two.swap() })
                 add(line("two_earlier", words.earlier, step, TmIcons.ChevronLeft) { two.step(-1) })
                 add(line("two_later", words.later, step, TmIcons.ChevronRight) { two.step(1) })
                 add(line("two_off", words.off, lineIcon = TmIcons.Close) { two.clear() })

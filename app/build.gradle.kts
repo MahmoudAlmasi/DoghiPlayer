@@ -441,6 +441,7 @@ android {
         sourceSets.getByName("debug").res.directories += "src/doghi/res"
         sourceSets.getByName("release").res.directories += "src/doghi/res"
         sourceSets.getByName("main").res.directories += "src/doghi/mark"
+        sourceSets.getByName("main").assets.directories += "src/doghi/assets"
         // This build is handed out as a debug APK: only the architectures a phone, tablet or TV has.
         buildTypes.getByName("debug").ndk.abiFilters += releaseAbis
         // Pictures of the catalog's pages, which read the live catalog: asked for by name alone.

@@ -18,8 +18,13 @@ under "Shared".
   Apache-2.0. Source: <https://github.com/k2-fsa/sherpa-onnx/tree/v1.13.8>
 - Apache Commons Compress 1.20. Licence: Apache-2.0. Source:
   <https://github.com/apache/commons-compress/tree/rel/1.20>
-- The voice `fa_IR-ganji_adabi-medium` is not in the app: it is fetched on first use from the
-  sherpa-onnx project's release. Its model card gives the recordings as CC0.
+- Silero VAD, the speech detector's model. Licence: MIT. Source:
+  <https://github.com/snakers4/silero-vad>
+- The voices are not in the app: they are fetched on first use from the sherpa-onnx project's
+  release. `fa_IR-ganji_adabi-medium`: its model card gives the recordings as CC0.
+  `haaniye_low`: from <https://github.com/MycroftAI/mimic3-voices>, CC-BY-SA-4.0.
+- How a subtitle is laid over speech follows the idea of ffsubsync (MIT),
+  <https://github.com/smacke/ffsubsync>; no code of it is used.
 
 ### NextLib Media3 Extensions 1.11.1-0.16.0
 

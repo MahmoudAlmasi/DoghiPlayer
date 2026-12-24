@@ -47,6 +47,14 @@ object DubText {
         return if (needed <= 1.0) 1f else needed.pow(1.2).toFloat().coerceIn(1f, 1.9f)
     }
 
+    /** Which voice answers a film voice of [pitchHz]: 0 the man's, 1 the woman's, the [last] one where it is not plain. */
+    fun voiceFor(pitchHz: Int, last: Int): Int = when {
+        pitchHz <= 0 -> last
+        pitchHz < 155 -> 0
+        pitchHz > 175 -> 1
+        else -> last
+    }
+
     /** The line to say at [atMs]: the first after [last] begun and not yet too late, or -1. */
     fun due(lines: List<SecondSubtitle.Line>, atMs: Long, last: Int): Int {
         val at = atMs * 1000

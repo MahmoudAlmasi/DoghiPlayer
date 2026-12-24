@@ -499,6 +499,8 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         drawnHere = { player != null && sideEngine == null && !castUp() },
         redraw = { showCues(mainCues) },
         say = { showGestureFeedback(it) },
+        tap = { activeWarmEntry?.binding?.speechTap },
+        videoKey = { if (hasMessage()) "$chatId:$messageId" else null },
     )
 
     /** The film's share of the viewer's volume while the Persian voice speaks over it. */
@@ -510,9 +512,10 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         player = { player },
         persian = { twoSubtitles.persian() },
         ownPersian = { twoSubtitles.chooseOwnPersian() },
-        delayMs = { if (it.label == twoSubtitles.label) twoSubtitles.delayMs else syncDelays.subtitleMs },
+        pitch = { from, to -> twoSubtitles.pitch(from, to) },
         drawnHere = { player != null && sideEngine == null && !castUp() },
         muted = { keyMuted },
+        stopped = { twoSubtitles.voiceStopped() },
         turnDown = { share ->
             dubLevel = share
             player?.volume = PlayerVolume.gain(playerVolumePercent, keyMuted) * share
@@ -6132,7 +6135,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
                         ),
                     )
                     .build()
-                return if (trackSpeed) SpeedCheckedAudioSink(sink) else sink
+                return SpeechTap(if (trackSpeed) SpeedCheckedAudioSink(sink) else sink).also { binding.speechTap = it }
             }
 
             /**
@@ -8880,7 +8883,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
 
     override fun subtitleChoiceMade(off: Boolean, external: Boolean) {
         // Off is off: the second subtitle goes with the first.
-        if (off) twoSubtitles.clear()
+        if (off) twoSubtitles.clear() else twoSubtitles.trackChosen()
         val keys = com.tmplayer.online.SubtitlePicks.keysOf(currentItem())
         // Off or an embedded track ends a remembered file; another side file leaves it.
         if (!external) { val _ = runCatching { filePicks.forget(keys) } }
@@ -13334,6 +13337,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
 
     override fun onDestroy() {
         subtitleDub.stop()
+        twoSubtitles.reset()
         val _ = pipReceiver?.let { runCatching { unregisterReceiver(it) } }
         pipReceiver = null
         // A translation belongs to the video on screen: it ends with the player.

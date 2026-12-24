@@ -58,6 +58,15 @@ class DubTextTest {
     }
 
     @Test
+    fun `a low voice is a man's, a high one a woman's, and in between the last speaks on`() {
+        assertEquals(0, DubText.voiceFor(110, 1))
+        assertEquals(1, DubText.voiceFor(210, 0))
+        assertEquals(1, DubText.voiceFor(165, 1))
+        assertEquals(1, DubText.voiceFor(0, 1))
+        assertEquals(0, DubText.voiceFor(0, 0))
+    }
+
+    @Test
     fun `the next minute is made ready, nearest first`() {
         val lines = listOf(line(1_000, 2_000), line(30_000, 31_000), line(200_000, 201_000))
         assertEquals(0, DubText.toMake(lines, 0, emptySet()))

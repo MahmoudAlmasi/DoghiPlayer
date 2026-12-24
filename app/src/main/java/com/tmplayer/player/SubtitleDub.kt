@@ -26,22 +26,25 @@ import kotlinx.coroutines.withContext
 /**
  * A Persian voice over the original sound: the Persian subtitle read aloud on the device, each line
  * at its moment, the film turned down under it. The lines of a file are spoken into memory a minute
- * ahead; those of a track inside the video are only known as they show, and are said then.
+ * ahead; those of a track inside the video are only known as they show, and are said then. Where
+ * there are two voices, the one that speaks is chosen by how high the voice in the film is.
  */
 class SubtitleDub(
     private val context: Context,
     private val scope: () -> CoroutineScope,
     private val player: () -> Player?,
     /** The Persian subtitle to read: one over the video or found for it. Null when there is none. */
-    private val persian: suspend () -> SecondSubtitle?,
+    private val persian: suspend () -> ShownSubtitle?,
     /** Chooses the video's own Persian track when it has one. */
     private val ownPersian: () -> Boolean,
-    private val delayMs: (SecondSubtitle) -> Long,
+    /** The pitch heard in the film between two of its moments, 0 when not known. */
+    private val pitch: (fromMs: Long, toMs: Long) -> Int,
     private val drawnHere: () -> Boolean,
     private val muted: () -> Boolean,
     /** The share of the viewer's volume the film plays at, 1 for all of it. */
     private val turnDown: (Float) -> Unit,
     private val say: (String) -> Unit,
+    private val stopped: () -> Unit = {},
     private val source: SpokenVoiceSource? = com.tmplayer.BuildVoice.source,
 ) {
     enum class State { Off, Starting, On }
@@ -53,7 +56,7 @@ class SubtitleDub(
 
     val offered: Boolean get() = source != null && drawnHere() && source.usable(context)
     val installed: Boolean get() = source?.ready(context) == true
-    val megabytes: Int get() = source?.megabytes ?: 0
+    val megabytes: Int get() = source?.megabytes(context) ?: 0
 
     private val words get() = TwoSubtitleWords.now
     private val handler = Handler(Looper.getMainLooper())
@@ -62,8 +65,11 @@ class SubtitleDub(
     private var making: Job? = null
 
     private var voice: SpokenVoice? = null
-    private var file: SecondSubtitle? = null
-    private val ready = ConcurrentHashMap<Int, ShortArray>()
+    private var file: ShownSubtitle? = null
+
+    /** Each line made ready, once for each voice. */
+    private var ready = ConcurrentHashMap<Int, Array<ShortArray>>()
+    private var speaking = 0
 
     @Volatile
     private var atMs = 0L
@@ -120,12 +126,25 @@ class SubtitleDub(
             .asCoroutineDispatcher().also { worker = it }
         val opened = withContext(thread) { runCatching { from.open(context) }.getOrNull() } ?: return words.dubFailed
         voice = opened
-        atMs = player()?.currentPosition ?: 0L
-        file?.let { lines -> making = scope().launch(thread) { keepMaking(opened, lines.lines) } }
+        atMs = player()?.currentPosition?.let { file?.timeOf(it) ?: it } ?: 0L
+        file?.let { make(opened, thread, it.subtitle) }
         return null
     }
 
-    private suspend fun keepMaking(voice: SpokenVoice, lines: List<SecondSubtitle.Line>) {
+    /** The file being made ready, to notice when a better one took its place ([ShownSubtitle.subtitle]). */
+    private var makingOf: SecondSubtitle? = null
+
+    private fun make(voice: SpokenVoice, thread: ExecutorCoroutineDispatcher, subtitle: SecondSubtitle) {
+        making?.cancel()
+        makingOf = subtitle
+        last = -1
+        // A fresh map: a line of the old file still being spoken must not land among the new one's.
+        val fresh = ConcurrentHashMap<Int, Array<ShortArray>>()
+        ready = fresh
+        making = scope().launch(thread) { keepMaking(voice, subtitle.lines, fresh) }
+    }
+
+    private suspend fun keepMaking(voice: SpokenVoice, lines: List<SecondSubtitle.Line>, ready: ConcurrentHashMap<Int, Array<ShortArray>>) {
         while (currentCoroutineContext().isActive) {
             val at = atMs
             ready.keys.filter { index -> lines[index].startUs / 1000 !in at - 30_000..at + 2 * DubText.AHEAD_MS }.forEach { ready.remove(it) }
@@ -135,12 +154,12 @@ class SubtitleDub(
                 continue
             }
             val text = DubText.spoken(lines[index].text)
-            ready[index] = if (text.isEmpty()) NOTHING else pcm(voice, text, DubText.speed(text, DubText.roomMs(lines, index)))
+            ready[index] = Array(voice.voices) { who -> if (text.isEmpty()) NOTHING else pcm(voice, text, DubText.speed(text, DubText.roomMs(lines, index)), who) }
         }
     }
 
-    private fun pcm(voice: SpokenVoice, text: String, speed: Float): ShortArray {
-        val samples = runCatching { voice.speak(text, speed) }.getOrNull() ?: return NOTHING
+    private fun pcm(voice: SpokenVoice, text: String, speed: Float, who: Int): ShortArray {
+        val samples = runCatching { voice.speak(text, speed, who) }.getOrNull() ?: return NOTHING
         return ShortArray(samples.size) { (samples[it].coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort() }
     }
 
@@ -152,8 +171,10 @@ class SubtitleDub(
         making = null
         state = State.Off
         file = null
+        stopped()
         last = -1
         heard = ""
+        makingOf = null
         ready.clear()
         silence()
         level = 1f
@@ -179,11 +200,12 @@ class SubtitleDub(
         if (text.isEmpty() || !DubText.isPersian(text) && text.none { it in '\u0600'..'\u06ff' }) return
         val thread = worker ?: return
         val asked = player()?.currentPosition ?: return
+        val who = whoSpeaks(speaker, asked, asked + 700)
         scope().launch {
-            val said = withContext(thread) { pcm(speaker, text, DubText.speed(text, text.length * 70L)) }
+            val said = withContext(thread) { pcm(speaker, text, DubText.speed(text, text.length * 70L), who) }
             val now = player()?.currentPosition ?: return@launch
             // A seek or a long wait since: the line is gone from the screen.
-            if (state == State.On && voice === speaker && heard == text && now - asked in 0..2_000 && player()?.isPlaying == true) play(speaker, said, 0)
+            if (state == State.On && voice === speaker && heard == text && now - asked in 0..2_000 && player()?.isPlaying == true) play(speaker, said, 0, who)
         }
     }
 
@@ -200,7 +222,10 @@ class SubtitleDub(
         val speaker = voice
         if (video == null || speaker == null || !drawnHere()) return silence()
         val reading = file
-        val at = video.currentPosition - (reading?.let(delayMs) ?: 0L)
+        val thread = worker
+        if (reading != null && thread != null && reading.subtitle !== makingOf) make(speaker, thread, reading.subtitle)
+        val now = video.currentPosition
+        val at = reading?.timeOf(now) ?: now
         if (abs(at - atMs) > JUMP_MS) {
             silence()
             last = -1
@@ -221,11 +246,13 @@ class SubtitleDub(
         }
         if (track != null && android.os.SystemClock.elapsedRealtime() >= trackEndsAt) silence()
         if (reading != null && track == null) {
-            val index = DubText.due(reading.lines, at, last)
+            val lines = reading.subtitle.lines
+            val index = DubText.due(lines, at, last)
             val said = if (index >= 0) ready[index] else null
             if (said != null) {
                 last = index
-                play(speaker, said, DubText.roomMs(reading.lines, index))
+                val who = whoSpeaks(speaker, now - 150, now + 900)
+                play(speaker, said[who], DubText.roomMs(lines, index), who)
             }
         }
         val wanted = if (track != null) UNDER else 1f
@@ -235,16 +262,24 @@ class SubtitleDub(
         }
     }
 
-    private fun play(speaker: SpokenVoice, said: ShortArray, roomMs: Long) {
+    /** The sound is heard here over a second before it plays, so the start of the line is already known. */
+    private fun whoSpeaks(speaker: SpokenVoice, fromMs: Long, toMs: Long): Int {
+        val high = pitch(fromMs, toMs)
+        speaking = DubText.voiceFor(high, speaking).coerceAtMost(speaker.voices - 1)
+        return speaking
+    }
+
+    private fun play(speaker: SpokenVoice, said: ShortArray, roomMs: Long, who: Int) {
         if (said.isEmpty() || muted()) return
         silence()
-        val length = said.size * 1000L / speaker.sampleRate
+        val rateHz = speaker.sampleRate(who)
+        val length = said.size * 1000L / rateHz
         val pace = (player()?.playbackParameters?.speed ?: 1f).coerceIn(0.5f, 2f)
         val tighter = if (roomMs > 0) (length.toFloat() / roomMs).coerceIn(1f, 1.25f) else 1f
         val made = runCatching {
             AudioTrack.Builder()
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(speaker.sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rateHz).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
                 .setTransferMode(AudioTrack.MODE_STATIC)
                 .setBufferSizeInBytes(said.size * 2)
                 .build()
