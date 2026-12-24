@@ -1,6 +1,6 @@
 package com.tmplayer.doghi
 
-import com.tmplayer.online.HttpTransport
+import com.tmplayer.online.HttpRequest
 import com.tmplayer.online.SubtitleTarget
 import com.tmplayer.online.UrlConnectionTransport
 import com.tmplayer.player.DubText
@@ -33,27 +33,38 @@ class OpenSourcesLiveTest {
     @Test
     fun `Persian and German subtitles are found by name and can be read`() = runBlocking {
         val folder = Files.createTempDirectory("subs").toFile()
-        val told = HttpTransport { request ->
-            val answer = runCatching { UrlConnectionTransport.send(request) }
-            tell("asked ${request.url}: " + answer.fold({ "${it.code}, ${it.body.size} bytes, ${it.headers["content-type"]}, to ${it.headers["location"]}: ${it.text.take(120)}" }, { it.toString() }))
-            answer.getOrThrow()
-        }
-        val open = OpenSubtitleSource({ folder }, told)
-        val name = "Inception.2010.1080p.BluRay.x264.mkv"
-        val all = checkNotNull(open.search(SubtitleTarget(name, 1))) { "the service did not answer" }
-        tell("open subtitles: ${all.size} listed, languages ${all.map { it.language }.distinct()}")
-        for (language in listOf("fa", "de")) {
+        val open = OpenSubtitleSource({ folder })
+        for ((language, name, length) in listOf(Triple("fa", "Inception.2010.1080p.BluRay.x264.mkv", 8_880_000L), Triple("de", "Oppenheimer.2023.1080p.BluRay.x264.mkv", 10_800_000L))) {
+            val all = checkNotNull(open.search(SubtitleTarget(name, 1))) { "the service did not answer" }
             val ranked = OpenSubtitleSource.ranked(all, language, name)
-            tell("$language: ${ranked.size}, first ${ranked.take(5).map { it.name }}")
             val read = ranked.take(5).firstNotNullOfOrNull { entry ->
-                open.fetch(entry)?.let { SecondSubtitle.read(language, it.readBytes(), ExternalSubtitle.MIME_SUBRIP) }?.takeIf { OpenSubtitleSource.covers(it.endMs, 8_880_000) }
+                open.fetch(entry)?.let { SecondSubtitle.read(language, it.readBytes(), ExternalSubtitle.MIME_SUBRIP) }?.takeIf { OpenSubtitleSource.covers(it.endMs, length) }
             }
             checkNotNull(read) { "no $language subtitle could be read" }
-            tell("$language: ${read.lines.size} lines, the last ends at ${read.endMs / 60_000} min")
+            tell("$language of $name: ${ranked.size} listed, ${read.lines.size} lines, the last ends at ${read.endMs / 60_000} min")
             assertEquals(language == "fa", DubText.isPersian(read))
         }
         folder.deleteRecursively()
         Unit
+    }
+
+    /** Not a check: how many of the catalog's own videos have each language, for the log. */
+    @Test
+    fun `how much of the catalog has subtitles`() = runBlocking {
+        val open = OpenSubtitleSource({ File("unused") })
+        val json = UrlConnectionTransport.send(HttpRequest("GET", SomiJson.browseUrl(MovieFilter(), "en", 1, 40))).text
+        var persian = 0
+        var german = 0
+        val movies = SomiJson.page(json).items.take(40)
+        for (movie in movies) {
+            val name = "${movie.title} ${movie.year}.mkv"
+            val all = open.search(SubtitleTarget(name, 1))
+            val counts = listOf("fa", "de").map { language -> all?.let { OpenSubtitleSource.ranked(it, language, name).size } }
+            if ((counts[0] ?: 0) > 0) persian++
+            if ((counts[1] ?: 0) > 0) german++
+            tell("$name: listed ${all?.size}, fa ${counts[0]}, de ${counts[1]}")
+        }
+        tell("of ${movies.size}: Persian $persian, German $german")
     }
 
     @Test

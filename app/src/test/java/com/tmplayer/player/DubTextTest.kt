@@ -22,6 +22,8 @@ class DubTextTest {
     fun `Persian is told from Arabic and German`() {
         fun file(text: String) = SecondSubtitle("x", List(10) { line(it * 1_000L, it * 1_000L + 500, text) })
         assertTrue(DubText.isPersian(file("چطوری؟")))
+        val oldKeyboard = List(10) { line(it * 1_000L, it * 1_000L + 500, if (it % 3 == 0) "چه مي كني" else "من مي دانم") }
+        assertTrue(DubText.isPersian(SecondSubtitle("x", oldKeyboard)))
         assertFalse(DubText.isPersian(file("كيف حالك")))
         assertFalse(DubText.isPersian(file("Guten Tag")))
         assertFalse(DubText.isPersian(SecondSubtitle("x", emptyList())))

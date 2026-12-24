@@ -14,10 +14,13 @@ object DubText {
 
     fun isPersian(text: String): Boolean = text.any { it in PERSIAN }
 
-    /** Whether most of [file]'s lines are Persian, by the letters Arabic does not have. */
+    /**
+     * Whether [file] is Persian, by the letters Arabic does not have. A fifth of its lines is enough:
+     * many Persian files are typed with the Arabic ye and kaf, and then only four letters tell.
+     */
     fun isPersian(file: SecondSubtitle): Boolean {
-        val some = file.lines.take(200)
-        return some.isNotEmpty() && some.count { isPersian(it.text) } * 2 > some.size
+        val some = file.lines.take(400)
+        return some.isNotEmpty() && some.count { isPersian(it.text) } * 5 > some.size
     }
 
     /** The words of [text] to say: no sounds in brackets, songs' notes, formatting or credits. Empty when nothing is left. */
