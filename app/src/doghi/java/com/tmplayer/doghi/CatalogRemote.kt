@@ -2,6 +2,9 @@ package com.tmplayer.doghi
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,11 +29,12 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.requireDensity
 import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.relocation.BringIntoViewModifierNode
 import androidx.compose.ui.relocation.bringIntoView as bringNodeIntoView
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.tmplayer.ui.components.EdgeStep
 import com.tmplayer.ui.components.dropStaleArrowRepeats
 import com.tmplayer.ui.theme.Motion
 import com.tmplayer.ui.theme.Tv
@@ -38,7 +42,8 @@ import kotlin.math.abs
 
 // How the catalog moves under a remote. A television's own rule slides every focused card to one place: each
 // press is then a dozen frames of 20 to 130 ms on a 1 GB stick, and the banner lost its top each time Play
-// took the remote. Here a page moves only when it must, and in one step.
+// took the remote. Here a page and a row move only when they must, and in one step: scrolled by hand, because a
+// rule of one's own (BringIntoViewSpec) is slid to as well, whatever animation it names (RemotePageTest).
 
 /** A row the remote or a finger walks: on a television it moves by the card that is past its edge. */
 @Composable
@@ -49,15 +54,81 @@ fun CatalogRow(
     gap: Dp = sizes.gap,
     content: LazyListScope.() -> Unit,
 ) {
-    EdgeStep(start = sizes.side, end = sizes.side, enabled = sizes.tv) {
+    OneStep(state, Orientation.Horizontal, margin = sizes.side, tv = sizes.tv, modifier) { walked ->
         LazyRow(
             state = state,
             contentPadding = PaddingValues(horizontal = sizes.side, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(gap),
-            modifier = modifier.fillMaxWidth().focusRestorer().focusGroup(),
+            modifier = walked.fillMaxWidth().focusRestorer().focusGroup(),
             content = content,
         )
     }
+}
+
+/**
+ * Round one list whose [content] puts the modifier it is given (with [modifier] before it) on that list: on a
+ * television it moves in one step, and only when what takes the remote is nearer than [margin] to its edge.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun OneStep(
+    scroll: ScrollableState,
+    orientation: Orientation,
+    margin: Dp,
+    tv: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable (Modifier) -> Unit,
+) {
+    if (!tv) return content(modifier)
+    val reversed = orientation == Orientation.Horizontal && LocalLayoutDirection.current == LayoutDirection.Rtl
+    CompositionLocalProvider(LocalBringIntoViewSpec provides Still) {
+        content(modifier.then(OneStepElement(scroll, orientation, margin, reversed)))
+    }
+}
+
+/** A list that leaves its scrolling to [OneStepNode]. */
+@OptIn(ExperimentalFoundationApi::class)
+private object Still : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
+}
+
+private data class OneStepElement(
+    val scroll: ScrollableState,
+    val orientation: Orientation,
+    val margin: Dp,
+    val reversed: Boolean,
+) : ModifierNodeElement<OneStepNode>() {
+    override fun create() = OneStepNode(this)
+    override fun update(node: OneStepNode) {
+        node.rule = this
+    }
+}
+
+private class OneStepNode(var rule: OneStepElement) : Modifier.Node(), BringIntoViewModifierNode {
+    override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
+        val child = childIn(this, childCoordinates, boundsProvider) ?: return
+        val own = requireLayoutCoordinates().size
+        val margin = with(requireDensity()) { rule.margin.toPx() }
+        val across = rule.orientation == Orientation.Horizontal
+        val step = if (across) edgeStep(child.left, child.width, own.width.toFloat(), margin) else edgeStep(child.top, child.height, own.height.toFloat(), margin)
+        if (abs(step) >= 1f) rule.scroll.scroll { scrollBy(if (rule.reversed) -step else step) }
+        // The page above still has to show the row.
+        bringNodeIntoView { childIn(this, childCoordinates, boundsProvider) }
+    }
+}
+
+/** What asks to be seen, in the coordinates of [node]; null once either has left the screen. */
+private fun childIn(node: Modifier.Node, childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?): Rect? {
+    if (!node.isAttached || !childCoordinates.isAttached) return null
+    val child = boundsProvider() ?: return null
+    return child.translate(node.requireLayoutCoordinates().localPositionOf(childCoordinates, Offset.Zero))
+}
+
+/** How far a list this [long] scrolls for something at [offset], [size] long, to stand [margin] from its edges. */
+internal fun edgeStep(offset: Float, size: Float, long: Float, margin: Float): Float = when {
+    offset < margin -> offset - margin
+    offset + size > long - margin -> offset + size - (long - margin)
+    else -> 0f
 }
 
 /** A page a remote walks: what scrolls, and where it stands on the screen. */
@@ -111,22 +182,19 @@ private class PageRowNode(var stand: Stand) : Modifier.Node(), BringIntoViewModi
     override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
         val page = currentValueOf(LocalWalked)
         if (page == null) {
-            bringNodeIntoView {
-                val child = if (isAttached && childCoordinates.isAttached) boundsProvider() else null
-                child?.translate(requireLayoutCoordinates().localPositionOf(childCoordinates, Offset.Zero))
-            }
+            bringNodeIntoView { childIn(this, childCoordinates, boundsProvider) }
             return
         }
         val frame = page.frame?.takeIf { it.isAttached } ?: return
-        if (!isAttached || !childCoordinates.isAttached) return
-        val child = boundsProvider() ?: return
+        val child = childIn(this, childCoordinates, boundsProvider) ?: return
         val own = requireLayoutCoordinates()
+        val top = frame.localPositionOf(own, Offset.Zero).y
         val density = requireDensity()
         val step = pageStep(
             stand = stand,
-            top = frame.localPositionOf(own, Offset.Zero).y,
+            top = top,
             height = own.size.height.toFloat(),
-            offset = frame.localPositionOf(childCoordinates, Offset.Zero).y + child.top,
+            offset = top + child.top,
             size = child.height,
             screen = frame.size.height.toFloat(),
             line = with(density) { ROW_LINE.toPx() },

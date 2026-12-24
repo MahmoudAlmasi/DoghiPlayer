@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -18,7 +19,9 @@ import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.tmplayer.ui.theme.Motion
 import java.io.File
@@ -50,12 +53,12 @@ class RemotePageTest {
         Motion.television = false
     }
 
-    private fun open() {
+    private fun open(rtl: Boolean = false) {
         Motion.television = true
         page = pageListState()
         rule.setContent {
             focus = LocalFocusManager.current
-            RemotePage(page, tv = true) { walked ->
+            CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) { RemotePage(page, tv = true) { walked ->
                 LazyColumn(state = page, modifier = walked.fillMaxSize()) {
                     item(key = "hero") {
                         Box(Modifier.pageRow(Stand.Head).fillMaxWidth().height(400.dp)) {
@@ -71,7 +74,7 @@ class RemotePageTest {
                         }
                     }
                 }
-            }
+            } }
         }
         rule.runOnIdle { play.requestFocus() }
         rule.waitForIdle()
@@ -120,6 +123,17 @@ class RemotePageTest {
         frames(page, FocusDirection.Down)
         repeat(4) { frames(row, FocusDirection.Right) }
         val past = frames(row, FocusDirection.Right)
+        assertTrue("moved: $past", past.last() > 0)
+        assertTrue("one step: $past", steps(past) <= 2)
+        assertEquals("the page stays", 395, place(page))
+    }
+
+    @Test
+    fun `a row read from right to left moves the other way, in one step too`() {
+        open(rtl = true)
+        frames(page, FocusDirection.Down)
+        repeat(4) { frames(row, FocusDirection.Left) }
+        val past = frames(row, FocusDirection.Left)
         assertTrue("moved: $past", past.last() > 0)
         assertTrue("one step: $past", steps(past) <= 2)
     }

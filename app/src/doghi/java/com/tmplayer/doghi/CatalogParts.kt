@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.tmplayer.data.FormFactor
 import com.tmplayer.R
 import com.tmplayer.data.ResumeRecord
 import com.tmplayer.data.Thumbnails
@@ -469,9 +472,10 @@ fun Chooser(title: String, choices: List<Choice>, onClose: () -> Unit) {
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp),
             )
-            LazyColumn(
-                Modifier.fillMaxWidth().heightIn(max = 400.dp),
-                state = remember { androidx.compose.foundation.lazy.LazyListState(firstVisibleItemIndex = (chosen - 2).coerceAtLeast(0)) },
+            val scroll = remember { androidx.compose.foundation.lazy.LazyListState(firstVisibleItemIndex = (chosen - 2).coerceAtLeast(0)) }
+            OneStep(scroll, Orientation.Vertical, margin = 56.dp, tv = FormFactor.isTv(LocalContext.current)) { walked -> LazyColumn(
+                walked.fillMaxWidth().heightIn(max = 400.dp),
+                state = scroll,
                 contentPadding = PaddingValues(horizontal = 12.dp),
             ) {
                 items(choices.size) { index ->
@@ -498,7 +502,7 @@ fun Chooser(title: String, choices: List<Choice>, onClose: () -> Unit) {
                         if (choice.selected) Icon(TmIcons.Check, contentDescription = null, tint = ink, modifier = Modifier.size(22.dp))
                     }
                 }
-            }
+            } }
         }
     }
 }

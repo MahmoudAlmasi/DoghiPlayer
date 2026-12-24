@@ -34,9 +34,17 @@ class PageStepTest {
     }
 
     @Test
+    fun `a row moves by the card past its edge, either way`() {
+        assertEquals(0f, edgeStep(48f, 144f, long = 960f, margin = 48f), 0f)
+        assertEquals(80f, edgeStep(848f, 144f, long = 960f, margin = 48f), 0f)
+        assertEquals(-112f, edgeStep(-64f, 144f, long = 960f, margin = 48f), 0f)
+    }
+
+    @Test
     fun `the focused thing is never left off the screen`() {
         // A head taller than the screen, its last button below the edge.
         assertEquals(108f, step(Stand.Head, top = 0f, height = 900f, offset = 600f, size = 48f), 0f)
-        assertEquals(-30f, step(Stand.Row, top = -400f, height = 900f, offset = -30f, size = 40f).coerceIn(-405f, -30f), 0f)
+        // And a row as tall, reached from below at its foot.
+        assertEquals(5f, step(Stand.Row, top = -355f, height = 900f, offset = 505f, size = 40f), 0f)
     }
 }
