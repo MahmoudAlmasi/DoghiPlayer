@@ -1,4 +1,5 @@
 - Much faster on televisions, and a third of the size
+- Pages and rows answer the remote at once, and the top of a page is no longer cut off
 - Covers load sooner, and a cover no longer shows the picture of the video before it
 - Scores come from IMDb, and say whose they are
 - Spoken commands in Persian: the microphone on Home and in the player
