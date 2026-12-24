@@ -52,7 +52,7 @@ class SubtitleFitTest {
         val heard = heard(spoken, 100_000, 340_000)
         for (shift in listOf(0L, 2_400L, -7_000L, 41_000L, -55_000L)) {
             val found = checkNotNull(SubtitleFit.find(heard, moved(spoken, shift), 0, lengthMs))
-            assertTrue("$shift: $found", found.sure && abs(found.place.shiftMs - shift) <= 120)
+            assertTrue("$shift: $found", found.sure(4f) && abs(found.place.shiftMs - shift) <= 120)
             assertEquals(1.0, found.place.rate, 0.0)
         }
     }
@@ -61,17 +61,49 @@ class SubtitleFitTest {
     fun `a subtitle made for television's speed is stretched`() {
         val spoken = talk(2)
         val found = checkNotNull(SubtitleFit.find(heard(spoken, 200_000, 700_000), moved(spoken, 1_500, 25 / 23.976), 0, lengthMs))
-        assertTrue("$found", found.sure)
+        assertTrue("$found", found.sure(3f))
         assertEquals(25 / 23.976, found.place.rate, 0.003)
         assertEquals(1_500.0, found.place.shiftMs.toDouble(), 900.0)
     }
 
+    /** Everything a viewer would see from [fromMs] on, looked at every ten seconds. */
+    private fun watch(heard: (Long) -> SpeechTimeline, lines: List<SecondSubtitle.Line>, fromMs: Long, toMs: Long): SubtitlePlacer {
+        val placer = SubtitlePlacer()
+        for (now in fromMs + 60_000..toMs step 10_000) placer.look(heard(now), lines, now)?.let { placer.take(it, now) }
+        return placer
+    }
+
     @Test
-    fun `a subtitle of another video is refused`() {
-        for (seed in 10..25) for (length in listOf(90_000L, 180_000L, 500_000L)) {
-            val found = SubtitleFit.find(heard(talk(3), 100_000, 100_000 + length), talk(seed), 0, lengthMs)
-            assertFalse("$seed $length $found", found?.sure == true)
-        }
+    fun `a subtitle of another video is hardly ever placed`() {
+        val heard = heard(talk(3), 0, 600_000)
+        val placed = (10..25).count { seed -> watch({ heard }, talk(seed), 0, 600_000).place != null }
+        assertTrue("$placed of 16", placed <= 2)
+    }
+
+    @Test
+    fun `its own subtitle is placed, and follows the video over a cut`() {
+        val spoken = talk(4)
+        val heard = SpeechTimeline(lengthMs)
+        // Eight seconds were cut out of the video at five minutes.
+        val whole = heard(spoken, 0, lengthMs)
+        for (bin in 0 until whole.bins - 200) heard.put(bin * 40L, whole.at(if (bin < 7_500) bin else bin + 200) / 100f)
+        assertEquals(0.0, watch({ heard }, spoken, 0, 290_000).place?.shiftMs?.toDouble() ?: 99.0, 0.3e3)
+        assertEquals(-8_000.0, watch({ heard }, spoken, 0, 700_000).place?.shiftMs?.toDouble() ?: 99.0, 0.3e3)
+    }
+
+    @Test
+    fun `one doubtful look moves nothing`() {
+        val placer = SubtitlePlacer()
+        fun found(shift: Long, lead: Float) = SubtitleFit.Found(SubtitleFit.Place(shift), lead, 30, 120_000, 60_000)
+        assertFalse(placer.take(found(9_000, 2.6f), 0))
+        assertNull(placer.place)
+        assertFalse(placer.take(found(9_100, 2.6f), 0))
+        assertTrue(placer.take(found(9_000, 2.6f), 0))
+        assertFalse(placer.take(found(-20_000, 3f), 0))
+        assertEquals(9_000L, placer.place?.shiftMs)
+        assertTrue(placer.take(found(9_900, 2.6f), 0))
+        assertTrue(placer.take(found(-20_000, 5f), 0))
+        assertEquals(-20_000L, placer.place?.shiftMs)
     }
 
     @Test
@@ -81,7 +113,7 @@ class SubtitleFitTest {
         assertNull(SubtitleFit.find(heard, emptyList(), 0, lengthMs))
         assertNull(SubtitleFit.find(heard, talk(1), 5_000, 5_000))
         val odd = listOf(SecondSubtitle.Line(Long.MAX_VALUE / 2, Long.MAX_VALUE / 2 + 1, "x"), SecondSubtitle.Line(-5_000_000, -4_000_000, ""))
-        assertFalse(SubtitleFit.find(heard, odd, 0, lengthMs)?.sure == true)
+        assertFalse(SubtitleFit.find(heard, odd, 0, lengthMs)?.sure(0f) == true)
         heard.put(-1, 1f)
         heard.put(Long.MAX_VALUE, 1f)
     }

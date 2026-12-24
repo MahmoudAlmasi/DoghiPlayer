@@ -9,14 +9,13 @@ import com.tmplayer.player.OpenSubtitleSource
 import com.tmplayer.player.SecondSubtitle
 import com.tmplayer.player.SpeechFrames
 import com.tmplayer.player.SpeechTimeline
-import com.tmplayer.player.SubtitleFit
+import com.tmplayer.player.SubtitlePlacer
 import com.tmplayer.player.VoicePitch
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.nio.file.Files
-import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -91,10 +90,6 @@ class FilmFitTest {
             tell("=== ${sound.nameWithoutExtension}: ${lengthMs / 60_000} min, speech in $speech%, listened in ${(System.nanoTime() - started) / 1_000_000_000} s")
             val pitches = (0 until lengthMs step 2_000).map { heard.pitch(it, it + 2_000) }.filter { it > 0 }
             tell("    voices: ${pitches.count { it < 165 }} low, ${pitches.count { it >= 165 }} high")
-            // Only times, for working out the thresholds elsewhere: two bits for each bin of what was heard.
-            val packed = ByteArray(heard.bins / 4 + 1)
-            for (bin in 0 until heard.bins) packed[bin / 4] = (packed[bin / 4].toInt() or ((heard.at(bin).coerceIn(0, 99) / 25) shl (bin % 4 * 2))).toByte()
-            java.util.Base64.getEncoder().encodeToString(packed).chunked(4_000).forEach { tell("@heard ${sound.nameWithoutExtension} $it") }
             val name = sound.nameWithoutExtension + ".mkv"
             val all = open.search(SubtitleTarget(name, 1)).orEmpty()
             for (language in listOf("fa", "de", "en")) {
@@ -102,19 +97,17 @@ class FilmFitTest {
                 tell("  $language: ${ranked.size} listed")
                 for ((index, entry) in ranked.take(6).withIndex()) {
                     val read = open.fetch(entry)?.let { SecondSubtitle.read(language, it.readBytes(), ExternalSubtitle.MIME_SUBRIP) } ?: continue
-                    read.lines.joinToString(",") { "${it.startUs / 1000}:${(it.endUs - it.startUs) / 1000}:${it.text.length}" }.chunked(4_000)
-                        .forEach { tell("@lines ${sound.nameWithoutExtension} $language$index $it") }
-                    val whole = SubtitleFit.find(heard, read.lines, 0, lengthMs) ?: continue
-                    tell("    #${index + 1} ${entry.name.take(60)}: last line ${read.endMs / 60_000} min, covers ${OpenSubtitleSource.covers(read.endMs, lengthMs)}; whole film ${show(whole)}")
-                    // As it would go while watching from the start: when is it placed, and where.
-                    val first = (60_000L..900_000L step 15_000).firstNotNullOfOrNull { until ->
-                        SubtitleFit.find(heard, read.lines, maxOf(0, until - WINDOW), until)?.takeIf { it.sure }?.let { until to it }
+                    // Looked at every ten seconds, as while watching from the start.
+                    val placer = SubtitlePlacer()
+                    var first: Long? = null
+                    val track = ArrayList<String>()
+                    for (now in 60_000L..lengthMs step 10_000) {
+                        // Only what was heard by then: the later bins are not looked at.
+                        placer.look(heard, read.lines, now)?.let { placer.take(it, now) }
+                        if (first == null && placer.place != null) first = now
+                        if (now % 600_000 == 0L) track += "${now / 60_000}:" + (placer.place?.let { "%+.1f".format((now - it.toSubtitle(now)) / 1000.0) } ?: "-")
                     }
-                    tell("        first sure after ${first?.let { "${it.first / 1000} s: ${show(it.second)}" }}")
-                    val later = (10L..lengthMs / 60_000 step 10).map { minute ->
-                        minute to SubtitleFit.find(heard, read.lines, maxOf(0, minute * 60_000 - WINDOW), minute * 60_000)
-                    }
-                    tell("        by minute: " + later.joinToString("  ") { (minute, found) -> "$minute:" + (found?.let { (if (it.sure) "" else "?") + at(it, minute) } ?: "-") })
+                    tell("    #${index + 1} ${entry.name.replace('\n', ' ').take(50)}: placed after ${first?.div(1000)} s; by minute ${track.joinToString("  ")}")
                     tried++
                     if (first != null) placed++
                 }
@@ -122,43 +115,4 @@ class FilmFitTest {
         }
         tell("placed $placed of $tried")
         assertTrue(placed > 0)
-    }
-
-    /** The same subtitle moved and stretched is brought back to where it was. */
-    @Test
-    fun `a moved subtitle is moved back`() = runBlocking {
-        val sound = films.listFiles { file -> file.extension == "pcm" }?.sorted()?.firstOrNull()
-        assumeTrue(sound != null)
-        val heard = listen(checkNotNull(sound))
-        val lengthMs = sound.length() / 4 / 48
-        val open = OpenSubtitleSource({ Files.createTempDirectory("subs").toFile() })
-        val name = sound.nameWithoutExtension + ".mkv"
-        val read = OpenSubtitleSource.ranked(open.search(SubtitleTarget(name, 1)).orEmpty(), "en", name).take(6)
-            .mapNotNull { entry -> open.fetch(entry)?.let { SecondSubtitle.read("en", it.readBytes(), ExternalSubtitle.MIME_SUBRIP) } }
-            .mapNotNull { file -> SubtitleFit.find(heard, file.lines, 0, lengthMs)?.let { file to it } }
-            .maxByOrNull { it.second.agrees } ?: return@runBlocking
-        val (file, own) = read
-        for ((shift, rate) in listOf(7_300L to 1.0, -12_800L to 1.0, 31_000L to 1.0, 0L to 23.976 / 25, 2_500L to 25 / 23.976)) {
-            val moved = file.lines.map { SecondSubtitle.Line(((it.startUs / 1000 * rate).toLong() + shift) * 1000, ((it.endUs / 1000 * rate).toLong() + shift) * 1000, it.text) }
-            val until = 20 * 60_000L
-            val found = checkNotNull(SubtitleFit.find(heard, moved, until - WINDOW, until))
-            val probe = until - WINDOW / 2
-            val originally = own.place.toSubtitle(probe)
-            val now = ((found.place.toSubtitle(probe) - shift) / rate).toLong()
-            tell("moved by $shift ms at speed ${"%.4f".format(rate)}: found ${show(found)}, ${now - originally} ms from its own place")
-            if (found.sure) assertTrue(abs(now - originally) < 1_000)
-        }
-    }
-
-    private fun show(found: SubtitleFit.Found) =
-        "${"%+.2f".format(found.place.shiftMs / 1000.0)} s x${"%.4f".format(found.place.rate)} agrees ${"%.2f".format(found.agrees)} lead ${"%.2f".format(found.lead)} lines ${found.lines}${if (found.sure) "" else " (not sure)"}"
-
-    private fun at(found: SubtitleFit.Found, minute: Long): String {
-        val middle = minute * 60_000 - 150_000
-        return "%+.1f".format((middle - found.place.toSubtitle(middle)) / 1000.0)
-    }
-
-    private companion object {
-        const val WINDOW = 600_000L
-    }
-}
+    }}

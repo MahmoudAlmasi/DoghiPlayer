@@ -267,51 +267,47 @@ class TwoSubtitleControl(
 
     private suspend fun fit(heard: SpeechTimeline) {
         val now = player()?.currentPosition ?: return
-        val from = maxOf(0L, now - WINDOW_MS)
         val until = now + AHEAD_MS
         for (shown in listOfNotNull(first, second, spoken).distinct()) {
-            if (shown.delayMs != 0L || heard.heardBins * SpeechTimeline.BIN_MS.toLong() < shown.judgeAfterMs) continue
-            val lines = shown.subtitle.lines
-            val found = withContext(Dispatchers.Default) { SubtitleFit.find(heard, lines, from, until) } ?: continue
-            when {
-                found.sure -> settle(shown, found.place, now)
-                // Once it has been laid well, a stretch without much talk does not unsettle it.
-                shown.fit == ShownSubtitle.Fit.Matched -> Unit
-                found.heardMs >= ENOUGH_MS && found.lines >= 15 -> tryOthers(shown, heard, from, until, now)
+            if (shown.delayMs != 0L) continue
+            val subtitle = shown.subtitle
+            val found = withContext(Dispatchers.Default) { shown.placer.look(heard, subtitle.lines, until) }
+            // The viewer may have moved or replaced it meanwhile.
+            if (shown.delayMs != 0L || shown.subtitle !== subtitle) continue
+            if (found != null) {
+                if (shown.placer.take(found, now)) settled(shown)
+            } else if (shown.fit != ShownSubtitle.Fit.Matched) {
+                val heardMs = heard.heardBins * SpeechTimeline.BIN_MS.toLong()
+                if (heardMs >= maxOf(ENOUGH_MS, shown.judgeAfterMs)) tryOthers(shown, heard, until)
             }
         }
     }
 
-    private fun settle(shown: ShownSubtitle, place: SubtitleFit.Place, now: Long) {
-        val moved = abs(place.toSubtitle(now) - shown.place.toSubtitle(now))
-        val before = shown.fit
+    private fun settled(shown: ShownSubtitle) {
         shown.fit = ShownSubtitle.Fit.Matched
-        if (moved >= WORTH_MOVING_MS || place.rate != shown.place.rate) shown.place = place
-        if (moved >= WORTH_MOVING_MS || before != ShownSubtitle.Fit.Matched) remember(shown)
-        if (before != ShownSubtitle.Fit.Matched && !toldOfFit) {
+        remember(shown)
+        update()
+        if (!toldOfFit) {
             toldOfFit = true
             say(words.fitDone)
         }
     }
 
-    /** The other files listed in the same language, until one agrees with what was heard. */
-    private suspend fun tryOthers(shown: ShownSubtitle, heard: SpeechTimeline, from: Long, until: Long, now: Long) {
+    /** The other files listed in the same language: the one that agrees best with what was heard, if any does plainly. */
+    private suspend fun tryOthers(shown: ShownSubtitle, heard: SpeechTimeline, until: Long) {
         val language = shown.language ?: return doubt(shown, heard)
+        val subtitle = shown.subtitle
         var best: Triple<OpenSubtitleSource.Entry, SecondSubtitle, SubtitleFit.Found>? = null
         for ((index, entry) in listed[language].orEmpty().withIndex().filter { it.value.id != shown.id }.take(OTHERS)) {
             val read = readListed(entry, language, index) ?: continue
-            val found = withContext(Dispatchers.Default) { SubtitleFit.find(heard, read.lines, from, until) } ?: continue
-            if (found.sure && found.agrees > (best?.third?.agrees ?: 0f)) best = Triple(entry, read, found)
-            if (found.sure && found.agrees >= PLAIN) break
+            val found = withContext(Dispatchers.Default) { SubtitleFit.find(heard, read.lines, maxOf(0L, until - WINDOW_MS), until) } ?: continue
+            if (found.sure(PLAIN) && found.lead > (best?.third?.lead ?: 0f)) best = Triple(entry, read, found)
+            if (found.sure(SubtitlePlacer.BEYOND_DOUBT)) break
         }
         val (entry, read, found) = best ?: return doubt(shown, heard)
-        // The viewer may have moved or replaced it while the others were fetched.
-        if (shown.delayMs != 0L || listOfNotNull(first, second, spoken).none { it === shown }) return
-        shown.subtitle = read
-        shown.id = entry.id
-        shown.place = found.place
-        settle(shown, found.place, now)
-        update()
+        if (shown.delayMs != 0L || shown.subtitle !== subtitle) return
+        shown.change(read, entry.id, found.place)
+        settled(shown)
     }
 
     private fun doubt(shown: ShownSubtitle, heard: SpeechTimeline) {
@@ -365,12 +361,7 @@ class TwoSubtitleControl(
         for (step in 1..minOf(entries.size - 1, OPEN_TRIES)) {
             val index = (at + step) % entries.size
             val read = readListed(entries[index], language, index) ?: continue
-            shown.subtitle = read
-            shown.id = entries[index].id
-            shown.place = SubtitleFit.Place(0)
-            shown.fit = ShownSubtitle.Fit.Unknown
-            shown.delayMs = 0
-            shown.judgeAfterMs = 0
+            shown.change(read, entries[index].id)
             update()
             return@search read.label
         }
@@ -431,10 +422,7 @@ class TwoSubtitleControl(
         remembered(language)?.let { (id, place) ->
             val index = entries.indexOfFirst { it.id == id }
             val read = if (index >= 0) readListed(entries[index], language, index) else null
-            if (read != null) return ShownSubtitle(read, language, id).also {
-                it.place = place
-                it.fit = ShownSubtitle.Fit.Matched
-            }
+            if (read != null) return ShownSubtitle(read, language, id).also { it.change(read, id, place) }
         }
         for ((index, entry) in entries.withIndex().take(OPEN_TRIES)) {
             val read = readListed(entry, language, index) ?: continue
@@ -550,10 +538,11 @@ class TwoSubtitleControl(
         /** The sound is heard here a little before it plays. */
         const val AHEAD_MS = 5_000L
 
-        /** Speech heard for this long without agreeing: the others are tried. */
-        const val ENOUGH_MS = 170_000L
-        const val WORTH_MOVING_MS = 200L
-        const val PLAIN = 0.6f
+        /** This much heard without agreeing: the others are tried. */
+        const val ENOUGH_MS = 300_000L
+
+        /** What another file needs to take the place of the one shown, at one look. */
+        const val PLAIN = 3f
         const val MOST_PLACES = 600
         const val FALLBACK_LENGTH_MS = 4 * 3_600_000L
     }

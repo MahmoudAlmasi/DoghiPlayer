@@ -19,7 +19,9 @@ class ShownSubtitle(
         Doubtful,
     }
 
-    var place = SubtitleFit.Place(0)
+    /** Where the video's voices say it belongs, once they have ([place] until then is as the file has it). */
+    val placer = SubtitlePlacer()
+    val place: SubtitleFit.Place get() = placer.place ?: AS_IT_IS
     var fit = Fit.Unknown
 
     /** The viewer's own correction. While there is one, the place is left alone. */
@@ -33,4 +35,18 @@ class ShownSubtitle(
     fun timeOf(videoMs: Long): Long = place.toSubtitle(videoMs - delayMs)
 
     fun textAt(videoMs: Long): String? = subtitle.textAt(timeOf(videoMs))
+
+    /** Another file in its place, laid at [at] when that is known. */
+    fun change(to: SecondSubtitle, id: String?, at: SubtitleFit.Place? = null) {
+        subtitle = to
+        this.id = id
+        placer.startAt(at)
+        fit = if (at == null) Fit.Unknown else Fit.Matched
+        delayMs = 0
+        judgeAfterMs = 0
+    }
+
+    private companion object {
+        val AS_IT_IS = SubtitleFit.Place(0)
+    }
 }
