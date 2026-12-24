@@ -80,19 +80,22 @@ jobs:
         if: inputs.films
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg jq
+          set +e
           mkdir -p build/films
           curl -sSL -o build/films/silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
           film() {
-            file=$(curl -sSL "https://archive.org/metadata/$2" | jq -r '[.files[] | select(.name | test("\\.(mp4|mpeg|ogv|avi|mkv)$"))] | sort_by(.size | tonumber) | .[0].name // empty')
+            file=$(curl -sSL "https://archive.org/metadata/$2" | jq -r '[.files[]? | select(.name | test("\\.(mp4|mpeg|ogv|avi|mkv)$"))] | sort_by(.size | tonumber) | .[0].name // empty')
             echo "$1: $2 / $file"
             [ -n "$file" ] || return 0
             url="https://archive.org/download/$2/$(jq -rn --arg f "$file" '$f|@uri')"
             timeout 900 ffmpeg -nostdin -loglevel error -i "$url" -vn -ac 2 -ar 48000 -f s16le "build/films/$1.pcm" || rm -f "build/films/$1.pcm"
           }
-          film "Night.of.the.Living.Dead.1968" "PhantasmagoriaTheater-NightOfTheLivingDead1968321"
-          film "His.Girl.Friday.1940" "his_girl_friday"
-          film "Charade.1963" "Charade19631280x696"
-          ls -la build/films
+          film "Night.of.the.Living.Dead.1968" "PhantasmagoriaTheater-NightOfTheLivingDead1968321" || true
+          film "His.Girl.Friday.1940" "his_girl_friday" || true
+          film "House.on.Haunted.Hill.1959" "house_on_haunted_hill_ipod" || true
+          film "The.Last.Man.on.Earth.1964" "last_man_on_earth" || true
+          film "Charade.1963" "Charade_1963" || true
+          ls -la build/films; true
 
       - name: Test the catalog and draw its pages
         if: inputs.pictures

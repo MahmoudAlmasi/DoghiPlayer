@@ -141,10 +141,16 @@ object VoicePitch {
             best = maxOf(best, alike[delay])
         }
         if (best < 0.6f) return 0
-        // The first peak nearly as good as the best: twice the delay repeats just as well.
-        for (delay in shortest + 1 until longest) {
-            if (alike[delay] >= best * 0.9f && alike[delay] >= alike[delay - 1] && alike[delay] >= alike[delay + 1]) return SpeechFrames.RATE / delay
+        // The top of the first rise nearly as good as the best: twice the delay repeats just as well.
+        var delay = shortest
+        while (delay <= longest && alike[delay] < best * 0.9f) delay++
+        var top = delay
+        while (delay <= longest && alike[delay] >= best * 0.9f) {
+            if (alike[delay] > alike[top]) top = delay
+            delay++
         }
+        // At the very ends there is no top, only the slope of one outside the voice's range.
+        if (top in shortest + 1 until longest) return SpeechFrames.RATE / top
         return 0
     }
 }
