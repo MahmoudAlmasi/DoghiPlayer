@@ -1,20 +1,13 @@
 # DoghiPlayer
 
-DoghiPlayer is a dedicated player for Telegram, on Android.
+DoghiPlayer is a dedicated player for Telegram, on Android TV and phones. It plays the videos in your own Telegram chats while they are still downloading.
 
-It is made by [Mahmoud Almasi](https://mahmoudalmasi.github.io/) and is a modified version of [TMPlayer](https://github.com/dracu-lah/TMPlayer) by Nevil Krishna K, who wrote the player itself.
+By [Mahmoud Almasi](https://mahmoudalmasi.github.io/), Android developer in Frankfurt.
 
-## What is different from TMPlayer
-
-- A GitHub Actions workflow that builds the APK: [build-doghi-apk.yml](.github/workflows/build-doghi-apk.yml)
-- Its own application id, so it installs next to TMPlayer
-
-In progress: its own name, icon, TV banner and splash screen ([#1](https://github.com/MahmoudAlmasi/DoghiPlayer/pull/1)). Until then the app still shows the name and icon of TMPlayer.
-
-Supported devices, installation and building from source are described in the [original TMPlayer README](README-TMPlayer.md). To support the author of the player, see the [TMPlayer project](https://github.com/dracu-lah/TMPlayer).
+Supported devices, installation and building from source: [guide](README-TMPlayer.md). The APK is built by [this workflow](.github/workflows/build-doghi-apk.yml).
 
 ## License
 
-DoghiPlayer is free software under the [GNU General Public License](LICENSE), version 3 or later, with TMPlayer's [additional permission for OpenSSL](LICENSE-OPENSSL-EXCEPTION.md). The notices for the original work and for this modified version are in [COPYRIGHT](COPYRIGHT) and [NOTICE.md](NOTICE.md).
+Free software under the [GNU General Public License](LICENSE), version 3 or later, with the [additional permission for OpenSSL](LICENSE-OPENSSL-EXCEPTION.md). DoghiPlayer builds on [TMPlayer](https://github.com/dracu-lah/TMPlayer) by Nevil Krishna K; see [NOTICE.md](NOTICE.md) and [COPYRIGHT](COPYRIGHT).
 
 DoghiPlayer is unofficial and is not affiliated with Telegram.

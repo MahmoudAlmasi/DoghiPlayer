@@ -11,7 +11,7 @@ Moved out of the root `AGENTS.md`: where each topic lives. Read the row that mat
 | How the code is laid out | [docs/ARCHITECTURE.md](../ARCHITECTURE.md) |
 | Stores, package managers, Telegram's terms | [docs/distribution/README.md](../distribution/README.md) |
 | The site: how to run it, add a page, a string or a language | [site/README.md](../../site/README.md) |
-| Ground rules, style, translations | [CONTRIBUTING.md](../../CONTRIBUTING.md) |
+| Ground rules, style, translations | [CONTRIBUTING.md](https://github.com/dracu-lah/TMPlayer/blob/main/CONTRIBUTING.md) |
 | Telegram's terms, store rules, what to check on a sign in/manifest/updater change | [docs/agents/telegram-terms.md](telegram-terms.md) |
 | Screenshots (WebP, quality 88, convert command) | [docs/agents/screenshots.md](screenshots.md) |
 | Onboarding pictures and tour badges | [docs/agents/onboarding-pictures.md](onboarding-pictures.md) |

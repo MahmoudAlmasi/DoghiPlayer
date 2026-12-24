@@ -141,7 +141,7 @@ the reference test devices, and the version pins that are not free choices.
 - [Install guide](INSTALL.md): sideloading, Windows, macOS and Linux, shortcuts, the remote and the keyboard, troubleshooting.
 - [Architecture](docs/ARCHITECTURE.md): TDLib, the streaming `DataSource`, why it is built this way.
 - [Building](docs/BUILDING.md) and [releasing](docs/RELEASING.md).
-- [Contributing](CONTRIBUTING.md): ground rules, style, how to report an issue.
+- [Contributing](https://github.com/dracu-lah/TMPlayer/blob/main/CONTRIBUTING.md): ground rules, style, how to report an issue.
 - [Third-party notices](THIRD_PARTY_NOTICES.md): dependency licences and source locations.
 
 ## Community and support
@@ -149,7 +149,7 @@ the reference test devices, and the version pins that are not free choices.
 - **News:** the Announcements topic of the [Telegram group](https://t.me/tmplayer_chat/1376) announces every release.
 - **Help and chat:** the [Telegram group](https://t.me/tmplayer_chat) or
   [GitHub Discussions](https://github.com/dracu-lah/TMPlayer/discussions). Bugs go in
-  [Issues](https://github.com/dracu-lah/TMPlayer/issues); security reports follow [SECURITY.md](SECURITY.md).
+  [Issues](https://github.com/dracu-lah/TMPlayer/issues); security reports follow [SECURITY.md](https://github.com/dracu-lah/TMPlayer/blob/main/SECURITY.md).
 - **Chip in:** TMPlayer has no ads of our own (Telegram's sponsored messages appear in public channels, as Telegram requires) and no paid tier: the optional Google Play Supporter purchase locks nothing and does not hide Telegram's sponsored messages. TMPlayer never sends, forwards, joins or marks anything read in your Telegram; what it does write is on [the privacy page](https://tmplayer.org/privacy/). If it helps you,
   [sponsor it on GitHub](https://github.com/sponsors/dracu-lah) or
   [buy me a coffee](https://buymeacoffee.com/nevil.dev). Either way, a star helps the next person trust it.
