@@ -1,6 +1,8 @@
 package com.tmplayer.doghi
 
+import com.tmplayer.online.HttpTransport
 import com.tmplayer.online.SubtitleTarget
+import com.tmplayer.online.UrlConnectionTransport
 import com.tmplayer.player.DubText
 import com.tmplayer.player.ExternalSubtitle
 import com.tmplayer.player.OpenSubtitleSource
@@ -25,21 +27,29 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class OpenSourcesLiveTest {
 
+    /** Printed by the workflow's "Print the pages' layout" step. */
+    private fun tell(line: String) = File("../build/device-test/review").apply { mkdirs() }.resolve("doghi-sources.txt").appendText(line + "\n")
+
     @Test
     fun `Persian and German subtitles are found by name and can be read`() = runBlocking {
         val folder = Files.createTempDirectory("subs").toFile()
-        val open = OpenSubtitleSource({ folder })
+        val told = HttpTransport { request ->
+            val answer = runCatching { UrlConnectionTransport.send(request) }
+            tell("asked ${request.url}: " + answer.fold({ "${it.code}, ${it.body.size} bytes, ${it.headers["content-type"]}, to ${it.headers["location"]}: ${it.text.take(120)}" }, { it.toString() }))
+            answer.getOrThrow()
+        }
+        val open = OpenSubtitleSource({ folder }, told)
         val name = "Inception.2010.1080p.BluRay.x264.mkv"
         val all = checkNotNull(open.search(SubtitleTarget(name, 1))) { "the service did not answer" }
-        println("open subtitles: ${all.size} listed, languages ${all.map { it.language }.distinct()}")
+        tell("open subtitles: ${all.size} listed, languages ${all.map { it.language }.distinct()}")
         for (language in listOf("fa", "de")) {
             val ranked = OpenSubtitleSource.ranked(all, language, name)
-            println("$language: ${ranked.size}, first ${ranked.take(5).map { it.name }}")
+            tell("$language: ${ranked.size}, first ${ranked.take(5).map { it.name }}")
             val read = ranked.take(5).firstNotNullOfOrNull { entry ->
                 open.fetch(entry)?.let { SecondSubtitle.read(language, it.readBytes(), ExternalSubtitle.MIME_SUBRIP) }?.takeIf { OpenSubtitleSource.covers(it.endMs, 8_880_000) }
             }
             checkNotNull(read) { "no $language subtitle could be read" }
-            println("$language: ${read.lines.size} lines, the last ends at ${read.endMs / 60_000} min")
+            tell("$language: ${read.lines.size} lines, the last ends at ${read.endMs / 60_000} min")
             assertEquals(language == "fa", DubText.isPersian(read))
         }
         folder.deleteRecursively()
