@@ -77,7 +77,7 @@ val UpdateState.release: Release?
 object Updates {
 
     /** The releases page without the scheme, as the Android dialogs print it. */
-    const val RELEASES_PAGE = "github.com/dracu-lah/TMPlayer/releases"
+    val RELEASES_PAGE: String get() = UpdateFeed.RELEASES_PAGE.removePrefix("https://")
 
     /**
      * Whether this build looks for updates at all. Off in a build that a store installs and keeps

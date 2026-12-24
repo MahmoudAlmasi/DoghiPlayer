@@ -1,5 +1,6 @@
 package com.tmplayer.data
 
+import com.tmplayer.i18n.Brand
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -141,6 +142,35 @@ class UpdateFeedTest {
         }
         assertEquals("2.0.0", fromGitHub.version)
         assertEquals(2, asked.size)
+    }
+
+    @Test
+    fun `a build by another name asks for its own releases and nobody else's`() {
+        Brand.name = "DoghiPlayer"
+        Brand.source = "https://github.com/MahmoudAlmasi/DoghiPlayer"
+        try {
+            val asked = mutableListOf<String>()
+            val json = """{"tag_name":"v1.0.31","body":"- One\n- Two\n\nfiles","assets":[
+                {"name":"DoghiPlayer-TV-1.0.31-armeabi-v7a.apk","browser_download_url":"https://github.com/x/DoghiPlayer-TV-1.0.31-armeabi-v7a.apk","digest":"sha256:${"a".repeat(64)}","size":33},
+                {"name":"DoghiPlayer-Tablet-1.0.31-arm64-v8a.apk","browser_download_url":"https://github.com/x/DoghiPlayer-Tablet-1.0.31-arm64-v8a.apk","size":34}]}"""
+            val release = UpdateFeed.latest("t") { url, _ ->
+                asked += url
+                UpdateFeed.Answer(200, json)
+            }
+            assertEquals(listOf("https://api.github.com/repos/MahmoudAlmasi/DoghiPlayer/releases/latest"), asked)
+            assertEquals("1.0.31", release.version)
+            assertEquals(listOf("One", "Two"), release.points)
+            // An old television runs 32-bit code alone, a newer one either.
+            assertEquals(33L, UpdateFeed.androidAsset(release, listOf("armeabi-v7a", "armeabi"))!!.size)
+            assertEquals(34L, UpdateFeed.androidAsset(release, listOf("arm64-v8a", "armeabi-v7a"))!!.size)
+            assertEquals("a".repeat(64), release.assets.getValue("android-armeabi-v7a").sha256)
+            assertEquals("github.com/MahmoudAlmasi/DoghiPlayer/releases", Updates.RELEASES_PAGE)
+            assertTrue(UpdateFeed.isNewer(release.version, "1.0.0-dev"))
+        } finally {
+            Brand.name = Brand.ORIGINAL
+            Brand.source = Brand.ORIGINAL_SOURCE
+        }
+        assertEquals("github.com/dracu-lah/TMPlayer/releases", Updates.RELEASES_PAGE)
     }
 
     @Test

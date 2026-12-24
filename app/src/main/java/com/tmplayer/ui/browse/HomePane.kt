@@ -777,7 +777,7 @@ internal fun HomePane(
                     }
                 }
                 // Never under the demo's notice: the demo is no install to move.
-                if (topNotice == null && migrationBannerShown(touch, com.tmplayer.BuildConfig.UPDATE_CHECK)) {
+                if (topNotice == null && migrationBannerShown(touch, com.tmplayer.BuildConfig.UPDATE_CHECK && !com.tmplayer.BuildHome.present)) {
                     item(key = "migration-banner", contentType = "migration-banner") {
                         MigrationCard(Modifier.padding(start = start, end = rowEnd, bottom = 16.dp, top = 8.dp))
                     }

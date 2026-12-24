@@ -1,26 +1,62 @@
 #!/usr/bin/env bash
-# Installs smoke.apk (the DoghiPlayer release build) on the running emulator, opens it three times and fails
-# when it crashes. Used by .github/workflows/build-doghi-apk.yml ("smoke").
+# Installs smoke.apk (the DoghiPlayer release build with src/doghiSmoke) on the running emulator and uses it
+# as a remote does: opens the app, walks the catalog, opens a video's page, asks for a newer version. Fails when
+# it crashes. Used by .github/workflows/build-doghi-apk.yml ("smoke"); its pictures go to the log.
 set -euo pipefail
 APP=com.doghiplayer.tv
-adb install -r smoke.apk
+CATALOG="$APP/com.tmplayer.doghi.SmokeActivity"
+
+crashed() {
+  adb logcat -d -b crash | grep -q "$APP" || return 1
+  echo "::error::it crashed ($1)"
+  adb logcat -d -b crash | tail -80
+  exit 1
+}
+key() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.35; done; }
+shot() {
+  adb exec-out screencap -p > "smoke-$1.png" || return 0
+  convert "smoke-$1.png" -resize 960x -quality 55 "smoke-$1.jpg" 2>/dev/null || return 0
+  base64 -w 3000 "smoke-$1.jpg" | sed "s/^/SHOT $1 /"
+}
+frames() { adb shell dumpsys gfxinfo "$APP" | grep -E "Total frames|Janky frames:|50th|90th|95th" | sed "s/^/frames $1: /" || true; adb shell dumpsys gfxinfo "$APP" reset >/dev/null; }
+
+adb install -r -g smoke.apk
 adb logcat -c
-for round in 1 2 3; do
+for round in 1 2; do
   adb shell am force-stop "$APP"
-  adb shell am start -W -n "$APP/com.tmplayer.MainActivity" | grep -E "Status|TotalTime|WaitTime" | sed "s/^/open $round: /"
-  sleep 15
-  adb shell pidof "$APP" >/dev/null || { echo "::error::the app is not running after opening it ($round)"; adb logcat -d -b crash | tail -60; exit 1; }
+  adb shell am start -W -n "$APP/com.tmplayer.MainActivity" | grep -E "TotalTime" | sed "s/^/open $round: /"
+  sleep 12
+  adb shell pidof "$APP" >/dev/null || { crashed "opening"; echo "::error::the app is not running"; exit 1; }
 done
-# Installed as a store would leave it: compiled by its profile.
-adb shell cmd package compile -m speed-profile -f "$APP" || true
+shot signin
+
+# The catalog, from nothing and again from its kept answer.
 adb shell am force-stop "$APP"
-adb shell am start -W -n "$APP/com.tmplayer.MainActivity" | grep -E "TotalTime" | sed "s/^/compiled: /"
-sleep 8
-adb shell dumpsys meminfo "$APP" | grep -E "TOTAL PSS|TOTAL " | head -2 || true
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
-adb shell cat /sdcard/ui.xml 2>/dev/null | grep -oE 'text="[^"]+"' | sort -u | head -30 || true
-adb exec-out screencap -p > smoke-open.png || true
+adb shell pm clear "$APP" >/dev/null
+adb shell am start -W -n "$CATALOG" | grep -E "TotalTime" | sed "s/^/catalog first: /"
+sleep 14; shot home-first; frames "opening"
+adb shell am force-stop "$APP"
+adb shell am start -W -n "$CATALOG" | grep -E "TotalTime" | sed "s/^/catalog again: /"
+sleep 4; shot home-after-4s
+key 20 20 20; sleep 1; shot rows
+key 22 22 22 22 22 22 22 22; sleep 1; shot row-right; frames "a row"
+key 20 20 20 20 20 20 20 20 20 20 20 20; sleep 2; shot far-down; frames "down the page"
+key 23; sleep 5; shot video-page; crashed "a video's page" || true
+key 4; sleep 2; shot back-again
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do key 19; done
+sleep 1; shot top
+key 84; sleep 4; shot voice; key 4; sleep 1
+adb logcat -d -s doghi-smoke | tail -5
+adb shell dumpsys meminfo "$APP" | grep -E "TOTAL PSS|Graphics:|Java Heap:|Native Heap:" | head -4 || true
+adb shell du -sk "/data/data/$APP" 2>/dev/null || true
+
+# A newer version: the window, when one is published.
+adb shell am force-stop "$APP"
+adb shell am start -n "$CATALOG" --ez update true >/dev/null
+sleep 12; shot update
+adb logcat -d -s doghi-smoke | tail -3
+
 adb logcat -d > smoke-log.txt || true
-if adb logcat -d -b crash | grep -q "$APP"; then echo "::error::it crashed"; adb logcat -d -b crash | tail -80; exit 1; fi
-grep -E "tm-perf|ClassNotFound|NoSuchMethod|UnsatisfiedLink|NoClassDef" smoke-log.txt | head -30 || true
-echo "opened without a crash"
+crashed "using it" || true
+grep -E "ANR in|ClassNotFound|NoSuchMethodError|NoSuchField|UnsatisfiedLink|NoClassDef|SomiCatalog|JobFail|a background job" smoke-log.txt | head -30 || true
+echo "used without a crash"

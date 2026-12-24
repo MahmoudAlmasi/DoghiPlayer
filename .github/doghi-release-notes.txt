@@ -1,0 +1,5 @@
+- Much faster on televisions, and a third of the size
+- Covers load sooner, and a cover no longer shows the picture of the video before it
+- Scores come from IMDb, and say whose they are
+- Spoken commands in Persian: the microphone on Home and in the player
+- New versions are offered in the app and install over the old one

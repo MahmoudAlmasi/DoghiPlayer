@@ -78,12 +78,16 @@ val supportEnabled: Boolean = when (val flag = (findProperty("tmSupport") as Str
     else -> throw GradleException("-PtmSupport must be on or off, not '$flag'")
 }
 
+// -PdoghiSmoke=true, beside -PtmBrand=doghi: see src/doghiSmoke.
+val doghiSmoke: Boolean = (findProperty("doghiSmoke") as String?)?.trim()?.toBoolean() ?: false
+
 // The DoghiPlayer build, a renamed fork, switched on by its workflow (build-doghi-apk.yml):
 //
 //     ./gradlew :app:assembleRelease -PtmBrand=doghi
 //
 // It takes its name, icon, TV banner and splash from src/doghi/res, puts its name into the UI text (Brand
-// in :core) and never asks for TMPlayer's releases, which are another app with another id and key.
+// in :core) and asks its own repository for releases (UpdateFeed), never TMPlayer's, which are
+// another app with another id and key.
 // Off, which is every other build, nothing changes.
 val doghiBuild: Boolean = when (val brand = (findProperty("tmBrand") as String?)?.trim()?.lowercase()) {
     null, "" -> false
@@ -272,7 +276,7 @@ android {
         // The update check and the APK install that follows it, off in the F-Droid build (see
         // fdroidBuild above): F-Droid is what updates that build. Off in the Play build too (see
         // playBuild above): Play updates that one on its own.
-        buildConfigField("boolean", "UPDATE_CHECK", "${!fdroidBuild && !playBuild && !doghiBuild}")
+        buildConfigField("boolean", "UPDATE_CHECK", "${!fdroidBuild && !playBuild}")
         buildConfigField("String", "BRAND_NAME", if (doghiBuild) "\"DoghiPlayer\"" else "\"TMPlayer\"")
         buildConfigField(
             "String",
@@ -446,6 +450,8 @@ android {
         sourceSets.getByName("release").res.directories += "src/doghi/res"
         sourceSets.getByName("main").res.directories += "src/doghi/mark"
         sourceSets.getByName("main").assets.directories += "src/doghi/assets"
+        // The catalog in a window of its own, without a sign in, for the emulator run of the workflow alone.
+        if (doghiSmoke) sourceSets.getByName("main").kotlin.directories += "src/doghiSmoke/java"
         // Only the architectures a phone, tablet or TV has.
         if (!splits.abi.isEnable) buildTypes.getByName("debug").ndk.abiFilters += releaseAbis
         // Pictures of the catalog's pages, which read the live catalog: asked for by name alone.
@@ -719,6 +725,7 @@ androidComponents {
     } else {
         onVariants { variant -> variant.sources.manifests.addStaticManifestFile("src/noplay/AndroidManifest.xml") }
     }
+    if (doghiSmoke) onVariants { variant -> variant.sources.manifests.addStaticManifestFile("src/doghiSmoke/AndroidManifest.xml") }
     onVariants { variant ->
         // Only the builds that have a baseline profile compiled and an updater to install with.
         if (variant.buildType != "release" && variant.buildType != "preview") return@onVariants

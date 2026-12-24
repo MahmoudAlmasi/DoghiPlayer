@@ -105,6 +105,9 @@ object BuildHome {
         onOpenSettings: () -> Unit,
         onOpenDownloads: () -> Unit,
         onMessage: (String) -> Unit,
+        /** The version on offer, or null, and what opens its window. */
+        update: String?,
+        onUpdate: () -> Unit,
     ) = CatalogScreen(
         settings = settings,
         continueWatching = continueWatching.filter { it.chatId == CHANNEL_ID },
@@ -114,5 +117,7 @@ object BuildHome {
         onOpenSettings = onOpenSettings,
         onOpenDownloads = onOpenDownloads,
         onMessage = onMessage,
+        update = update,
+        onUpdate = onUpdate,
     )
 }

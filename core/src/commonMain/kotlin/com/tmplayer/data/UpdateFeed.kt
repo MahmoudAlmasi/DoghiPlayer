@@ -1,5 +1,6 @@
 package com.tmplayer.data
 
+import com.tmplayer.i18n.Brand
 import com.tmplayer.i18n.L
 import com.tmplayer.platform.Logger
 import org.json.JSONArray
@@ -56,16 +57,22 @@ data class Release(
  * Neither ever names a pre-release: the site's feed is written by stable tags alone, and GitHub's
  * `releases/latest` passes over pre-releases by definition. An install with "Get test versions"
  * on also reads GitHub's release list, pre-releases included ([newest]).
+ *
+ * A build that goes by another name ([Brand]) asks for its own releases, on GitHub alone: the
+ * site's feed is TMPlayer's, whose APKs are signed with another key and would never install over it.
  */
 object UpdateFeed {
 
     const val FEED_URL = "https://tmplayer.org/latest.json"
     private const val REPO = "dracu-lah/TMPlayer"
-    private const val GITHUB_LATEST = "https://api.github.com/repos/$REPO/releases/latest"
+
+    /** The repository this build's releases are in. */
+    private val repo: String get() = if (Brand.renamed) Brand.source.removePrefix("https://github.com/").trim('/') else REPO
+    private val githubLatest: String get() = "https://api.github.com/repos/$repo/releases/latest"
 
     /** The newest releases, pre-releases included (and drafts, which only the owner is shown). */
-    const val GITHUB_RELEASES = "https://api.github.com/repos/$REPO/releases?per_page=10"
-    const val RELEASES_PAGE = "https://github.com/$REPO/releases"
+    val GITHUB_RELEASES: String get() = "https://api.github.com/repos/$repo/releases?per_page=10"
+    val RELEASES_PAGE: String get() = "https://github.com/$repo/releases"
 
     /** What an HTTP GET answered: the status and, for a 2xx, the body. */
     data class Answer(val code: Int, val body: String)
@@ -76,6 +83,7 @@ object UpdateFeed {
      */
     fun latest(userAgent: String, get: (url: String, headers: Map<String, String>) -> Answer = ::httpGet): Release {
         val headers = mapOf("User-Agent" to userAgent)
+        if (Brand.renamed) return parseGitHub(askGitHub(githubLatest, headers, get)) ?: throw UpdateFailure(L.updateNoVersion)
         val fromSite = runCatching {
             val answer = get(FEED_URL, headers)
             if (answer.code !in 200..299) throw UpdateFailure(L.updateSiteAnswered(answer.code.toString()))
@@ -84,7 +92,7 @@ object UpdateFeed {
         fromSite.getOrNull()?.let { return it }
         Logger.w(TAG, "Update feed unavailable, asking GitHub: ${fromSite.exceptionOrNull()?.message}")
 
-        return parseGitHub(askGitHub(GITHUB_LATEST, headers, get)) ?: throw UpdateFailure(L.updateNoVersion)
+        return parseGitHub(askGitHub(githubLatest, headers, get)) ?: throw UpdateFailure(L.updateNoVersion)
     }
 
     /**

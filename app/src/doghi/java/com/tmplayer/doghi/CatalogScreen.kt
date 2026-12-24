@@ -152,6 +152,8 @@ fun CatalogScreen(
     onOpenSettings: () -> Unit,
     onOpenDownloads: () -> Unit,
     onMessage: (String) -> Unit,
+    update: String? = null,
+    onUpdate: () -> Unit = {},
 ) {
     val model: CatalogModel = viewModel()
     val tag = LocalStrings.current.tag
@@ -199,6 +201,7 @@ fun CatalogScreen(
         onOpenSettings = onOpenSettings,
         onOpenDownloads = onOpenDownloads,
         onMessage = onMessage,
+        onUpdate = onUpdate.takeIf { update != null },
         onVoice = listen ?: { onMessage(VoiceWords.now.missing) },
     )
     BackHandler(enabled = model.pages.size > 1) { model.back() }
@@ -255,6 +258,8 @@ private class Shell(
     val onOpenSettings: () -> Unit,
     val onOpenDownloads: () -> Unit,
     val onMessage: (String) -> Unit,
+    /** Opens the window of a newer version, or null while there is none. */
+    val onUpdate: (() -> Unit)?,
     /** Listens for a sentence ([CatalogModel.hear]), or says why it cannot. */
     val onVoice: () -> Unit,
 )
@@ -402,6 +407,8 @@ private fun TopBar(model: CatalogModel, shell: Shell, modifier: Modifier = Modif
     ) {
         BrandLockup(layout = BrandLayout.Row)
         Spacer(Modifier.weight(1f))
+        // Its window comes up by itself once; this stays until the new version is in.
+        shell.onUpdate?.let { Pill(words.update, it, icon = TmIcons.Refresh, primary = true) }
         Pill(VoiceWords.now.speak, shell.onVoice, icon = TmIcons.Mic, iconOnly = true, quiet = !sizes.tv)
         if (sizes.tv) {
             Pill(words.search, { model.openBrowse(MovieFilter(), "bar/search") }, Modifier.returnHere(model, "bar/search"), icon = TmIcons.Search)

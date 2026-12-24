@@ -2669,6 +2669,8 @@ private fun Root() {
                         onOpenSettings = openSettings,
                         onOpenDownloads = openDownloads,
                         onMessage = toast,
+                        update = offeredUpdate,
+                        onUpdate = { showUpdate = true },
                     )
                     return@screens
                 }
