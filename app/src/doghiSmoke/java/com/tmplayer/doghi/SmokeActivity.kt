@@ -35,6 +35,8 @@ class SmokeActivity : ComponentActivity() {
         val askUpdate = intent.getBooleanExtra("update", false)
         val offered = intent.getStringExtra("offer")?.let(::offerOf)
         if (offered != null) {
+            val size = android.text.format.Formatter.formatShortFileSize(this, 38_000_000L)
+            Log.i(TAG, "a size here is ${size.map { it.code.toString(16) }}, shown as ${com.tmplayer.i18n.Translator.messages.formatter.bytes(38_000_000L).map { it.code.toString(16) }}")
             Updates.viaStore = true
             Updates.storeState(UpdateState.Available(offered))
             Updates.viaStore = false

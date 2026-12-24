@@ -40,4 +40,14 @@ class AndroidSizeTextTest {
         assertEquals("1.5 GB", en.bytes(bytes))
         assertEquals("350 MB", en.size(350_000_000L))
     }
+
+    @Test
+    fun `hidden marks and wide spaces round a size are left out, but for a language read from the right`() {
+        val marked = "\u200E\u206838\u2069\u2003\u2068MB\u2069\u200E"
+        assertEquals("38\u00A0MB", AndroidSizeText.plain(marked, android.view.View.LAYOUT_DIRECTION_LTR))
+        assertEquals("38 MB", AndroidSizeText.plain("38 MB", android.view.View.LAYOUT_DIRECTION_LTR))
+        assertEquals("38\u00A0MB", AndroidSizeText.plain("38\u00A0MB", android.view.View.LAYOUT_DIRECTION_LTR))
+        assertEquals("", AndroidSizeText.plain("", android.view.View.LAYOUT_DIRECTION_LTR))
+        assertEquals(marked, AndroidSizeText.plain(marked, android.view.View.LAYOUT_DIRECTION_RTL))
+    }
 }

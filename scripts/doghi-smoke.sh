@@ -85,10 +85,12 @@ key 23; sleep 12; shot offer-installer
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -oE 'text="[^"]+"|focused="true"' | tr '\n' ' ' | cut -c1-600; echo
 for _ in 1 2 3; do
   [ "$(version)" = "versionName=1.0.2" ] && break
-  key 23; sleep 8; key 22
+  # Android's own window starts on Cancel, with Install to its right.
+  key 22 23; sleep 10
 done
 shot offer-installed
 echo "after: $(version)"
+adb logcat -d -s doghi-smoke | tail -4
 kill "$SERVER" || true
 [ "$(version)" = "versionName=1.0.2" ] || echo "::error::the new version did not install over the old one"
 
