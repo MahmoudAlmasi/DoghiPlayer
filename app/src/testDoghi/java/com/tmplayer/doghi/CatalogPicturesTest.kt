@@ -148,7 +148,11 @@ class CatalogPicturesTest {
             rule.waitUntil(60_000L) { ready() }
         } catch (e: ComposeTimeoutException) {
             layout("stuck", what)
-            throw AssertionError("$what: first row ${model.homeScroll.firstVisibleItemIndex}, genres ${model.facets.genres.size}, rows ${model.genreRows.size}", e)
+            val seen = model.homeScroll.layoutInfo.visibleItemsInfo.map { it.key }
+            val said = "$what: showing $seen of ${model.homeScroll.layoutInfo.totalItemsCount}, genres ${model.facets.genres.size}, " +
+                "genre rows ${model.genreRows.keys}, year rows ${model.yearRows.keys}, scrolling ${model.homeScroll.isScrollInProgress}"
+            file("doghi-stuck-$what.txt").appendText("\n$said")
+            throw AssertionError(said, e)
         }
         repeat(20) {
             Thread.sleep(250)
