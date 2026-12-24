@@ -224,6 +224,9 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleRelease -PdoghiSmoke=true -PtmVersionName=1.0.1 -PtmAbis=x86 -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi
           mv app/build/outputs/apk/release/app-x86-release.apk smoke.apk
+          # The same with a higher number, to be offered to the first and installed over it.
+          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PtmVersionName=1.0.2 -PtmAbis=x86 -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi
+          mv app/build/outputs/apk/release/app-x86-release.apk smoke-new.apk
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup || true
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
