@@ -7,6 +7,10 @@ on:
         description: "Also draw the catalog's pages (slower)"
         type: boolean
         default: false
+      films:
+        description: "Also lay real subtitles over the sound of public domain films (slower)"
+        type: boolean
+        default: false
   push:
     branches:
       - "main"
@@ -72,9 +76,27 @@ jobs:
           name: DoghiPlayer-APK-${{ github.run_number }}
           path: DoghiPlayer-*.apk
 
+      - name: Fetch the sound of public domain films
+        if: inputs.films
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg jq
+          mkdir -p build/films
+          curl -sSL -o build/films/silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+          film() {
+            file=$(curl -sSL "https://archive.org/metadata/$2" | jq -r '[.files[] | select(.name | test("\\.(mp4|mpeg|ogv|avi|mkv)$"))] | sort_by(.size | tonumber) | .[0].name // empty')
+            echo "$1: $2 / $file"
+            [ -n "$file" ] || return 0
+            url="https://archive.org/download/$2/$(jq -rn --arg f "$file" '$f|@uri')"
+            timeout 900 ffmpeg -nostdin -loglevel error -i "$url" -vn -ac 2 -ar 48000 -f s16le "build/films/$1.pcm" || rm -f "build/films/$1.pcm"
+          }
+          film "Night.of.the.Living.Dead.1968" "PhantasmagoriaTheater-NightOfTheLivingDead1968321"
+          film "His.Girl.Friday.1940" "his_girl_friday"
+          film "Charade.1963" "Charade19631280x696"
+          ls -la build/films
+
       - name: Test the catalog and draw its pages
         if: inputs.pictures
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' --tests 'com.tmplayer.player.TwoSubtitlesTest' --tests 'com.tmplayer.player.TwoSubtitlePickerTest' --tests 'com.tmplayer.player.OtherVoicesTest' --tests 'com.tmplayer.player.OpenSubtitleSourceTest' --tests 'com.tmplayer.player.DubTextTest' --tests 'com.tmplayer.player.ChatSubtitlesFocusTest' --tests 'com.tmplayer.player.LongTrackListFocusTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' --tests 'com.tmplayer.player.TwoSubtitlesTest' --tests 'com.tmplayer.player.TwoSubtitlePickerTest' --tests 'com.tmplayer.player.OtherVoicesTest' --tests 'com.tmplayer.player.OpenSubtitleSourceTest' --tests 'com.tmplayer.player.DubTextTest' --tests 'com.tmplayer.player.SubtitleFitTest' --tests 'com.tmplayer.player.ChatSubtitlesFocusTest' --tests 'com.tmplayer.player.LongTrackListFocusTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
 
       - name: Print the pages' layout
         if: always() && inputs.pictures

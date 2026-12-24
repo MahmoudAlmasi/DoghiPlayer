@@ -649,6 +649,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
+    // The speech detector's model on the build machine, for the film test in src/testDoghi alone.
+    if (providers.gradleProperty("doghiPictures").orNull == "true") testImplementation(libs.onnxruntime)
     testImplementation(libs.androidx.test.core)
     // Focus and D-pad tests of the app's own screens, run under Robolectric (HX57).
     testImplementation(platform(libs.androidx.compose.bom))
