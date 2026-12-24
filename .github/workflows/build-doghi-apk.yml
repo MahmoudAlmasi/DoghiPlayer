@@ -69,9 +69,9 @@ jobs:
           name: DoghiPlayer-APK-${{ github.run_number }}
           path: DoghiPlayer-*.apk
 
-      - name: Draw the catalog's pages
+      - name: Test the catalog and draw its pages
         if: inputs.pictures
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.CatalogPicturesTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
 
       - name: Print the pages' layout
         if: always() && inputs.pictures

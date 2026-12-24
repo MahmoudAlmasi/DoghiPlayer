@@ -99,6 +99,13 @@ class CatalogPicturesTest {
         } else {
             rule.runOnUiThread { model.homeScroll.requestScrollToItem(7) }
         }
+        settle("years") { model.yearRows.isNotEmpty() }
+        picture(device, "years")
+        if (tv) {
+            repeat(4) { press(Key.DirectionDown) }
+        } else {
+            rule.runOnUiThread { model.homeScroll.requestScrollToItem(11) }
+        }
         settle("genres") { model.genreRows.isNotEmpty() }
         picture(device, "genres")
         rule.runOnUiThread { model.openMyList() }

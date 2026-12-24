@@ -96,6 +96,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -327,6 +328,13 @@ private fun LazyListScope.homeRows(
             }
         }
     }
+    item(key = "years") {
+        PillRow(sizes, top = 0.dp) {
+            items(model.facets.years, key = { it }) { year ->
+                Pill("$year", { model.openBrowse(MovieFilter(year = year), "years/$year") }, Modifier.returnHere(model, "years/$year"))
+            }
+        }
+    }
     filmRow(model, "mine", words.myList, model.myList, words, sizes) { model.openMyList() }
     model.because?.let { (film, similar) ->
         filmRow(model, "because", words.because(words.title(film)), similar.filterNot(model::isSeen), words, sizes)
@@ -337,6 +345,15 @@ private fun LazyListScope.homeRows(
             items(model.facets.decades, key = { it }) { decade ->
                 Pill(words.decade(decade), { model.openBrowse(MovieFilter(decade = decade), "decades/$decade") }, Modifier.returnHere(model, "decades/$decade"))
             }
+        }
+    }
+    items(model.facets.years.sortedDescending().take(YEAR_ROWS), key = { "year$it" }, contentType = { "row" }) { year ->
+        LaunchedEffect(year, model.lang, model.refreshing) { model.wantYear(year) }
+        val row = model.yearRows[year]
+        if (row == null) {
+            GhostRow(rememberPulse(), sizes)
+        } else if (row.isNotEmpty()) {
+            FilmRow(model, "year$year", "$year", row, words, sizes) { model.openBrowse(MovieFilter(year = year), null) }
         }
     }
     items(model.facets.genres.filter { it.count >= GENRE_ROW_FROM }, key = { "genre${it.id}" }, contentType = { "row" }) { genre ->
@@ -373,11 +390,11 @@ private fun TopBar(model: CatalogModel, shell: Shell, modifier: Modifier = Modif
 }
 
 @Composable
-private fun PillRow(sizes: CatalogSizes, content: LazyListScope.() -> Unit) {
+private fun PillRow(sizes: CatalogSizes, top: Dp = 16.dp, content: LazyListScope.() -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = sizes.side, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp).focusRestorer().focusGroup(),
+        modifier = Modifier.fillMaxWidth().padding(top = top).focusRestorer().focusGroup(),
         content = content,
     )
 }
@@ -811,9 +828,10 @@ private fun FilmPage(model: CatalogModel, id: String, shell: Shell, settings: Se
                 }
             }
         }
-        if (film.genres.isNotEmpty()) {
+        if (film.genres.isNotEmpty() || film.year > 0) {
             item(key = "genres") {
                 PillRow(sizes) {
+                    if (film.year > 0) item(key = "year") { Pill("${film.year}", { model.openBrowse(MovieFilter(year = film.year), null) }) }
                     items(film.genres, key = { it.id }) { genre -> Pill(genre.name, { model.openBrowse(MovieFilter(genre = genre), null) }) }
                 }
             }
@@ -975,4 +993,7 @@ private fun openTrailer(context: Context, key: String) {
 
 private const val HERO_MS = 9_000L
 private const val GENRE_ROW_FROM = 3
+
+/** How many of the newest years have a row of their own on Home; every year has its button. */
+private const val YEAR_ROWS = 3
 private const val MORE_AHEAD = 24

@@ -85,6 +85,10 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     val genreRows = mutableStateMapOf<Int, List<Movie>>()
     private val genreAsked = HashSet<Int>()
 
+    /** The newest years' rows on Home, read the same way. */
+    val yearRows = mutableStateMapOf<Int, List<Movie>>()
+    private val yearAsked = HashSet<Int>()
+
     val films = mutableStateMapOf<String, Load<MovieDetail>>()
 
     var filter by mutableStateOf(MovieFilter())
@@ -110,6 +114,8 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         if (lang == language) return
         lang = language
         genreRows.clear()
+        yearRows.clear()
+        yearAsked.clear()
         because = null
         becauseAsked = null
         genreAsked.clear()
@@ -127,6 +133,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     fun refresh() {
         refreshing = true
         genreAsked.clear()
+        yearAsked.clear()
         loadHome()
     }
 
@@ -147,16 +154,20 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun wantGenre(genre: Genre) {
-        if (!genreAsked.add(genre.id)) return
+    fun wantGenre(genre: Genre) = wantRow(genre.id, MovieFilter(genre = genre, sort = MovieSort.Rating), genreRows, genreAsked)
+
+    fun wantYear(year: Int) = wantRow(year, MovieFilter(year = year, sort = MovieSort.Rating), yearRows, yearAsked)
+
+    private fun wantRow(key: Int, films: MovieFilter, rows: MutableMap<Int, List<Movie>>, taken: MutableSet<Int>) {
+        if (!taken.add(key)) return
         val asked = lang
-        val url = SomiJson.browseUrl(MovieFilter(genre = genre, sort = MovieSort.Rating), asked, 1, ROW_SIZE)
+        val url = SomiJson.browseUrl(films, asked, 1, ROW_SIZE)
         viewModelScope.launch {
-            api.kept(url, SomiJson::page)?.let { if (asked == lang) genreRows[genre.id] = it.items }
+            api.kept(url, SomiJson::page)?.let { if (asked == lang) rows[key] = it.items }
             val fresh = ask(url, SomiJson::page)
             if (asked != lang) return@launch
             // Asked again the next time the row is shown when it could not be read.
-            if (fresh != null) genreRows[genre.id] = fresh.items else genreAsked.remove(genre.id)
+            if (fresh != null) rows[key] = fresh.items else taken.remove(key)
         }
     }
 
@@ -374,30 +385,19 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun find(version: Version): PostOpen? {
         val actions = ChatRepository(Td.awaitAuthorizedSession().client)
-        var answer: PostOpen? = null
-        for (link in links(version)) {
-            answer = actions.openPost(link)
-            if (answer is PostOpen.Play) break
+        var refused: PostOpen? = null
+        for (link in version.links()) {
+            val answer = actions.openPost(link)
+            // A name can pass to somebody else's channel: only a video of this one is played.
+            if (answer is PostOpen.Play && answer.item.chatId == version.chatId) return answer
+            // The channel's own answer says why ("you are not a member"), the name's only that it is gone.
+            if (refused == null && answer !is PostOpen.Play) refused = answer
         }
-        return answer
+        return refused
     }
 
     /** The message id TDLib gives [version]'s post: what records of it are kept under. */
-    fun messageIdOf(version: Version): Long = postNumber(version) * TD_STEP
-
-    // The catalog keeps the post's own number; TDLib's is that times 2^20.
-    private fun postNumber(version: Version): Long =
-        if (version.messageId >= TD_STEP && version.messageId % TD_STEP == 0L) version.messageId / TD_STEP else version.messageId
-
-    /** The post by the channel's name, then by its id for an account that is in a private one. */
-    private fun links(version: Version): List<TgLink.Post> {
-        val post = postNumber(version)
-        val channel = -version.chatId - CHANNEL_OFFSET
-        return listOfNotNull(
-            version.channel.ifBlank { null }?.let { TgLink.Post(username = it, channelId = null, messageId = post) },
-            channel.takeIf { it > 0L }?.let { TgLink.Post(username = null, channelId = it, messageId = post) },
-        )
-    }
+    fun messageIdOf(version: Version): Long = version.postNumber() * TD_STEP
 
     /** Which film a video is, for its card under Continue watching. */
     private fun remember(item: MediaItem, movie: Movie) {
@@ -422,7 +422,25 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         const val ROW_SIZE = 20
         const val PAGE_SIZE = 40
         const val TYPING_MS = 400L
-        const val TD_STEP = 1L shl 20
-        const val CHANNEL_OFFSET = 1_000_000_000_000L
     }
+}
+
+/** TDLib's number of a post is the post's own times this. */
+internal const val TD_STEP = 1L shl 20
+private const val CHANNEL_OFFSET = 1_000_000_000_000L
+
+/** The post's own number, which is what the catalog keeps. */
+internal fun Version.postNumber(): Long = if (messageId >= TD_STEP && messageId % TD_STEP == 0L) messageId / TD_STEP else messageId
+
+/**
+ * Where the post is looked for: by the channel's id, which it keeps when it turns private, then by
+ * its name for an account that is not in it while it is public.
+ */
+internal fun Version.links(): List<TgLink.Post> {
+    val post = postNumber()
+    val channelId = -chatId - CHANNEL_OFFSET
+    return listOfNotNull(
+        channelId.takeIf { it > 0L }?.let { TgLink.Post(username = null, channelId = it, messageId = post) },
+        channel.ifBlank { null }?.let { TgLink.Post(username = it, channelId = null, messageId = post) },
+    )
 }

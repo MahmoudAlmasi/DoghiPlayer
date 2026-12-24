@@ -154,7 +154,7 @@ object SomiJson {
         val root = JSONObject(json)
         return Facets(
             genres = genres(root.optJSONArray("genres")),
-            years = root.optJSONArray("years").texts().mapNotNull { it.toIntOrNull() }.filter { it > 0 },
+            years = root.optJSONArray("years").texts().mapNotNull { it.toIntOrNull() }.filter { it > 0 }.distinct(),
             decades = root.optJSONArray("decades").texts(),
             countries = root.optJSONArray("countries").texts(),
             qualities = root.optJSONArray("qualities").texts(),
