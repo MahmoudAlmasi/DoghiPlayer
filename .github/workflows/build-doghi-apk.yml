@@ -38,6 +38,7 @@ jobs:
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           OMDB_PROXY_URL: ${{ secrets.OMDB_PROXY_URL }}
+          OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
         run: |
           CLEAN_ID=$(printf '%s' "$TG_API_ID" | tr -d '[:space:]')
           CLEAN_HASH=$(printf '%s' "$TG_API_HASH" | tr -d '[:space:]')
@@ -53,6 +54,8 @@ jobs:
           printf 'TG_API_HASH=%s\n' "$CLEAN_HASH" >> local.properties
           if [ -n "$CLEAN_TMDB" ]; then printf 'TMDB_API_KEY=%s\n' "$CLEAN_TMDB" >> local.properties; fi
           if [ -n "$CLEAN_OMDB" ]; then printf 'OMDB_PROXY_URL=%s\n' "$CLEAN_OMDB" >> local.properties; fi
+          CLEAN_SUBS=$(printf '%s' "$OPENSUBTITLES_API_KEY" | tr -d '[:space:]')
+          if [ -n "$CLEAN_SUBS" ]; then printf 'OPENSUBTITLES_API_KEY=%s\n' "$CLEAN_SUBS" >> local.properties; else echo "::warning::OPENSUBTITLES_API_KEY is not set: this APK has no subtitle search"; fi
           echo "local.properties ready (id_len=${#CLEAN_ID}, hash_len=${#CLEAN_HASH})"
 
       - name: Build Debug APK
@@ -71,7 +74,7 @@ jobs:
 
       - name: Test the catalog and draw its pages
         if: inputs.pictures
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' --tests 'com.tmplayer.player.TwoSubtitlesTest' --tests 'com.tmplayer.player.TwoSubtitlePickerTest' --tests 'com.tmplayer.player.OtherVoicesTest' --tests 'com.tmplayer.player.ChatSubtitlesFocusTest' --tests 'com.tmplayer.player.LongTrackListFocusTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
 
       - name: Print the pages' layout
         if: always() && inputs.pictures

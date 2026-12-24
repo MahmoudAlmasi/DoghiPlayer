@@ -440,6 +440,9 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
     /** The lines on screen, for a [subtitleTwin] that comes up while one is showing. */
     private var shownCues: List<Cue> = emptyList()
 
+    /** The playing track's own lines, which [shownCues] is with the second subtitle ([twoSubtitles]) added. */
+    private var mainCues: List<Cue> = emptyList()
+
     /** The lines on screen as the track gave them, fitted again when the look changes. */
     private var trackCues: List<Cue> = emptyList()
 
@@ -485,6 +488,26 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         // A growing translation is swapped in only when no scrub is under way (the swap rebuffers the video).
         files.isScrubbing = { controls?.isScrubbing == true || gestureScrubbing }
     }
+
+    /** The second subtitle, drawn with the first in one block. */
+    override val twoSubtitles: TwoSubtitleControl = TwoSubtitleControl(
+        context = this,
+        scope = { itemScope },
+        player = { player },
+        files = subtitleFiles,
+        target = { onlineTarget() },
+        drawnHere = { player != null && sideEngine == null && !castUp() },
+        redraw = { showCues(mainCues) },
+        say = { showGestureFeedback(it) },
+    )
+
+    override fun otherVoices(): List<OtherVoice> {
+        if (castUp()) return emptyList()
+        val here = currentItem()
+        return OtherVoices.of(copies.firstOrNull { it.id == here.id } ?: here, copies)
+    }
+
+    override fun playVoice(voice: OtherVoice) = switchCopy(voice.copy)
 
     /** The subtitle file the viewer loaded from the device for each video, kept on this device only (see [FileSubtitlePicks]). */
     private val filePicks by lazy { com.tmplayer.online.FileSubtitlePicks(File(filesDir, "online/file-picks.json")) }
@@ -857,7 +880,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         }
     }
 
-    private val suggestStart = Runnable { maybeSuggestSubtitles() }
+    private val suggestStart = Runnable { if (!twoSubtitles.startByItself()) maybeSuggestSubtitles() }
     private val suggestExpiry = Runnable {
         // A question left unanswered is not asked again for this video.
         if (suggestAction != null && !suggestMeteredOk && suggestCurrent == null) suggestHandled = true
@@ -870,6 +893,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
         loopHandler.removeCallbacks(suggestStart)
         loopHandler.removeCallbacks(suggestExpiry)
         suggestChip?.hide()
+        twoSubtitles.reset()
         suggestAction = null
         suggestHandled = false
         pickRestored = false
@@ -5384,7 +5408,9 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
     }
 
     /** Puts [cues] on screen, in both copies while a headset has two. */
-    private fun showCues(cues: List<Cue>) {
+    private fun showCues(main: List<Cue>) {
+        mainCues = main
+        val cues = twoSubtitles.over(main)
         shownCues = cues
         SubtitleScripts.typefaceFor(this, cues)?.let { face ->
             if (face !== subtitleScriptFace) {
@@ -8832,6 +8858,8 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
     }
 
     override fun subtitleChoiceMade(off: Boolean, external: Boolean) {
+        // Off is off: the second subtitle goes with the first.
+        if (off) twoSubtitles.clear()
         val keys = com.tmplayer.online.SubtitlePicks.keysOf(currentItem())
         // Off or an embedded track ends a remembered file; another side file leaves it.
         if (!external) { val _ = runCatching { filePicks.forget(keys) } }
@@ -13162,6 +13190,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
      */
     override fun onStart() {
         super.onStart()
+        twoSubtitles.resume()
         // Back after more than a minute away, or restored into a process that never had the PIN
         // (HX88): a PIN profile's video does not show again until its PIN is given. The player
         // closes, its place kept, and the shell behind it asks for the PIN.
@@ -13241,6 +13270,7 @@ class PlayerActivity : FragmentActivity(), TrackPickerHost {
 
     override fun onStop() {
         super.onStop()
+        twoSubtitles.pause()
         stoppedAtMs = System.currentTimeMillis()
         steadyRate()
         controls?.cancelLiveScrub()

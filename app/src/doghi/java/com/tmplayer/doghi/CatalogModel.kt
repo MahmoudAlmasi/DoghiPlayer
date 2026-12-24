@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tmplayer.data.ChatRepository
+import com.tmplayer.data.CopyHandoff
 import com.tmplayer.data.MediaItem
 import com.tmplayer.data.PostOpen
 import com.tmplayer.data.ResumeRecord
@@ -21,11 +22,13 @@ import com.tmplayer.data.TgLink
 import com.tmplayer.data.WatchedRecord
 import com.tmplayer.json.JSONArray
 import com.tmplayer.platform.Logger
+import com.tmplayer.player.OtherVoices
 import com.tmplayer.ui.browse.queueDownloads
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Something asked of the catalog: on its way, here, or not to be had. */
 sealed interface Load<out T> {
@@ -341,6 +344,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
                 when (val found = find(version)) {
                     is PostOpen.Play -> {
                         remember(found.item, detail.movie)
+                        offerVoices(detail, version, found)
                         onPlay(found.item, found.chat?.title.orEmpty())
                     }
                     is PostOpen.Refused -> onMessage(found.reason)
@@ -383,6 +387,28 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Hands the player the film's other videos, so the sound can be changed between them where each is a file of its own. */
+    private suspend fun offerVoices(detail: MovieDetail, playing: Version, found: PostOpen.Play) {
+        OtherVoices.note(found.item, playing.audio == PERSIAN_DUB)
+        val others = detail.versions.filter { it != playing }.take(OTHER_VIDEOS)
+        if (others.isEmpty()) return
+        // The video does not wait long for them: the player looks for copies in the channel as well.
+        val items = withTimeoutOrNull(OTHER_VIDEOS_MS) {
+            others.mapNotNull { other ->
+                try {
+                    (find(other) as? PostOpen.Play)?.item?.also { OtherVoices.note(it, other.audio == PERSIAN_DUB) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.w(TAG, "another video of the film could not be read", e)
+                    null
+                }
+            }
+        }.orEmpty()
+        val title = found.chat?.title.orEmpty()
+        CopyHandoff.offer(listOf(found.item) + items, if (title.isBlank()) emptyMap() else mapOf(found.item.chatId to title))
+    }
+
     private suspend fun find(version: Version): PostOpen? {
         val actions = ChatRepository(Td.awaitAuthorizedSession().client)
         var refused: PostOpen? = null
@@ -422,6 +448,9 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         const val ROW_SIZE = 20
         const val PAGE_SIZE = 40
         const val TYPING_MS = 400L
+        const val PERSIAN_DUB = "fa_dub"
+        const val OTHER_VIDEOS = 3
+        const val OTHER_VIDEOS_MS = 3_000L
     }
 }
 

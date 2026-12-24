@@ -144,6 +144,7 @@ class TrackPickerFragment : Fragment() {
     private enum class Group(val heading: () -> String?) {
         Tracks({ null }),
         Online({ null }),
+        Two({ TwoSubtitleWords.now.heading }),
         Timing({ L.tracksSectionTiming }),
         Look({ L.tracksSectionLook }),
     }
@@ -322,11 +323,13 @@ class TrackPickerFragment : Fragment() {
                     msoneLine(onMsone)?.let(::add)
                     submakerLine(onSubmaker)?.let(::add)
                     fileLines(onFiles).forEach(::add)
+                    addAll(twoLines(onInPlace, lookIcon))
                 }
                 return@buildList
             }
             // One sound track: no choice to make, and the press says so rather than showing a list of one (Raju 6.3).
-            if (trackType == C.TRACK_TYPE_AUDIO && options.size == 1) {
+            val voices = if (trackType == C.TRACK_TYPE_AUDIO) voiceLines(host) else emptyList()
+            if (trackType == C.TRACK_TYPE_AUDIO && options.size == 1 && voices.isEmpty()) {
                 AudioButtonAnswer.line(1)?.let { add(Line("single", it) { close() }) }
             }
             options.forEachIndexed { index, option ->
@@ -342,6 +345,7 @@ class TrackPickerFragment : Fragment() {
                     ) { choose(option) },
                 )
             }
+            addAll(voices)
             unsupportedLines(unsupported).forEach(::add)
             if (trackType == C.TRACK_TYPE_TEXT) {
                 chatLine(onChat)?.let(::add)
@@ -349,9 +353,64 @@ class TrackPickerFragment : Fragment() {
                 msoneLine(onMsone)?.let(::add)
                 submakerLine(onSubmaker)?.let(::add)
                 fileLines(onFiles).forEach(::add)
+                addAll(twoLines(onInPlace, lookIcon))
             }
             addAll(timingLines(host, onInPlace))
             if (trackType == C.TRACK_TYPE_TEXT) addAll(styleLines(host, onInPlace, lookIcon))
+        }
+    }
+
+    /** The same video in the other voice, where the chat has it as a file of its own. */
+    private fun voiceLines(host: TrackPickerHost): List<Line> {
+        val words = TwoSubtitleWords.now
+        return host.otherVoices().mapIndexed { index, voice ->
+            val quality = com.tmplayer.data.VideoCopies.qualityLabel(voice.copy)
+            Line(
+                key = "voice$index",
+                title = listOfNotNull(if (voice.persian) words.persianVoice else words.originalVoice, quality).joinToString("  ·  "),
+                detail = words.voiceDetail,
+                selected = false,
+            ) {
+                close()
+                host.playVoice(voice)
+            }
+        }
+    }
+
+    /** The second subtitle: both found in one press, or a file already over the video beside the track playing. */
+    private fun twoLines(onInPlace: () -> Unit, icon: ImageVector): List<Line> {
+        val two = host?.twoSubtitles?.takeIf { it.usable } ?: return emptyList()
+        val words = TwoSubtitleWords.now
+        val (first, second) = two.languages.let { (a, b) -> OnlineSubtitles.languageName(a) to OnlineSubtitles.languageName(b) }
+        fun line(key: String, title: String, detail: String? = null, lineIcon: ImageVector = icon, enabled: Boolean = true, act: () -> Unit) =
+            Line(key, title, detail, icon = lineIcon, enabled = enabled, group = Group.Two) {
+                act()
+                onInPlace()
+            }
+        return buildList {
+            if (two.canSearch) {
+                add(
+                    Line("two_find", words.find(first, second), if (two.busy) words.searching else words.findDetail, icon = TmIcons.Search, enabled = !two.busy, group = Group.Two) {
+                        close()
+                        two.find()
+                    },
+                )
+                add(line("two_languages", words.languages, words.pair(first, second)) { two.nextLanguages() })
+                add(line("two_every", words.every, if (two.everyVideo) L.commonOn else L.commonOff) { two.everyVideo = !two.everyVideo })
+            }
+            two.choices().forEachIndexed { index, label ->
+                add(Line("two_file$index", label, words.asSecond, selected = two.label == label, group = Group.Two) {
+                    close()
+                    two.toggle(label)
+                })
+            }
+            if (two.label != null) {
+                val step = L.tracksDelayStep(SyncDelays.label(two.delayMs))
+                add(line("two_swap", words.swap, two.label) { two.swap() })
+                add(line("two_earlier", words.earlier, step, TmIcons.ChevronLeft) { two.step(-1) })
+                add(line("two_later", words.later, step, TmIcons.ChevronRight) { two.step(1) })
+                add(line("two_off", words.off, lineIcon = TmIcons.Close) { two.clear() })
+            }
         }
     }
 
@@ -922,7 +981,7 @@ class TrackPickerFragment : Fragment() {
         /** Bumped by every in-place change, so the touch controls redraw what they read from the host. */
         version: Int = 0,
     ) {
-        val (choose, adjust) = lines.partition { it.group == Group.Tracks || it.group == Group.Online }
+        val (choose, adjust) = lines.partition { it.group == Group.Tracks || it.group == Group.Online || it.group == Group.Two }
         // On a touch screen the timing and the look are controls rather than lines: one stepper
         // for Earlier and Later, the size and position as segments, the box as a switch. Six
         // look-alike lines that each nudged or cycled something read as a puzzle under a finger.

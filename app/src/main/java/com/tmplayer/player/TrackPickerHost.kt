@@ -82,4 +82,13 @@ interface TrackPickerHost {
 
     /** Downloads [hit] and lays it over the video: null when done, else the sentence to show. */
     suspend fun attachChatSubtitle(hit: ChatSubtitles.Hit): String? = null
+
+    /** The second subtitle shown beside the track playing; null where the host has none (the fixtures). */
+    val twoSubtitles: TwoSubtitleControl? get() = null
+
+    /** Other files of the video whose sound is in the other voice (a dub, or the original). */
+    fun otherVoices(): List<OtherVoice> = emptyList()
+
+    /** Plays [voice]'s file from the same moment. */
+    fun playVoice(voice: OtherVoice) = Unit
 }
