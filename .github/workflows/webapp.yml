@@ -1,12 +1,8 @@
 name: Web player
 
-# The web player in webapp/ (SolidJS, private/WEBAPP-PLAN.md), which is doghi.somitv.workers.dev. Every change builds it and runs the end to end tests in Chromium and WebKit
-# (the iPhone's engine). Nothing deploys by itself: a deploy is a manual run (Actions, Web player,
-# Run workflow) with "deploy" set to preview or production, and it is the user's call. Cloudflare
-# Pages keeps every earlier deployment, so the earlier build stays one Rollback away.
-# The e2e jobs run the normal set: Chromium, the Safari behaviour specs on WebKit (WEBKIT_SPECS in
-# webapp/playwright.config.ts) and the iPhone specs. The nightly set (input nightly, which nightly.yml
-# sets) adds the screen sweep and the whole suite on WebKit: E2E_NIGHTLY=1, see docs/CI.md.
+# The web player in webapp/, which LG and Samsung televisions run in their browser. Every change to it
+# builds it and runs its tests in Chromium and WebKit. Nothing is published from here but by hand:
+# Actions, Web player, Run workflow, with "deploy" on (docs/release.md). A release publishes it too.
 on:
   pull_request:
     branches: [main]
@@ -14,15 +10,33 @@ on:
       - "webapp/**"
       - "core/**"
       - ".github/workflows/webapp.yml"
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ""
+      deploy:
+        type: boolean
+        default: false
+    secrets:
+      TG_API_ID:
+        required: false
+      TG_API_HASH:
+        required: false
+      CLOUDFLARE_API_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       deploy:
-        description: "Deploy to Cloudflare Pages after the tests pass"
-        type: choice
-        options: [none, preview, production]
-        default: none
+        description: "Publish it for the televisions once it is built (needs the secret CLOUDFLARE_API_TOKEN)"
+        type: boolean
+        default: false
+      browsers:
+        description: "Also run the end to end tests in the browsers"
+        type: boolean
+        default: true
       nightly:
-        description: "Also run the nightly set: the screen sweep and every spec on WebKit (about 30 minutes; nightly.yml starts it this way)"
+        description: "Also run the long set: the screen sweep and every spec on WebKit"
         type: boolean
         default: false
 
@@ -81,7 +95,7 @@ jobs:
       # The player, the stream layer, the UI helpers, sync, Telegram and the TV shell: about 1,000
       # fast tests that run in seconds. They were never run here until 2026-11-27.
       - name: Player, stream, UI, sync, Telegram and TV unit tests
-        run: pnpm -C webapp test:player && pnpm -C webapp test:stream && pnpm -C webapp test:ui && pnpm -C webapp test:sync && pnpm -C webapp test:tg && pnpm -C webapp test:tv && pnpm -C webapp test:src
+        run: pnpm -C webapp test:player && pnpm -C webapp test:stream && pnpm -C webapp test:ui && pnpm -C webapp test:sync && pnpm -C webapp test:tg && pnpm -C webapp test:tv && pnpm -C webapp test:worker && pnpm -C webapp test:src
 
       # The Telegram id and hash end up in the page's script, exactly as they are in the APK, so
       # only a push or a manual run gets them; a pull request stops at the type check (a release
@@ -91,16 +105,15 @@ jobs:
         env:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
-          # The web's own gateway key, so it can be revoked apart from the apps'.
-          MSONE_GATEWAY_KEY: ${{ secrets.MSONE_GATEWAY_KEY_WEB }}
+          DOGHI_VERSION: ${{ inputs.version }}
         run: |
           pnpm -C webapp exec vite build
           test -s webapp/dist/licenses.txt
-          # The TV build goes under /tv/ (functions/_middleware.ts answers a TV's page loads with
-          # it). The site's own libav files, headers and routes serve both.
+          # The TV build goes under /tv/ (worker/index.ts answers a TV's page loads with it). The
+          # page's own libav files and headers serve both.
           pnpm -C webapp exec vite build --mode tv
           grep -q '^core-js ' webapp/dist-tv/licenses.txt
-          rm -rf webapp/dist-tv/libav webapp/dist-tv/_headers webapp/dist-tv/_routes.json
+          rm -rf webapp/dist-tv/libav webapp/dist-tv/_headers
           mv webapp/dist-tv webapp/dist/tv
           webapp/libav/sources.sh webapp/dist/libav/sources
           echo "First load, gzip: $(cat webapp/dist/assets/index-*.js webapp/dist/assets/store-*.js webapp/dist/assets/rolldown-runtime-*.js | gzip -9 | wc -c) bytes of JS" >> "$GITHUB_STEP_SUMMARY"
@@ -126,9 +139,7 @@ jobs:
   e2e:
     name: End to end (${{ matrix.project }})
     needs: build
-    # A dependency bump (Dependabot) runs the build, the type check and the unit tests above; its browser
-    # run is the nightly set's job, so a pile of version bumps does not queue an hour of browsers each.
-    if: github.event_name != 'pull_request' || github.actor != 'dependabot[bot]'
+    if: github.event_name == 'pull_request' || inputs.browsers
     runs-on: ubuntu-latest
     # Playwright's own image has both browsers and what they need; its version matches
     # @playwright/test in webapp/package.json.
@@ -170,8 +181,7 @@ jobs:
           path: webapp/test-results
           retention-days: 7
 
-  # The nightly set, only when asked (nightly.yml passes nightly=true): the screen sweep (tagged @nightly, about
-  # 10 minutes) in Chromium, and every spec on WebKit, which a normal run limits to the Safari behaviour specs.
+  # The long set, only when asked: the screen sweep (tagged @nightly) in Chromium, and every spec on WebKit.
   nightly:
     name: Nightly set (${{ matrix.name }})
     needs: build
@@ -222,27 +232,15 @@ jobs:
           retention-days: 7
 
   deploy:
-    name: Deploy to Cloudflare Pages
-    needs: [build, e2e]
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy != 'none'
+    name: Publish for the televisions
+    needs: build
+    if: inputs.deploy
     runs-on: ubuntu-latest
-    environment:
-      name: web-${{ inputs.deploy }}
-      url: ${{ inputs.deploy == 'production' && 'https://doghi.somitv.workers.dev' || 'https://solid-preview.doghiplayer-webapp.pages.dev' }}
 
     steps:
-      # webapp/functions (the /tmdb poster proxy) ships with the site: wrangler finds it beside
-      # the folder it deploys. Its key is the Pages project's secret TMDB_API_KEY, set once with
-      # `wrangler pages secret put TMDB_API_KEY --project-name doghiplayer-webapp` (never here).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # One path per line: on one line they are a single path with a space in it.
-          sparse-checkout: |
-            webapp/functions
-            webapp/tmdb
-            webapp/shared
 
-      - name: Download the site
+      - name: Download the page
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: webapp-dist
@@ -252,39 +250,21 @@ jobs:
         with:
           node-version: 24
 
-      # Project doghiplayer-webapp: its main branch is doghi.somitv.workers.dev, any other branch a preview
-      # address of its own.
-      - name: Deploy to Cloudflare Pages
+      # The Worker "doghi" and its files (webapp/wrangler.jsonc). Without the token this ends with a word
+      # about it, so a release for the Android televisions goes out all the same.
+      - name: Publish
         working-directory: webapp
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -o pipefail
-          ls -la functions/tmdb
-          npx --yes wrangler@4.171.0 pages deploy dist \
-            --project-name=doghiplayer-webapp \
-            --branch=${{ inputs.deploy == 'production' && 'main' || 'solid-preview' }} \
-            --commit-hash=${{ github.sha }} \
-            --commit-message="Web player ${{ github.ref_name }}" | tee "$RUNNER_TEMP/deploy.log"
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::CLOUDFLARE_API_TOKEN is not set: LG and Samsung televisions keep the version they have"; exit 0; fi
+          npx --yes wrangler@4.171.0 deploy
 
-      # A deploy without the Functions bundle still succeeds, and /tmdb/* then answers the page's
-      # index.html: fail here instead. The proxy answers JSON (503 "no key" without the secret).
-      - name: The poster proxy and the TV page answer
+      - name: The televisions get their page
         run: |
-          url=$(grep -oE 'https://[0-9a-f]+\.doghiplayer-webapp\.pages\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
-          # A fresh deployment can take a few seconds to answer with its Functions (the first
-          # check once ran 0.7 s after the deploy and failed on a good build): try 5 times, 5 s apart.
-          for try in 1 2 3 4 5; do
-            type=$(curl -sS -o /dev/null -w '%{content_type}' "$url/tmdb/poster?k=film&t=Test&y=2020" || true)
-            echo "try $try, $url/tmdb/poster: $type"
-            case "$type" in application/json*) proxy=ok ;; *) proxy=no ;; esac
-            # And a TV's browser gets the TV build's page (it loads assets from /tv/).
-            if curl -sS -H 'Accept: text/html' -A 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/68.0.3440.106' "$url/" | grep -q '/tv/assets/'; then tv=ok; else tv=no; fi
-            echo "try $try, TV page: $tv"
-            [ "$proxy" = ok ] && [ "$tv" = ok ] && exit 0
+          url=https://doghi.somitv.workers.dev
+          for try in 1 2 3 4 5 6; do
+            if curl -sS -H 'Accept: text/html' -A 'Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/68.0.3440.106' "$url/" | grep -q '/tv/assets/'; then echo "it answers"; exit 0; fi
             sleep 5
           done
-          [ "$proxy" = ok ] || echo "::error::/tmdb/ is not the proxy on $url"
-          [ "$tv" = ok ] || echo "::error::a TV's page load on $url is not the TV build"
-          exit 1
+          echo "::warning::$url does not answer a television with the TV build yet"

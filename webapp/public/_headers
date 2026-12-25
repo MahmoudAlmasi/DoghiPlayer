@@ -1,4 +1,4 @@
-# Cloudflare Pages headers for doghi.somitv.workers.dev. The page and the worker are looked at again on every
+# Headers of the static files the Worker serves (wrangler.jsonc). The page and the worker are looked at again on every
 # visit (a release is a new sw.js, src/install.ts); built files carry their content's hash in the name.
 #
 # Framing (audit L7, 2026-12-07): the page keeps a signed-in Telegram session, so no other site may

@@ -5,7 +5,7 @@
 // server fetches the address itself, the worker never sees it, and after two such misses this TV
 // stops trying and stays on the Media Source repack.
 
-/** The TV agents the site answers with the TV build (functions/_middleware.ts). */
+/** The TV agents the site answers with the TV build (worker/index.ts). */
 export const TV_BROWSER = /Web0S|webOS|Tizen|SMART-TV|SmartTV/i
 
 /** Codecs on LG's and Samsung's lists for MP4, MOV and WebM played by the TV itself. */

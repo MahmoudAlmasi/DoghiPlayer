@@ -17,7 +17,7 @@ closes the app). The words come from `core/src/commonMain/resources/i18n/en.json
 
 Each release carries both, made for `https://doghi.somitv.workers.dev/` (`DoghiPlayer-<version>-lg-webos.ipk`
 and `DoghiPlayer-<version>-samsung-tizen.wgt`). The site answers a TV's browser with the TV build,
-deployed under `/tv/` (`webapp/functions/_middleware.ts`); `?tv=1` shows it on any browser, `?tv=0`
+deployed under `/tv/` (`webapp/worker/index.ts`); `?tv=1` shows it on any browser, `?tv=0`
 goes back.
 
 To try a change before it is deployed, serve the TV build from this computer, in `webapp/`:

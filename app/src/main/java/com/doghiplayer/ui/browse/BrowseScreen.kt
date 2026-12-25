@@ -177,7 +177,6 @@ import kotlinx.coroutines.flow.map
 import com.doghiplayer.player.StreamStats
 import com.doghiplayer.ui.components.MenuAction
 import com.doghiplayer.ui.components.holdable
-import com.doghiplayer.ui.components.AppMark
 import com.doghiplayer.ui.i18n.LocalStrings
 import com.doghiplayer.ui.components.pressScale
 import kotlinx.coroutines.delay

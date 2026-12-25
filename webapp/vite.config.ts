@@ -178,7 +178,7 @@ function hugeiconsPerIcon(): Plugin {
 
 /**
  * /tmdb/* for `pnpm dev` and `pnpm preview`: the poster proxy (tmdb/handler.ts, which Cloudflare
- * runs as functions/tmdb/[[path]].ts) with the key from the environment or local.properties.
+ * runs as worker/index.ts) with the key from the environment or local.properties.
  * Without one every lookup answers 503 and the cards keep their thumbnails.
  */
 function tmdbProxy(): Plugin {
@@ -351,7 +351,7 @@ function tvLegacy(inWorker = false): Plugin {
 }
 
 /**
- * Where the TV build lives on doghi.somitv.workers.dev: functions/_middleware.ts answers a TV's page loads
+ * Where the TV build lives on doghi.somitv.workers.dev: worker/index.ts answers a TV's page loads
  * with /tv/index.html, so its assets and licences sit there while its routes stay the site's own.
  * `TV_BASE=/` builds it for the root, as served from this computer for the LAN wrappers (tv/README.md).
  */

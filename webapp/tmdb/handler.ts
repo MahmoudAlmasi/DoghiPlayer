@@ -1,5 +1,5 @@
 // The web player's posters: a small proxy for TMDB that runs next to the page as a Cloudflare
-// Pages Function (functions/tmdb/[[path]].ts), so the TMDB key lives in the Pages project's secrets
+// Pages Function (worker/index.ts), so the TMDB key lives in the Pages project's secrets
 // (TMDB_API_KEY, the same name the apps' builds read) and never in the page or the repo.
 //
 //   GET /tmdb/poster?k=film|show&t=<title>&y=<year>&id=<tmdb id>&s=1&l=ta,hi
