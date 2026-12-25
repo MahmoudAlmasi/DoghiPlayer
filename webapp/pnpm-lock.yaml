@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@hevcjs/core': 76d65db8446aaad124f06b94086e4ff12867dd316176a8fdc9db0d6cb44d40e4
+  '@hevcjs/core': 54dbe40aed89fa714bdb7798f07f7c9febf45e249cb62de716f47eba22b486ea
 
 importers:
 
@@ -190,7 +190,7 @@ importers:
     dependencies:
       '@hevcjs/core':
         specifier: 1.9.1
-        version: 1.9.1(patch_hash=76d65db8446aaad124f06b94086e4ff12867dd316176a8fdc9db0d6cb44d40e4)
+        version: 1.9.1(patch_hash=54dbe40aed89fa714bdb7798f07f7c9febf45e249cb62de716f47eba22b486ea)
       '@hugeicons/core-free-icons':
         specifier: 4.4.0
         version: 4.4.0
@@ -1670,7 +1670,7 @@ snapshots:
 
   '@fuman/utils@0.0.24': {}
 
-  '@hevcjs/core@1.9.1(patch_hash=76d65db8446aaad124f06b94086e4ff12867dd316176a8fdc9db0d6cb44d40e4)':
+  '@hevcjs/core@1.9.1(patch_hash=54dbe40aed89fa714bdb7798f07f7c9febf45e249cb62de716f47eba22b486ea)':
     dependencies:
       mp4box: 2.5.0
 

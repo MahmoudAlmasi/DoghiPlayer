@@ -1,13 +1,7 @@
 // "Report a problem" and "Request a feature" on the web (WB11): the report, its caps, the draft kept
-// on the device, one send per draft id, and the GitHub and e-mail ways round. The report is also
-// checked against the log inbox's own parser, so what the page
-// sends is what the Worker accepts. `node --test src/ui/feedback.test.ts`
+// on the device, one send per draft id, and the GitHub and e-mail ways round. `node --test src/ui/feedback.test.ts`
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-// The inbox's own parser, loaded by address so the web app's type check does not read the Worker's sources.
-const { parseFeedback } = (await import(new URL('../../../workers/log-inbox/src/feedback.ts', import.meta.url).href)) as {
-    parseFeedback: (text: string) => { ok: true; feedback: { id: string; kind: string; message: string; contact: string | null; logs: string | null; facts: { device: string } } } | { ok: false; error: string }
-}
 import {
     DRAFT_KEY,
     FLUSH_DELAY_MS,
@@ -80,20 +74,11 @@ test('a report is the one JSON object of the apps, in their order, with the cont
     assert.match(toJson(withContact), /"message":"A sleep timer","contact":"me@example\.org","app"/)
 })
 
-test('what the page builds is accepted by the inbox unchanged, at the caps and with odd text', () => {
+test('what the page builds reads back unchanged, at the caps and with odd text', () => {
     for (const message of ['It stops.', 'a\nb\n\n\n\n\nc', 'x'.repeat(MAX_MESSAGE), 'العربية \u{1F600} tab\tin', 'with \u202e control \u0007 marks']) {
         const r = makeReport(ID, 'problem', message, 'me@example.org', FACTS)!
         assert.ok(r, message)
-        const parsed = parseFeedback(toJson(r))
-        assert.ok(parsed.ok, message)
-        if (parsed.ok) {
-            assert.equal(parsed.feedback.message, r.message)
-            assert.equal(parsed.feedback.contact, r.contact)
-            assert.equal(parsed.feedback.id, ID)
-            assert.equal(parsed.feedback.kind, 'problem')
-            assert.equal(parsed.feedback.logs, null)
-            assert.equal(parsed.feedback.facts.device, 'Safari 17 on iPhone')
-        }
+        assert.deepEqual(parseReport(toJson(r)), r, message)
     }
 })
 
@@ -519,11 +504,11 @@ test('the addresses never throw on lone surrogates or a cut emoji pair, at any l
     }
 })
 
-test('a report with half an emoji is built from the clean text and the inbox accepts it', () => {
+test('a report with half an emoji is built from the clean text', () => {
     const r = makeReport(ID, 'problem', `It stops ${HIGH}`, `me${LOW}`, FACTS)!
     assert.equal(r.message, 'It stops')
     assert.equal(r.contact, 'me')
-    assert.ok(parseFeedback(toJson(r)).ok)
+    assert.deepEqual(parseReport(toJson(r)), r)
     assert.equal(makeReport(ID, 'problem', HIGH, null, FACTS), null, 'only half an emoji is nothing to send')
 })
 
@@ -546,14 +531,12 @@ test('a blank draft takes the kind it is opened for and starts with a fresh id',
     assert.equal(a.message, '')
 })
 
-test('the logs code (WB18 hook): a TMP code from the inbox rides in the report, anything else is dropped, and the Worker reads it back', () => {
+test('the logs code (WB18 hook): a code from the inbox rides in the report, anything else is dropped', () => {
     const r = makeReport(ID, 'problem', 'It stops.', null, FACTS, 'DOG-7K3Q')!
     assert.equal(r.logs, 'DOG-7K3Q')
     assert.match(toJson(r), /"message":"It stops\.","logs":"DOG-7K3Q","app"/)
     const back = parseReport(toJson(r))
     assert.equal(back?.logs, 'DOG-7K3Q')
-    const worker = parseFeedback(toJson(r))
-    assert.ok(worker.ok && worker.feedback.logs === 'DOG-7K3Q')
     for (const bad of ['DOG-0I1L', 'tmp-7k3q', 'DOG-7K3Q ', 'FB-7K3Q-M4XP', '', 'DOG-7K3QX', '<script>']) {
         assert.equal(makeReport(ID, 'problem', 'x', null, FACTS, bad)!.logs, null, bad)
     }

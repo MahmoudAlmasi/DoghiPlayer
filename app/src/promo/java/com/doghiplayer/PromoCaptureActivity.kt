@@ -518,7 +518,7 @@ class PromoCaptureActivity : ComponentActivity() {
     }
 }
 
-private const val PROMO_QR_LINK = "tg://login?token=VE1QbGF5ZXIgZGVtbywgbm90IGEgbG9naW4"
+private const val PROMO_QR_LINK = "tg://login?token=RG9naGlQbGF5ZXIgZGVtbywgbm90IGEgbG9naW4"
 
 /** The query `--es variant search` shows, and its results. */
 private object PromoSearch {
