@@ -180,9 +180,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.snapshotFlow
 import com.doghiplayer.data.guardedLifecycleScope as lifecycleScope
 import kotlinx.coroutines.launch
