@@ -1,5 +1,6 @@
 package com.doghiplayer
 
+import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.doghiplayer.data.MediaItem
@@ -7,9 +8,11 @@ import com.doghiplayer.data.ResumeRecord
 import com.doghiplayer.data.SettingsStore
 import com.doghiplayer.data.WatchedRecord
 
-/** Every build but DoghiPlayer's: Home is the app's own browser, and nothing here draws. */
+/** A build with -PdoghiHome=chats: Home is the chat browser, and nothing here draws. */
 object BuildHome {
     val present: Boolean get() = false
+
+    fun start(app: Application) = Unit
 
     fun goHome() = Unit
 

@@ -428,6 +428,8 @@ class App : Application() {
         // The Continue watching home screen widget (phone only), kept current while the app runs and
         // a widget is placed: at most one redraw a minute, nothing read with none placed.
         if (!safe) com.doghiplayer.widget.ContinueWidgetFollower.start(this, backgroundScope)
+        // A message from whoever runs the channel to the people who have the app open (docs/messages.md).
+        if (!safe) { val _ = runCatching { BuildHome.start(this) } }
         // Kept off the launch path: the storage ceiling is about tomorrow's disk, not this frame,
         // and TDLib has a database to open first. Waits for an authorized session, so on a device
         // nobody has signed into yet it never runs.

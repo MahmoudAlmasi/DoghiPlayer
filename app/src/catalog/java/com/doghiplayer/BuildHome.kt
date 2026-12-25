@@ -1,10 +1,12 @@
 package com.doghiplayer
 
+import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import com.doghiplayer.announce.Announcements
 import com.doghiplayer.data.AddedChat
 import com.doghiplayer.data.AddedChoice
 import com.doghiplayer.data.AddedMode
@@ -30,8 +32,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
- * The DoghiPlayer build's Home (-PdoghiBrand=doghi): the films of one channel, @somi2009, from their own
- * catalog, in place of the chat browser. No other chat is listed anywhere in the app.
+ * DoghiPlayer's Home: the films of one channel, @somi2009, from their own catalog, in front of the chat
+ * browser. No other chat is listed anywhere in the app.
  */
 object BuildHome {
     /** Whether this build has a Home of its own. */
@@ -39,8 +41,12 @@ object BuildHome {
 
     /** @somi2009, the one chat this build shows. */
     const val CHANNEL_ID = -1005837574828L
+    private const val CHANNEL = "somi2009"
     private const val FITTED = "fitted"
-    private val choice = AddedChoice(AddedMode.Picked, listOf(AddedChat(CHANNEL_ID, "somi2009")))
+    private val choice = AddedChoice(AddedMode.Picked, listOf(AddedChat(CHANNEL_ID, CHANNEL)))
+
+    /** Once at start-up: whoever runs the channel can write to the people who have the app open. */
+    fun start(app: Application) = Announcements.start(app, CHANNEL_ID, CHANNEL)
 
     /** Where the bar was pressed to go, for the catalog to follow. */
     internal val asked = MutableStateFlow<CatalogPlace?>(null)

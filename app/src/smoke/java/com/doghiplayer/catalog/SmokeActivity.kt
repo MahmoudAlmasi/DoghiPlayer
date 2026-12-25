@@ -1,6 +1,7 @@
 package com.doghiplayer.catalog
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.doghiplayer.announce.Announcements
+import com.doghiplayer.data.AnnouncementRules
 import com.doghiplayer.data.SettingsStore
 import com.doghiplayer.data.Release
 import com.doghiplayer.data.ReleaseAsset
@@ -27,6 +30,7 @@ import com.doghiplayer.ui.update.UpdateDialog
  * -PdoghiSmoke=true, for scripts/doghi-smoke.sh. With the extra "update" it asks for a newer version at once
  * and opens its window. With "offer" it is offered the version in the extras instead, from the machine the
  * emulator runs on, so the whole way of an update can be walked: the window, the download, the install.
+ * With "say" it is told the text in the extra as if the channel had just posted it.
  */
 class SmokeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +44,11 @@ class SmokeActivity : ComponentActivity() {
             Updates.viaStore = true
             Updates.storeState(UpdateState.Available(offered))
             Updates.viaStore = false
+        }
+        intent.getStringExtra("say")?.let { post ->
+            val message = AnnouncementRules.of(SystemClock.elapsedRealtime(), 0, post)
+            Log.i(TAG, "said: $message, to ${Announcements.board}")
+            if (message != null) Announcements.board?.said(message)
         }
         setContent {
             DoghiPlayerTheme {
