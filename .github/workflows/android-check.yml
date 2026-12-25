@@ -69,7 +69,7 @@ jobs:
 
       # The shell and the shared chat screens, which the catalog of the published app stands in front of.
       - name: Run the app's unit tests
-        if: ${{ !inputs.only }}
+        if: ${{ !cancelled() && !inputs.only }}
         run: ./gradlew :app:testDebugUnitTest -PdoghiHome=chats
 
       - name: Run the tests asked for
