@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.doghiplayer.catalog.SmokeActivity"
+            android:exported="true"
+            android:configChanges="locale|layoutDirection|screenSize|smallestScreenSize|screenLayout|orientation|uiMode"
+            android:theme="@style/Theme.DoghiPlayer" />
+    </application>
+</manifest>

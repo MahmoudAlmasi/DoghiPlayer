@@ -1,0 +1,19 @@
+# Cold-start classes packed into primary classes.dex by R8 DEX startup optimization.
+#
+# R8's startup profile parser takes exact class descriptors (no wildcards). Kept narrow to the
+# launch path from Application.onCreate through the first Home frame so classes.dex stays small.
+Lcom/doghiplayer/App;
+Lcom/doghiplayer/MainActivity;
+Lcom/doghiplayer/ui/browse/HomePaneKt;
+Lcom/doghiplayer/data/HomeRow;
+Lcom/doghiplayer/data/HomeRow$Continue;
+Lcom/doghiplayer/data/HomeRow$Chat;
+Lcom/doghiplayer/data/HomeRow$WatchLater;
+Lcom/doghiplayer/data/HomeRow$Listed;
+Lcom/doghiplayer/data/HomeRow$NewEpisodes;
+Lcom/doghiplayer/data/HomeRow$Recent;
+Lcom/doghiplayer/data/HomeRows;
+Lcom/doghiplayer/data/Td;
+Lcom/doghiplayer/data/TdSession;
+Lcom/doghiplayer/data/MediaName;
+Lcom/doghiplayer/data/ParsedName;

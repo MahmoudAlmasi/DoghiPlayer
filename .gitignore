@@ -1,0 +1,55 @@
+# Gradle
+.gradle/
+build/
+app/build/
+
+# Local machine config + secrets (Telegram api_id/api_hash live here)
+local.properties
+
+# Signing
+*.keystore
+*.jks
+keystore.properties
+
+# IDE
+.idea/
+*.iml
+.kotlin/
+
+# Misc
+captures/
+/dist/
+.DS_Store
+
+# Python bytecode from the scripts in scripts/
+__pycache__/
+/promo-art-src/
+
+# Working notes kept off GitHub (plan, SEO and outreach)
+private/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+.pnpm-store/
+
+# Local scratch, never committed
+/40.raw
+/notes.txt
+/issue-images/
+/seo-data/
+/.playwright-mcp/
+/.claude/worktrees/
+/.claude/settings.local.json
+/*.zip
+
+# Bug report logs people send (may hold chat names and ids): never commit
+issues-logs/
+doghiplayer-logs-*.txt
+
+# graphify code graph (local, rebuilt with: graphify update .)
+graphify-out/
+hs_err_pid*.log

@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please check that the problem still happens on the latest version first.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android TV or Google TV
+        - Fire TV
+        - Samsung or LG TV
+        - Android phone or tablet
+        - Web browser
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in Settings, under About.
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: For example "Sony Bravia XR", "TCL C745", "Mi TV Stick" or "LG webOS 23".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: The video, if it is a playback problem
+      description: Its name in the channel, or its container, codecs and file size.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Settings, About, logs in the app, or `adb logcat`.
+      render: text

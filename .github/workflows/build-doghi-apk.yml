@@ -1,0 +1,259 @@
+name: Build DoghiPlayer APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      pictures:
+        description: "Only test the catalog and draw its pages: no APK"
+        type: boolean
+        default: false
+      films:
+        description: "Only lay real subtitles over the sound of public domain films: no APK"
+        type: boolean
+        default: false
+      release:
+        description: "Publish it as the newest version, which every installed DoghiPlayer then offers"
+        type: boolean
+        default: false
+      smoke:
+        description: "Only install the release build on a television emulator and open it: no APK"
+        type: boolean
+        default: false
+
+jobs:
+  build-apk:
+    if: ${{ !inputs.smoke }}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.number.outputs.version }}
+    permissions:
+      contents: write
+    env:
+      RUN: ${{ github.run_number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Write local.properties
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          OMDB_PROXY_URL: ${{ secrets.OMDB_PROXY_URL }}
+          OPENSUBTITLES_API_KEY: ${{ secrets.OPENSUBTITLES_API_KEY }}
+        run: |
+          CLEAN_ID=$(printf '%s' "$TG_API_ID" | tr -d '[:space:]')
+          CLEAN_HASH=$(printf '%s' "$TG_API_HASH" | tr -d '[:space:]')
+          CLEAN_TMDB=$(printf '%s' "$TMDB_API_KEY" | tr -d '[:space:]')
+          CLEAN_OMDB=$(printf '%s' "$OMDB_PROXY_URL" | tr -d '[:space:]')
+          if [ -z "$CLEAN_ID" ]; then echo "ERROR TG_API_ID is empty"; exit 1; fi
+          if [ -z "$CLEAN_HASH" ]; then echo "ERROR TG_API_HASH is empty"; exit 1; fi
+          echo "$CLEAN_ID" | grep -Eq '^[0-9]+$' || { echo "ERROR TG_API_ID must be numeric"; exit 1; }
+          if [ "${#CLEAN_HASH}" -lt 16 ]; then echo "ERROR TG_API_HASH is too short"; exit 1; fi
+          : > local.properties
+          if [ -n "$ANDROID_HOME" ]; then printf 'sdk.dir=%s\n' "$ANDROID_HOME" >> local.properties; fi
+          printf 'TG_API_ID=%s\n' "$CLEAN_ID" >> local.properties
+          printf 'TG_API_HASH=%s\n' "$CLEAN_HASH" >> local.properties
+          if [ -n "$CLEAN_TMDB" ]; then printf 'TMDB_API_KEY=%s\n' "$CLEAN_TMDB" >> local.properties; fi
+          if [ -n "$CLEAN_OMDB" ]; then printf 'OMDB_PROXY_URL=%s\n' "$CLEAN_OMDB" >> local.properties; fi
+          CLEAN_SUBS=$(printf '%s' "$OPENSUBTITLES_API_KEY" | tr -d '[:space:]')
+          if [ -n "$CLEAN_SUBS" ]; then printf 'OPENSUBTITLES_API_KEY=%s\n' "$CLEAN_SUBS" >> local.properties; else echo "::notice::OPENSUBTITLES_API_KEY is not set: subtitles come from the open source alone"; fi
+          echo "local.properties ready (id_len=${#CLEAN_ID}, hash_len=${#CLEAN_HASH})"
+
+      # 1.0.31 for run 31, 1.1.5 for run 105: always newer than the build before it (releaseVersionCode).
+      - name: Number this version
+        id: number
+        run: |
+          V="1.$((RUN / 100)).$((RUN % 100))"
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      # One key for every build, so a new one installs over the last and keeps the sign in. The secret is
+      # "password:keystore in base64", alias doghi. Without it each build is signed by a key of its own.
+      - name: Write the signing key
+        if: ${{ !inputs.films && !inputs.pictures }}
+        env:
+          DOGHI_KEY: ${{ secrets.DOGHI_KEY }}
+        run: |
+          CLEAN=$(printf '%s' "$DOGHI_KEY" | tr -d '[:space:]')
+          if [ -z "$CLEAN" ]; then echo "::notice::DOGHI_KEY is not set: this APK does not install over an earlier one"; echo "SIGNED=no" >> "$GITHUB_ENV"; exit 0; fi
+          echo "SIGNED=yes" >> "$GITHUB_ENV"
+          PASS="${CLEAN%%:*}"
+          echo "::add-mask::$PASS"
+          printf '%s' "${CLEAN#*:}" | base64 -d > release.keystore
+          printf 'storeFile=release.keystore\nstorePassword=%s\nkeyAlias=doghi\nkeyPassword=%s\n' "$PASS" "$PASS" > keystore.properties
+
+      # The release build: shrunk, compiled ahead of time and not debuggable. A debug APK opened Home four
+      # times slower on a weak television and was twice the size.
+      - name: Build the APKs
+        if: ${{ !inputs.films && !inputs.pictures }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease -PdoghiVersionName="$VERSION" --stacktrace
+
+      - name: Name the APKs after this build
+        if: ${{ !inputs.films && !inputs.pictures }}
+        run: |
+          ls -la app/build/outputs/apk/release
+          # The same names in every release, so one link and one code for a television always give the newest
+          # (docs/install.md). The updater goes by the end of a name (UpdateFeed.keyFor).
+          mv app/build/outputs/apk/release/app-universal-release.apk DoghiPlayer.apk
+          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk DoghiPlayer-armeabi-v7a.apk
+          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk DoghiPlayer-arm64-v8a.apk
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for apk in DoghiPlayer*.apk; do
+            echo "== $apk"
+            du -h "$apk"
+            "$TOOLS/aapt2" dump badging "$apk" | grep -E "^package|^native-code|debuggable|leanback" || true
+            "$TOOLS/apksigner" verify --print-certs "$apk" | grep "SHA-256"
+            unzip -lv "$apk" | awk '{print $3, $1, $NF}' | sort -rn | head -12
+          done
+
+      - name: Upload the APKs
+        if: ${{ !inputs.films && !inputs.pictures }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DoghiPlayer-${{ env.VERSION }}
+          path: DoghiPlayer*.apk
+
+      - name: Upload the crash report mapping
+        if: ${{ !inputs.films && !inputs.pictures }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapping-${{ github.run_number }}
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: ignore
+
+      # The notes are .github/doghi-release-notes.txt, one "- " line for each change people will notice: the
+      # window of the update lists them. Without the key it stays a draft, which no app is offered.
+      - name: Publish the version
+        if: ${{ inputs.release && !inputs.films && !inputs.pictures }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { printf 'release: %s\n\n' "$VERSION"; grep '^- ' .github/doghi-release-notes.txt; } > notes.txt
+          python3 scripts/check-release-notes.py --file notes.txt
+          { grep '^- ' notes.txt; printf '\n**DoghiPlayer.apk** is for every Android television, box, stick, tablet and phone. The other two are the same app for one kind of processor, which is what an installed DoghiPlayer updates itself with.\n'; } > page.md
+          python3 scripts/release-feed.py "$VERSION" notes.txt DoghiPlayer.apk DoghiPlayer-armeabi-v7a.apk DoghiPlayer-arm64-v8a.apk > latest.json
+          sha256sum DoghiPlayer*.apk > SHA256SUMS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" -F notes.txt
+          git push origin "v$VERSION"
+          DRAFT=""; [ "$SIGNED" = yes ] || DRAFT="--draft"
+          gh release create "v$VERSION" --verify-tag $DRAFT --title "DoghiPlayer $VERSION" --notes-file page.md DoghiPlayer.apk DoghiPlayer-armeabi-v7a.apk DoghiPlayer-arm64-v8a.apk latest.json SHA256SUMS
+          echo "published v$VERSION draft=${DRAFT:-no}"
+
+      - name: Fetch the sound of public domain films
+        if: inputs.films
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg jq
+          set +e
+          mkdir -p build/films
+          curl -sSL -o build/films/silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+          film() {
+            file=$(curl -sSL "https://archive.org/metadata/$2" | jq -r '[.files[]? | select(.name | test("\\.(mp4|mpeg|ogv|avi|mkv)$"))] | sort_by(.size | tonumber) | .[0].name // empty')
+            echo "$1: $2 / $file"
+            [ -n "$file" ] || return 0
+            url="https://archive.org/download/$2/$(jq -rn --arg f "$file" '$f|@uri')"
+            timeout 900 ffmpeg -nostdin -loglevel error -i "$url" -vn -ac 2 -ar 48000 -f s16le "build/films/$1.pcm" || rm -f "build/films/$1.pcm"
+          }
+          film "Night.of.the.Living.Dead.1968" "PhantasmagoriaTheater-NightOfTheLivingDead1968321" || true
+          film "His.Girl.Friday.1940" "his_girl_friday" || true
+          film "House.on.Haunted.Hill.1959" "house_on_haunted_hill_ipod" || true
+          film "The.Last.Man.on.Earth.1964" "TheLastManOnEarth" || true
+          film "Charade.1963" "charade_1963" || true
+          film "D.O.A.1950" "doa_1949" || true
+          film "Detour.1945" "detour" || true
+          film "Carnival.of.Souls.1962" "CarnivalofSouls" || true
+          ls -la build/films; true
+
+      - name: Lay real subtitles over the films
+        if: inputs.films
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --tests 'com.doghiplayer.catalog.FilmFitTest' -PdoghiPictures=true
+
+      - name: Test the catalog and draw its pages
+        if: inputs.pictures
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.doghiplayer.catalog.*' --tests 'com.doghiplayer.player.TwoSubtitlesTest' --tests 'com.doghiplayer.player.TwoSubtitlePickerTest' --tests 'com.doghiplayer.player.OtherVoicesTest' --tests 'com.doghiplayer.player.OpenSubtitleSourceTest' --tests 'com.doghiplayer.player.DubTextTest' --tests 'com.doghiplayer.player.SubtitleFitTest' --tests 'com.doghiplayer.player.VoiceCommandsTest' --tests 'com.doghiplayer.player.TvRowFocusTest' --tests 'com.doghiplayer.ui.components.VoiceSearchTest' --tests 'com.doghiplayer.player.ChatSubtitlesFocusTest' --tests 'com.doghiplayer.player.LongTrackListFocusTest' -PdoghiPictures=true
+
+      - name: Print the pages' layout
+        if: always() && (inputs.pictures || inputs.films)
+        run: |
+          for f in build/device-test/review/doghi-*.txt; do echo "##### $(basename "$f")"; cat "$f"; echo; done
+
+      - name: Upload the pictures
+        if: always() && (inputs.pictures || inputs.films)
+        uses: actions/upload-artifact@v4
+        with:
+          name: DoghiPlayer-pictures
+          path: build/device-test/review/doghi-*.jpg
+
+  # The same version for LG, Samsung and every other television with a browser.
+  web:
+    needs: build-apk
+    if: ${{ inputs.release && !inputs.films && !inputs.pictures }}
+    uses: ./.github/workflows/webapp.yml
+    with:
+      version: ${{ needs.build-apk.outputs.version }}
+      deploy: true
+    secrets: inherit
+
+  # The release build is shrunk, so it can fail where a debug one does not: opened on a television emulator.
+  smoke:
+    if: inputs.smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build for the emulator
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          printf 'sdk.dir=%s\nTG_API_ID=%s\nTG_API_HASH=%s\n' "$ANDROID_HOME" "$(printf '%s' "$TG_API_ID" | tr -d '[:space:]')" "$(printf '%s' "$TG_API_HASH" | tr -d '[:space:]')" > local.properties
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PdoghiVersionName=1.0.1 -PdoghiAbis=x86
+          mv app/build/outputs/apk/release/app-x86-release.apk smoke.apk
+          # The same with a higher number, to be offered to the first and installed over it.
+          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PdoghiVersionName=1.0.2 -PdoghiAbis=x86
+          mv app/build/outputs/apk/release/app-x86-release.apk smoke-new.apk
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup || true
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # Each visit of Home has the catalog look at a few of its films again (healSome in the worker).
+      - name: Visit the catalog until it has looked at every film
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+          for i in $(seq 1 45); do curl -s -o /dev/null -w '%{http_code} %{size_download} %{time_total}\n' "https://somi-catalog.somitv.workers.dev/catalog/home?lang=en&view=app&visit=$RANDOM"; sleep 4; done | sort | uniq -c | sort -rn | head -5
+      - name: Open it on a television
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 1536M
+          disable-animations: false
+          script: bash scripts/doghi-smoke.sh
+      - name: Upload what was seen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: smoke-*
+          if-no-files-found: ignore

@@ -1,0 +1,114 @@
+name: Android check
+
+# The unit tests of core, ui and app, and the debug APK. Runs on a pull request that touches the
+# build, and by hand. It publishes nothing (the APK and the test report are 14 day artifacts) and uses
+# no secrets, so it is safe for contributions from people you do not know.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "webapp/**"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only compile, or only the tests whose names match (Gradle --tests patterns of :app, with spaces between)"
+        type: string
+        default: ""
+
+# Read only, whatever the repository default becomes.
+permissions:
+  contents: read
+
+concurrency:
+  group: android-check-${{ github.ref }}-${{ inputs.only }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # Robolectric downloads an Android jar per SDK from Maven Central the first time a test needs
+      # it, and a failed download failed 203 test classes at once. Kept between runs.
+      - name: Restore Robolectric's Android jars
+        id: robolectric
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      # No credentials on this path. The app compiles fine without them and says so at runtime,
+      # which is exactly what a pull request should get. Every source first, so a mistake shows in
+      # minutes and all of them at once.
+      - name: Compile everything
+        run: |
+          ./gradlew --continue :core:jvmTestClasses :ui:jvmTestClasses :app:compileDebugUnitTestKotlin
+          ./gradlew --continue :app:compileDebugUnitTestKotlin -PdoghiHome=chats
+
+      # :core is the shared half (TDLib, settings, downloads, the streaming window) and :ui the shared
+      # Compose half. Their tests run on a plain JVM: both are Kotlin Multiplatform libraries on AGP's
+      # own plugin, which has no Android host tests here, so jvmTest is the whole of their suites.
+      - name: Run core and ui tests
+        if: ${{ !inputs.only }}
+        run: ./gradlew --continue :core:jvmTest :ui:jvmTest
+
+      # The shell and the shared chat screens, which the catalog of the published app stands in front of.
+      - name: Run the app's unit tests
+        if: ${{ !cancelled() && !inputs.only }}
+        run: ./gradlew :app:testDebugUnitTest -PdoghiHome=chats
+
+      - name: Run the tests asked for
+        if: ${{ inputs.only && inputs.only != 'compile' }}
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          tests=(); for name in $ONLY; do tests+=(--tests "$name"); done
+          ./gradlew :app:testDebugUnitTest -PdoghiHome=chats "${tests[@]}"
+
+      - name: Save Robolectric's Android jars
+        if: always() && steps.robolectric.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Build the debug APK
+        if: ${{ !inputs.only }}
+        run: ./gradlew :app:assembleDebug
+
+      - name: Upload the debug APK
+        if: ${{ !inputs.only }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: doghiplayer-debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: |
+            core/build/reports/tests/
+            ui/build/reports/tests/
+            app/build/reports/tests/
+          retention-days: 14
+          if-no-files-found: ignore
