@@ -80,12 +80,16 @@ async function kept(env, key, age, now, make) {
   return value ?? held?.value ?? null
 }
 
-async function find(env, lang, title, year) {
-  const query = new URLSearchParams({ lang, q: title, limit: '10' })
-  const res = await env.CATALOG.fetch(`https://catalog/catalog/browse?${query}`)
-  if (!res.ok) throw new Error(`catalog ${res.status}`)
-  const items = (await res.json())?.items
-  return (Array.isArray(items) ? items : []).filter((m) => m && Math.abs((m.year || 0) - year) <= 1)
+/** The catalog's film [is] tells among those [title] finds: of [year] first, as "Michael" is in the cast of many. */
+async function find(env, lang, title, year, is) {
+  for (const y of [year, year - 1, year + 1]) {
+    const res = await env.CATALOG.fetch(`https://catalog/catalog/browse?${new URLSearchParams({ lang, q: title, year: String(y), limit: '60' })}`)
+    if (!res.ok) throw new Error(`catalog ${res.status}`)
+    const items = (await res.json())?.items
+    const film = (Array.isArray(items) ? items : []).find((m) => m && is(m))
+    if (film) return film
+  }
+  return null
 }
 
 async function cards(env, lang, now) {
@@ -94,8 +98,8 @@ async function cards(env, lang, now) {
   const items = await Promise.all(
     list.films.map(async ({ rank, title }) => {
       // The list's names are English: the film is told by them, and then shown in the language asked for.
-      const film = (await find(env, 'en', title, list.year)).find((m) => same(m.title, title) || same(m.original_title, title))
-      const shown = film && lang !== 'en' ? ((await find(env, lang, title, list.year)).find((m) => m.id === film.id) ?? film) : film
+      const film = await find(env, 'en', title, list.year, (m) => same(m.title, title) || same(m.original_title, title))
+      const shown = film && lang !== 'en' ? ((await find(env, lang, title, list.year, (m) => m.id === film.id)) ?? film) : film
       return shown ? { ...shown, rank } : null
     }),
   )

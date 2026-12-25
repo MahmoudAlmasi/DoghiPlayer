@@ -63,7 +63,7 @@ class AnnouncementOverlayTest {
 
     private fun settle(ms: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
-    private fun post(id: Long, text: String, sticky: Boolean = false) = Announcement(id, id, text, sticky)
+    private fun post(id: Long, text: String, sticky: Boolean = false) = Announcement(id, text, sticky)
 
     private fun textIn(root: View?, text: String): TextView? = when {
         root is TextView && root.text.toString() == text -> root

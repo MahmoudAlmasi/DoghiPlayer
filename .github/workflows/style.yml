@@ -33,3 +33,11 @@ jobs:
             exit 1
           fi
           echo "Clean: no em or en dashes in tracked files."
+
+  message:
+    name: The message page's tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node --test message/*.test.js

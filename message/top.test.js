@@ -37,7 +37,7 @@ function made({ page = TEN, films = [], fails = false } = {}) {
     CATALOG: {
       fetch: async (url) => {
         const q = new URL(url).searchParams
-        return Response.json({ items: films.filter((f) => f.en.includes(q.get('q'))).map((f) => ({ id: f.id, title: f[q.get('lang')], original_title: f.en, year: f.year })) })
+        return Response.json({ items: films.filter((f) => f.en.includes(q.get('q')) && String(f.year) === q.get('year')).map((f) => ({ id: f.id, title: f[q.get('lang')], original_title: f.en, year: f.year })) })
       },
     },
   }
