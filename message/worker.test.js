@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
+import { fakeStore } from './store.fake.js'
 import worker, { current, MAX_CHARS, MAX_LINES, MOST, tidy } from './worker.js'
 
 const KEY = 'a-long-enough-key-for-the-test'
 function made(stored) {
-  let held = stored === undefined ? null : JSON.stringify(stored)
   const env = {
     KEY_HASH: createHash('sha256').update(KEY).digest('hex'),
-    MESSAGES: { get: async () => JSON.parse(held), put: async (_, v) => void (held = v) },
+    STORE: fakeStore(new Map(stored === undefined ? [] : [['messages', stored]])),
   }
   const ask = (path, { body, key, method } = {}) =>
     worker.fetch(new Request(`https://x.test${path}`, { method: method ?? (body === undefined ? 'GET' : 'POST'), headers: key ? { authorization: `Bearer ${key}` } : {}, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }), env)
@@ -38,7 +38,7 @@ test('nobody without the key sends, removes or sees the list', async () => {
 })
 
 test('garbage is refused and never thrown', async () => {
-  const { ask, now } = made('nonsense')
+  const { ask, now } = made('{nonsense')
   for (const body of ['', '{', 'null', '[]', '{"text":5}', '{"text":"  \\n "}']) assert.equal((await ask('/send', { key: KEY, body })).status, 400, body)
   assert.equal((await ask('/remove', { key: KEY, body: 'null' })).status, 200)
   assert.equal((await ask('/send', { key: KEY, method: 'GET' })).status, 405)

@@ -1,6 +1,6 @@
 // What DoghiPlayer's own page (message/worker.js, docs/messages.md) has to say to everybody who has the
 // player open. The rules are the apps' (core's AnnouncementRules). Nothing about the viewer is sent.
-export const ADDRESS = 'https://doghi-message.somitv.workers.dev/now'
+export const ADDRESS: string = typeof __MESSAGES_URL__ === 'string' ? __MESSAGES_URL__ : 'https://doghi-message.somitv.workers.dev/now'
 const MAX_CHARS = 400
 
 export interface Announced {

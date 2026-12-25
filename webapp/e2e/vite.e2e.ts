@@ -38,6 +38,8 @@ const testServer: Plugin = {
         ;(testServer.configureServer as (s: typeof server) => void)(server)
     },
     configureServer(server) {
+        // The owner's page with nothing to say (src/ui/announceFeed.ts); announce.spec.ts answers for it.
+        server.middlewares.use('/__e2e/messages', (_, res) => void res.setHeader('Content-Type', 'application/json').end('{"messages":[]}'))
         // The case a test picked, from its `e2e` cookie, for the fake in the worker.
         server.middlewares.use('/__e2e/flags', (req, res) => {
             res.end(/(?:^|;\s*)e2e=([^;]*)/.exec(req.headers.cookie ?? '')?.[1] ?? '')
@@ -100,7 +102,7 @@ export default defineConfig((env) =>
         root: fileURLToPath(new URL('..', import.meta.url)),
         plugins: [testServer],
         // MSone is offered only in a build with the gateway key; its answers are the tests' own (e2e/subpicks.spec.ts).
-        define: { __MSONE_GATEWAY_KEY__: JSON.stringify('e2e-key'), __LOG_UPLOAD_URL__: JSON.stringify('https://inbox.test/v1/report') },
+        define: { __MSONE_GATEWAY_KEY__: JSON.stringify('e2e-key'), __LOG_UPLOAD_URL__: JSON.stringify('https://inbox.test/v1/report'), __MESSAGES_URL__: JSON.stringify('/__e2e/messages') },
         resolve: { alias: { '@mtcute/web': fileURLToPath(new URL('./fake/mtcute.ts', import.meta.url)) } },
         // No error overlay: a page of a test is never covered by Vite's, whatever the server logs.
         server: { port: Number(process.env.E2E_PORT) || 8097, strictPort: true, host: '127.0.0.1', hmr: { overlay: false } },

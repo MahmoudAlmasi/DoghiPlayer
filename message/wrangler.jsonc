@@ -8,6 +8,6 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "kv_namespaces": [{ "binding": "MESSAGES" }],
+  "d1_databases": [{ "binding": "STORE", "database_name": "doghi-message", "database_id": "13371372-ee74-412a-b7a7-bdf61ec9acd6" }],
   "services": [{ "binding": "CATALOG", "service": "somi-catalog" }]
 }

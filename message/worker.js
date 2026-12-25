@@ -7,6 +7,7 @@
 //   POST /remove  {"id"}
 // /all, /send and /remove need the page's key; the Worker knows only its SHA-256 (the secret KEY_HASH).
 
+import { load, save } from './store.js'
 import { top } from './top.js'
 
 const KEPT = 'messages'
@@ -50,8 +51,8 @@ async function allowed(request, env) {
   return differs === 0
 }
 
-const kept = async (env) => current(await env.MESSAGES.get(KEPT, 'json').catch(() => null), Date.now())
-const keep = (env, messages) => env.MESSAGES.put(KEPT, JSON.stringify(messages))
+const kept = async (env) => current(await load(env, KEPT), Date.now())
+const keep = (env, messages) => save(env, KEPT, messages)
 
 export default {
   async fetch(request, env) {

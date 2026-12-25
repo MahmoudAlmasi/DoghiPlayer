@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
+import { fakeStore } from './store.fake.js'
 import { ranks, same, top } from './top.js'
 
 const row = (n, title, extra = '') => `<tr><th scope="row">${n}</th>\n<td><i><a href="/wiki/x" title="x">${title}</a></i>${extra}</td><td rowspan="2">Studio</td><td>$${1000 - n},000,000</td></tr>`
@@ -22,7 +23,6 @@ test('garbage is no table', () => {
 })
 
 function made({ page = TEN, films = [], fails = false } = {}) {
-  const held = new Map()
   let asked = 0
   const state = { page, fails }
   globalThis.fetch = async (url) => {
@@ -33,7 +33,7 @@ function made({ page = TEN, films = [], fails = false } = {}) {
     return Response.json({ parse: q.get('prop') === 'sections' ? { sections: [{ index: '1', line: 'Highest-grossing films' }] } : { text: state.page } })
   }
   const env = {
-    MESSAGES: { get: async (k) => JSON.parse(held.get(k) ?? 'null'), put: async (k, v) => void held.set(k, v) },
+    STORE: fakeStore(),
     CATALOG: {
       fetch: async (url) => {
         const q = new URL(url).searchParams
@@ -62,6 +62,12 @@ test('the films of the list the catalog has, in their places and in the language
 test('a new year without ten films shows the last one', async () => {
   const { env } = made({ films: FILMS })
   assert.equal((await top(env, 'en', Date.UTC(2027, 0, 3))).year, 2026)
+})
+
+test('a store that is full or away costs no answer', async () => {
+  const { env } = made({ films: FILMS })
+  env.STORE = { prepare: () => { throw new Error('limit') } }
+  assert.equal((await top(env, 'en', NOW)).items.length, 2)
 })
 
 test('when the list cannot be had the last one stays, and it is not asked for by everybody', async () => {

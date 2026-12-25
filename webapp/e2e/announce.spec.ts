@@ -6,7 +6,7 @@ import { shotsDir } from './shots'
 
 /** What the owner's page answers (message/worker.js). */
 const say = (page: Page, message: { id: number; text: string; sticky?: boolean }) =>
-    page.route('https://doghi-message.somitv.workers.dev/now', (route) => route.fulfill({ json: { messages: [message] }, headers: { 'Access-Control-Allow-Origin': '*' } }))
+    page.route('**/__e2e/messages', (route) => route.fulfill({ json: { messages: [message] } }))
 const banner = (page: Page) => page.locator('.announce')
 const ask = (page: Page) => page.locator('.announce-ask')
 const picture = async (page: Page, name: string) => {

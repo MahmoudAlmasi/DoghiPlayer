@@ -3,6 +3,8 @@
 // catalog's own, so a film it does not have is left out and the rest keep their places.
 //   GET /top?lang=en|de   {"year":2026,"items":[{…the catalog's card…,"rank":1}]}
 
+import { load, save } from './store.js'
+
 const HOUR = 3_600_000
 const RANKS_FOR = 12 * HOUR
 const CARDS_FOR = HOUR
@@ -66,17 +68,14 @@ async function newestRanks(now) {
   return null
 }
 
-const stored = async (env, key) => {
-  const held = await env.MESSAGES.get(key, 'json').catch(() => null)
-  return held && Number.isFinite(held.at) ? held : null
-}
-
 /** What is kept under [key], or what [make] gives; a failure keeps the last answer and waits before the next try. */
 async function kept(env, key, age, now, make) {
-  const held = await stored(env, key)
+  const last = await load(env, key)
+  const held = Number.isFinite(last?.at) ? last : null
   if (held && now - held.at < age) return held.value
   const value = await make().catch((e) => void console.error(key, String(e)))
-  await env.MESSAGES.put(key, JSON.stringify(value ? { at: now, value } : { at: now - age + AGAIN_AFTER, value: held?.value ?? null }))
+  // One that cannot be kept is still an answer.
+  await save(env, key, value ? { at: now, value } : { at: now - age + AGAIN_AFTER, value: held?.value ?? null }).catch((e) => void console.error('save', key, String(e)))
   return value ?? held?.value ?? null
 }
 
