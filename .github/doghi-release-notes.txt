@@ -1,4 +1,4 @@
-- Runs on every television: one file for all Android ones, and LG and Samsung open it in their browser
+- One file for every Android television, box, stick, tablet and phone
 - A calmer Home: this year's films, the ten that earned most, and every genre in one menu
 - The big pictures at the top change by themselves every few seconds
 - Messages from DoghiPlayer appear on the television while you watch

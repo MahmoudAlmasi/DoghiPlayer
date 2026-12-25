@@ -12,7 +12,7 @@ By [Mahmoud Almasi](https://mahmoudalmasi.github.io/), Android developer in Fran
 | --- | --- |
 | Sony, TCL, Philips, Xiaomi, Hisense and every other one with Android TV or Google TV, Fire TV, any Android box | [DoghiPlayer.apk](https://github.com/MahmoudAlmasi/DoghiPlayer/releases/latest/download/DoghiPlayer.apk) |
 | Android phones and tablets | the same file |
-| LG from 2020, Samsung from 2020 | nothing to install: it opens in the television's own browser |
+| LG from 2020, Samsung from 2020 | coming soon: it will open in the television's own browser, with nothing to install |
 
 Step by step, for each make: [docs/install.md](docs/install.md).
 

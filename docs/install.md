@@ -20,7 +20,7 @@ After that it updates itself: a new version is offered in the app.
 
 ## LG (webOS 5 and later, 2020 on) and Samsung (Tizen 5.5 and later, 2020 on)
 
-These televisions do not run Android apps, and their makers' stores do not take apps from outside. DoghiPlayer runs in the browser that is already on them:
+These televisions do not run Android apps, and their makers' stores do not take apps from outside. DoghiPlayer runs in the browser that is already on them. This page is not open yet; once it is:
 
 1. Open the television's **Web Browser** (LG) or **Internet** (Samsung).
 2. Type `doghi.somitv.workers.dev`.
