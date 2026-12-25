@@ -59,6 +59,24 @@ class HomeAnswerTest {
     }
 
     @Test
+    fun `the box office keeps each film's place, and garbage is no list`() {
+        val said = """{"year":2026,"items":[{"id":"b","title":"B","rank":4},{"id":"a","title":"A","rank":1},{"id":"c","title":"C"},{"title":"no id","rank":2},5,null]}"""
+        val list = SomiJson.boxOffice(said)
+        assertEquals(2026, list.year)
+        assertEquals(listOf(1 to "A", 4 to "B"), list.films.map { it.rank to it.title })
+        for (json in listOf("{}", """{"items":5}""", """{"year":"x","items":[[],{"id":"a","rank":"one"}]}""")) assertTrue(json, SomiJson.boxOffice(json).films.isEmpty())
+        for (json in listOf("", "[]", "<html>")) assertNotNull(json, runCatching { SomiJson.boxOffice(json) }.exceptionOrNull())
+    }
+
+    @Test
+    fun `Home has a row for 2026 and 2027, and later for the newest two`() {
+        assertEquals(listOf(2026), homeYears(listOf(2024, 2026, 2025, 1999)))
+        assertEquals(listOf(2027, 2026), homeYears(listOf(2026, 2027, 2025)))
+        assertEquals(listOf(2028, 2027), homeYears(listOf(2026, 2028, 2027)))
+        assertTrue(homeYears(emptyList()).isEmpty())
+    }
+
+    @Test
     fun `garbage is an empty Home or a failure, never something odd`() {
         for (json in listOf("{}", """{"cards":[]}""", """{"cards":{}}""", """{"cards":[1,2],"hero":{},"year_rows":"x","genre_rows":[[]]}""")) {
             val home = SomiJson.home(json)

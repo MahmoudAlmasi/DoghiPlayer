@@ -8,13 +8,16 @@ The app signs in to Telegram as one of your devices, with Telegram's own library
 
 DoghiPlayer reads your chats to list their videos. It sends no messages, joins nothing and marks nothing as read. If you switch on "Sync across my devices", it keeps one file in your own Saved Messages.
 
-It also looks in the DoghiPlayer channel for messages to its users ([docs/messages.md](docs/messages.md)). Nobody is told that you have seen one.
 
 ## Films, covers and subtitles
 
 - **The catalog on Home** of the Android app comes from a small service run for DoghiPlayer. It is asked for lists and pictures and is told your language, not who you are.
 - **Covers, scores and descriptions** in the rest of the app come from public film databases, which are asked for a title. **Subtitle services** and **trailers** are asked only when you look for one. Which they are is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - Like every server on the internet, each of these sees the address your request comes from.
+
+## Messages from DoghiPlayer
+
+While it is open, the app asks a page of DoghiPlayer's owner every two minutes whether there is a message to its users ([docs/messages.md](docs/messages.md)). It says nothing about you, and nobody is told that you have seen one.
 
 ## Updates
 

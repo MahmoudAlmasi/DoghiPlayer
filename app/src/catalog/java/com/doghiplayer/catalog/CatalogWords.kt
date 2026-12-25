@@ -16,13 +16,12 @@ class CatalogWords(
     val trailer: String,
     val back: String,
     val continueWatching: String,
-    val recent: String,
-    val topRated: String,
     val similar: String,
     val cast: String,
     val director: String,
     val versions: String,
     val genre: String,
+    val genres: String,
     val year: String,
     val country: String,
     val quality: String,
@@ -56,7 +55,7 @@ class CatalogWords(
     val subShort: String,
     val update: String,
     private val leftForm: (String) -> String,
-    private val becauseForm: (String) -> String,
+    private val boxOfficeForm: (Int) -> String,
     private val loadingForm: (Int) -> String,
     private val minutes: String,
     private val hours: String,
@@ -74,7 +73,8 @@ class CatalogWords(
     /** "1 h 12 min left". */
     fun left(ms: Long): String = leftForm(runtime((ms / 60_000L).toInt().coerceAtLeast(1)))
 
-    fun because(title: String): String = becauseForm(title)
+    /** The ten films that earned most in [year]. */
+    fun boxOffice(year: Int): String = boxOfficeForm(year)
 
     fun loading(percent: Int): String = loadingForm(percent)
 
@@ -110,15 +110,15 @@ class CatalogWords(
         private val English = CatalogWords(
             tag = "en", home = "Home", films = "Films", search = "Search", searchHint = "Title, actor or director",
             settings = "Settings", downloads = "Downloads", play = "Play", details = "Details", trailer = "Trailer", back = "Back",
-            continueWatching = "Continue watching", recent = "Recently added", topRated = "Top rated", similar = "Similar films",
-            cast = "Cast", director = "Director", versions = "Versions", genre = "Genre", year = "Year", country = "Country",
+            continueWatching = "Continue watching", similar = "Similar films",
+            cast = "Cast", director = "Director", versions = "Versions", genre = "Genre", genres = "Genres", year = "Year", country = "Country",
             quality = "Quality", audio = "Audio", sort = "Sort", all = "All", clear = "Clear filters",
             sortNewest = "Recently added", sortRating = "Best rated", sortYear = "Year", sortTitle = "Title A to Z",
             nothing = "No film matches. Try fewer filters.", failed = "The catalog could not be reached. Check your connection.",
             retry = "Try again", noVideo = "This film has no video in the channel yet.", opening = "Opening…", untitled = "Unknown film",
             myList = "My list", addList = "Add to my list", inList = "In my list", listEmpty = "Your list is empty. Press + on a film to keep it here.", seen = "Watched", markSeen = "Mark as watched", resume = "Resume", download = "Download", downloaded = "Downloaded", noDownload = "This film cannot be downloaded.", allFilms = "All films", info = "Info",
             dubShort = "FA", subShort = "FA SUB", update = "Update",
-            leftForm = { "$it left" }, becauseForm = { "Because you watched $it" }, loadingForm = { "Downloading $it%" },
+            leftForm = { "$it left" }, boxOfficeForm = { "Box office top 10 of $it" }, loadingForm = { "Downloading $it%" },
             minutes = "min", hours = "h", dub = "Persian dub", sub = "Persian subtitles",
             decadeForm = { if (it == "classic") "Classics" else it }, countForm = { if (it == 1) "1 film" else "$it films" },
         )
@@ -126,15 +126,15 @@ class CatalogWords(
         private val German = CatalogWords(
             tag = "de", home = "Start", films = "Filme", search = "Suche", searchHint = "Titel, Schauspieler oder Regie",
             settings = "Einstellungen", downloads = "Downloads", play = "Abspielen", details = "Details", trailer = "Trailer", back = "Zurück",
-            continueWatching = "Weiterschauen", recent = "Neu hinzugefügt", topRated = "Am besten bewertet", similar = "Ähnliche Filme",
-            cast = "Besetzung", director = "Regie", versions = "Versionen", genre = "Genre", year = "Jahr", country = "Land",
+            continueWatching = "Weiterschauen", similar = "Ähnliche Filme",
+            cast = "Besetzung", director = "Regie", versions = "Versionen", genre = "Genre", genres = "Genres", year = "Jahr", country = "Land",
             quality = "Qualität", audio = "Ton", sort = "Sortieren", all = "Alle", clear = "Filter löschen",
             sortNewest = "Neu hinzugefügt", sortRating = "Beste Bewertung", sortYear = "Jahr", sortTitle = "Titel A bis Z",
             nothing = "Kein Film passt dazu. Versuch es mit weniger Filtern.", failed = "Der Katalog ist nicht erreichbar. Prüfe deine Verbindung.",
             retry = "Erneut versuchen", noVideo = "Für diesen Film gibt es noch kein Video im Kanal.", opening = "Wird geöffnet…", untitled = "Unbekannter Film",
             myList = "Meine Liste", addList = "Zur Liste hinzufügen", inList = "In meiner Liste", listEmpty = "Deine Liste ist leer. Drück bei einem Film auf +, um ihn hier zu merken.", seen = "Gesehen", markSeen = "Als gesehen markieren", resume = "Fortsetzen", download = "Herunterladen", downloaded = "Heruntergeladen", noDownload = "Dieser Film kann nicht heruntergeladen werden.", allFilms = "Alle Filme", info = "Info",
             dubShort = "FA", subShort = "FA UT", update = "Aktualisieren",
-            leftForm = { "noch $it" }, becauseForm = { "Weil du $it gesehen hast" }, loadingForm = { "Lädt $it %" },
+            leftForm = { "noch $it" }, boxOfficeForm = { "Kino-Top-10 von $it" }, loadingForm = { "Lädt $it %" },
             minutes = "Min.", hours = "Std.", dub = "Persisch synchronisiert", sub = "Persische Untertitel",
             decadeForm = { if (it == "classic") "Klassiker" else it.removeSuffix("s") + "er" }, countForm = { if (it == 1) "1 Film" else "$it Filme" },
         )
@@ -142,15 +142,15 @@ class CatalogWords(
         private val Persian = CatalogWords(
             tag = "fa", home = "خانه", films = "فیلم‌ها", search = "جستجو", searchHint = "نام فیلم، بازیگر یا کارگردان",
             settings = "تنظیمات", downloads = "دانلودها", play = "پخش", details = "جزئیات", trailer = "تریلر", back = "بازگشت",
-            continueWatching = "ادامه‌ی تماشا", recent = "تازه اضافه‌شده", topRated = "بالاترین امتیاز", similar = "فیلم‌های مشابه",
-            cast = "بازیگران", director = "کارگردان", versions = "نسخه‌ها", genre = "ژانر", year = "سال", country = "کشور",
+            continueWatching = "ادامه‌ی تماشا", similar = "فیلم‌های مشابه",
+            cast = "بازیگران", director = "کارگردان", versions = "نسخه‌ها", genre = "ژانر", genres = "ژانرها", year = "سال", country = "کشور",
             quality = "کیفیت", audio = "صدا", sort = "مرتب‌سازی", all = "همه", clear = "پاک کردن فیلترها",
             sortNewest = "تازه اضافه‌شده", sortRating = "بهترین امتیاز", sortYear = "سال", sortTitle = "نام فیلم",
             nothing = "فیلمی پیدا نشد. فیلترها را کمتر کنید.", failed = "کاتالوگ در دسترس نیست. اتصال اینترنت را بررسی کنید.",
             retry = "تلاش دوباره", noVideo = "این فیلم هنوز ویدئویی در کانال ندارد.", opening = "در حال باز کردن…", untitled = "فیلم ناشناس",
             myList = "لیست من", addList = "افزودن به لیست من", inList = "در لیست من", listEmpty = "لیست شما خالی است. روی فیلم‌ها دکمه‌ی + را بزنید تا اینجا بمانند.", seen = "دیده‌شده", markSeen = "علامت دیده‌شده", resume = "ادامه", download = "دانلود", downloaded = "دانلود شده", noDownload = "این فیلم قابل دانلود نیست.", allFilms = "همه‌ی فیلم‌ها", info = "اطلاعات",
             dubShort = "دوبله", subShort = "زیرنویس", update = "به‌روزرسانی",
-            leftForm = { "$it مانده" }, becauseForm = { "چون «$it» را دیدی" }, loadingForm = { "در حال دانلود $it٪" },
+            leftForm = { "$it مانده" }, boxOfficeForm = { "ده فیلم پرفروش سینما، $it" }, loadingForm = { "در حال دانلود $it٪" },
             minutes = "دقیقه", hours = "ساعت و", dub = "دوبله‌ی فارسی", sub = "زیرنویس فارسی",
             decadeForm = { if (it == "classic") "کلاسیک" else "دهه‌ی " + it.removeSuffix("s") }, countForm = { "$it فیلم" },
         )

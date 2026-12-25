@@ -303,6 +303,15 @@ fun PosterCard(model: CatalogModel, movie: Movie, words: CatalogWords, cardKey: 
         ) {
             if (movie.poster == null) DrawnCover(title, movie.id, Modifier.fillMaxSize()) else CatalogPicture(model.api, movie.poster, POSTER_DECODE, Modifier.fillMaxSize())
             if (movie.quality.isNotBlank() && movie.quality != "unknown") Tag(movie.quality, Modifier.align(Alignment.TopEnd).padding(6.dp))
+            if (movie.rank > 0) {
+                Text(
+                    "${movie.rank}",
+                    color = Tone.onAccent,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.TopStart).background(Tone.accent, RoundedCornerShape(bottomEnd = Corner.Medium)).padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+            }
             val sound = if (movie.dub) words.dubShort else if (movie.sub) words.subShort else null
             if (sound != null && movie.poster != null) Tag(sound, Modifier.align(Alignment.BottomEnd).padding(6.dp))
             if (model.isSeen(movie)) {

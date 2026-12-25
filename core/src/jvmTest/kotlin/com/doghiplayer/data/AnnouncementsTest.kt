@@ -1,5 +1,7 @@
 package com.doghiplayer.data
 
+import com.doghiplayer.online.HttpResponse
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -8,57 +10,59 @@ import org.junit.Test
 
 class AnnouncementsTest {
 
-    private fun text(post: String?) = AnnouncementRules.of(1, 0, post)?.text
-    private fun sticky(post: String) = AnnouncementRules.of(1, 0, post)?.sticky
+    private fun text(words: String) = AnnouncementRules.of(1, words, false)?.text
 
     @Test
-    fun `a post that starts with the tag is a message, without the tag`() {
-        assertEquals("Back at 9 tonight", text("#doghi Back at 9 tonight"))
-        assertEquals("Back at 9 tonight", text("  #DOGHI: Back at 9 tonight  "))
-        assertEquals("سلام به همه", text("#doghi سلام به همه"))
-        assertEquals("سلام به همه", text("#دوقی سلام به همه"))
-        assertEquals("on its own line", text("#doghi\non its own line"))
-        assertEquals("marks before it", text("\u200F\u202B#doghi\u200F marks before it"))
+    fun `the page's answer is read as it is written`() {
+        val body = """{"messages":[{"id":1798191784204,"text":"سلام! 😀","sticky":true},{"id":1798191784205,"text":" two\n\n\nlines "}]}"""
+        assertEquals(
+            listOf(Announcement(1_798_191_784_204, "سلام! 😀", true), Announcement(1_798_191_784_205, "two\n\nlines", false)),
+            AnnouncementRules.read(body),
+        )
+        assertEquals(emptyList<Announcement>(), AnnouncementRules.read("""{"messages":[]}"""))
     }
 
     @Test
-    fun `an exclamation mark asks for OK`() {
-        assertEquals(false, sticky("#doghi hello"))
-        assertEquals(true, sticky("#doghi! hello"))
-        assertEquals(true, sticky("#دوقی! سلام"))
-        assertEquals("hello", text("#doghi! hello"))
-        assertEquals("with a space before it", true, sticky("#doghi !! hello"))
-        assertEquals("hello", text("#doghi !! hello"))
-        assertEquals("only the tag's own mark counts", false, sticky("#doghi hello!"))
-        assertEquals("hello!", text("#doghi hello!"))
-    }
-
-    @Test
-    fun `every other post is not a message`() {
-        for (post in listOf(null, "", " ", "#doghi", "#doghi!", "#doghi !", "#doghi \n ", "#doghiplayer is here", "#doghi_test hello", "#doghi2 x", "hello #doghi", "doghi hello", "#dogh hello", "#دوقیها سلام")) {
-            assertNull("$post", AnnouncementRules.of(1, 0, post))
+    fun `garbage is no answer, and garbage in an answer is no message`() {
+        for (body in listOf("", "null", "[]", "5", "{", "<html>busy</html>", "{}", """{"messages":5}""", """{"error":"x"}""")) {
+            assertNull(body, AnnouncementRules.read(body))
         }
+        val wild = """{"messages":[null,5,"x",[],{},{"id":1},{"id":2,"text":""},{"id":3,"text":" \n "},{"id":4,"text":9},{"text":"no number"},{"id":-1,"text":"x"},{"id":"seven","text":"x"},{"id":8,"text":"ok","sticky":"yes"}]}"""
+        assertEquals(listOf(Announcement(8, "ok", false)), AnnouncementRules.read(wild))
+    }
+
+    @Test
+    fun `no answer leaves the messages as they are, and says so`() = runBlocking {
+        fun feed(answer: () -> HttpResponse) = AnnouncementFeed("https://x.test/now") { answer() }
+        assertNull(feed { throw java.io.IOException("offline") }.now())
+        assertNull(feed { HttpResponse(503, body = """{"messages":[]}""".encodeToByteArray()) }.now())
+        assertEquals(listOf(Announcement(1, "a", false)), feed { HttpResponse(200, body = """{"messages":[{"id":1,"text":"a"}]}""".encodeToByteArray()) }.now())
     }
 
     @Test
     fun `long and wild texts are cut to what a screen can carry`() {
-        val long = text("#doghi " + "word ".repeat(1_000))!!
+        val long = text("word ".repeat(1_000))!!
         assertTrue("${long.length}", long.length <= AnnouncementRules.MAX_CHARS + 1)
         assertTrue(long.endsWith("…"))
-        val lines = text("#doghi " + (1..30).joinToString("\n\n\n") { "line $it" })!!
+        val lines = text((1..30).joinToString("\n\n\n") { "line $it" })!!
         assertTrue(lines.lines().size <= AnnouncementRules.MAX_LINES)
         assertFalse("one blank line at most", lines.contains("\n\n\n"))
-        assertEquals("a b", text("#doghi a\u0000\u0007 b"))
-        val emoji = text("#doghi " + "x".repeat(AnnouncementRules.MAX_CHARS - 1) + "😀😀")!!
+        assertEquals("a b", text("a\u0000\u0007 b"))
+        val emoji = text("x".repeat(AnnouncementRules.MAX_CHARS - 1) + "😀😀")!!
         assertFalse("no half emoji", emoji.dropLast(1).last().isHighSurrogate())
     }
 
     @Test
-    fun `a message is news for two days, by Telegram's clock`() {
-        assertTrue(AnnouncementRules.isFresh(1_000, 1_000))
-        assertTrue("a device whose clock is behind", AnnouncementRules.isFresh(2_000, 1_000))
-        assertTrue(AnnouncementRules.isFresh(0, AnnouncementRules.FRESH_SECONDS - 1))
-        assertFalse(AnnouncementRules.isFresh(0, AnnouncementRules.FRESH_SECONDS))
+    fun `a message the owner removed leaves the screen, and the rest stay`() {
+        val board = AnnouncementBoard(Seen())
+        board.are(listOf(post(1), post(2)))
+        assertEquals(1L, board.current.value?.messageId)
+        board.are(listOf(post(2), post(3)))
+        assertEquals(2L, board.current.value?.messageId)
+        board.are(emptyList())
+        assertNull(board.current.value)
+        board.are(listOf(post(2)))
+        assertEquals("not seen through, so it comes when it is back", 2L, board.current.value?.messageId)
     }
 
     @Test
@@ -74,7 +78,7 @@ class AnnouncementsTest {
         override fun add(messageId: Long) { ids.add(messageId) }
     }
 
-    private fun post(id: Long, text: String = "m$id", sticky: Boolean = false) = Announcement(id, id * 10, text, sticky)
+    private fun post(id: Long, text: String = "m$id", sticky: Boolean = false) = Announcement(id, text, sticky)
 
     @Test
     fun `messages are shown one at a time, the oldest first, and never twice`() {
@@ -92,7 +96,7 @@ class AnnouncementsTest {
         assertEquals(4L, board.current.value?.messageId)
         board.done(4)
         assertNull(board.current.value)
-        // The channel is looked at again every now and then: the same posts come back.
+        // The page is asked again every now and then: the same messages come back.
         (1L..4L).forEach { board.said(post(it)) }
         assertNull(board.current.value)
         assertEquals(setOf(1L, 2L, 3L, 4L), seen.ids)

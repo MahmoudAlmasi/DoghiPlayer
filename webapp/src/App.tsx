@@ -328,12 +328,12 @@ function Shell(props: ParentProps) {
                 </Show>
             </Show>
             <Toaster />
+            <Show when={sessionHere() !== 'elsewhere' && !picker()}>
+                <Announce />
+            </Show>
             <SyncConflictAsk />
             <Show when={signedIn()}>
                 <SponsorLayer />
-                <Show when={sessionHere() === 'here' && !picker()}>
-                    <Announce />
-                </Show>
             </Show>
             <SaveStatus />
             <CardMenu />

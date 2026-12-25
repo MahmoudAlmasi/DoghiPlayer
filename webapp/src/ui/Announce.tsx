@@ -1,17 +1,16 @@
-// A message from the channel on the page (docs/messages.md): a banner that leaves by itself and takes
-// nothing from the remote or the mouse, or, for one that has to be read, a window with OK. The channel
-// is looked at when the page opens and once a minute while it is in front.
+// A message from DoghiPlayer's owner on the page (docs/messages.md): a banner that leaves by itself and takes
+// nothing from the remote or the mouse, or, for one that has to be read, a window with OK. They are
+// asked for when the page opens and every two minutes while it is in front.
 import { createSignal, onCleanup, onMount, Show } from 'solid-js'
 import { Portal } from 'solid-js/web'
 import { t } from '../i18n'
-import { api } from '../tg/rpc'
-import type { Announced } from '../tg/types'
 import { read, write } from '../store/kv'
+import { announced, type Announced } from './announceFeed'
 import { cleanSeen, nextShown, withSeen } from './announceBoard'
 import { openModal } from './confirmCore'
 import './announce.css'
 
-const LOOK_MS = 60_000
+const LOOK_MS = 120_000
 const SEEN = 'announced'
 
 export function Announce() {
@@ -44,8 +43,8 @@ export function Announce() {
     const ask = async () => {
         clearTimeout(look)
         if (document.visibilityState === 'visible') {
-            // Offline, or an account that cannot see the channel: nothing to say, and asked again.
-            const found = await api.announced().catch(() => null)
+            // No answer changes nothing, and it is asked again.
+            const found = await announced()
             if (gone) return
             if (found) {
                 all = found

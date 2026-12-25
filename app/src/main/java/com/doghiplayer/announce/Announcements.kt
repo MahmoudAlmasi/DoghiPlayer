@@ -2,6 +2,7 @@ package com.doghiplayer.announce
 
 import android.app.Application
 import android.content.Context
+import android.os.SystemClock
 import com.doghiplayer.App
 import com.doghiplayer.data.AnnouncementBoard
 import com.doghiplayer.data.AnnouncementFeed
@@ -10,49 +11,50 @@ import com.doghiplayer.platform.JobFailures
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * Messages from whoever runs the channel to the people who have the app open (docs/messages.md): heard
- * by [AnnouncementFeed], kept in order by [AnnouncementBoard], drawn over every screen, the player's
+ * Messages from DoghiPlayer's owner to the people who have the app open (docs/messages.md): asked for by
+ * [AnnouncementFeed], kept in order by [AnnouncementBoard], drawn over every screen, the player's
  * included, by [AnnouncementOverlay].
  */
 object Announcements {
-    private const val AFTER_A_FAILURE_MS = 5 * 60_000L
+    /** How often a screen somebody is looking at asks; one that comes back to the front asks at once. */
+    private const val ASK_EVERY_MS = 2 * 60_000L
+    private const val LOOK_EVERY_MS = 5_000L
 
     /** What is on the screen and what waits, once [start] was called. The main thread's. */
     var board: AnnouncementBoard? = null
         private set
 
-    /** Follows the channel [chatId], known in public as [username]. Once, from the main thread. */
-    fun start(app: Application, chatId: Long, username: String) {
+    /** Once, from the main thread. */
+    fun start(app: Application, feed: AnnouncementFeed = AnnouncementFeed()) {
         if (board != null) return
         val board = AnnouncementBoard(SeenOnDevice(app)).also { board = it }
         AnnouncementOverlay(board).attach(app)
-        val feed = AnnouncementFeed(chatId, username, inFront = { App.inFront })
         // The board is the main thread's alone: the overlay reads and answers it there.
         App.backgroundScope.launch(Dispatchers.Main) {
+            var asked: Long? = null
             while (true) {
-                try {
-                    feed.changes().flowOn(Dispatchers.Default).collect { change ->
-                        when (change) {
-                            is AnnouncementFeed.Change.Said -> board.said(change.message)
-                            is AnnouncementFeed.Change.Gone -> board.gone(change.messageIds)
-                        }
+                val now = SystemClock.elapsedRealtime()
+                if (App.inFront && asked.let { it == null || now - it >= ASK_EVERY_MS }) {
+                    asked = now
+                    try {
+                        withContext(Dispatchers.IO) { feed.now() }?.let(board::are)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        JobFailures.handle("messages to the television", e)
                     }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    JobFailures.handle("messages from the channel", e)
                 }
-                delay(AFTER_A_FAILURE_MS)
+                delay(LOOK_EVERY_MS)
             }
         }
     }
 }
 
-/** The posts this device has shown, the newest [KEPT] of them. */
+/** The messages this device has shown, the newest [KEPT] of them. */
 internal class SeenOnDevice(context: Context) : SeenAnnouncements {
     private val prefs = context.getSharedPreferences("doghi_messages", Context.MODE_PRIVATE)
     private val ids: LinkedHashSet<Long> =

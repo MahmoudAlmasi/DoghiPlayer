@@ -22,7 +22,7 @@ Step by step, for each make: [docs/install.md](docs/install.md).
 - **Persian first.** Spoken commands in Persian, right to left throughout, and Persian subtitles read aloud on the device.
 - **Subtitles.** From the chat, from a file and from subtitle services, two at a time if you like.
 - **Updates itself.** A new version is offered inside the app and installs over the old one.
-- **Messages.** The channel's owner can say something to everybody who is watching: [docs/messages.md](docs/messages.md).
+- **Messages.** DoghiPlayer can say something to everybody who is watching: [docs/messages.md](docs/messages.md).
 - **No account of its own.** You sign in to Telegram with a code or a QR. There are no ads by DoghiPlayer and no tracking: [PRIVACY.md](PRIVACY.md).
 
 DoghiPlayer hosts no videos and gives no access to any: it shows what your own Telegram account can already see. What you play is your responsibility ([lawful use](PRIVACY.md#lawful-use)).

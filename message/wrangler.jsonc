@@ -1,0 +1,13 @@
+// The Worker "doghi-message": the page its owner writes to the televisions from, and what they ask
+// (docs/messages.md), and the box office row of Home (top.js). KEY_HASH, the SHA-256 of the page's key
+// in hex, is a secret of the Worker.
+{
+  "$schema": "https://developers.cloudflare.com/schemas/wrangler/config.json",
+  "name": "doghi-message",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "kv_namespaces": [{ "binding": "MESSAGES" }],
+  "services": [{ "binding": "CATALOG", "service": "somi-catalog" }]
+}

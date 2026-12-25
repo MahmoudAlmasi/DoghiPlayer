@@ -5,7 +5,6 @@ package com.doghiplayer.web
 
 import com.doghiplayer.data.AlbumPhoto
 import com.doghiplayer.data.AlbumPosts
-import com.doghiplayer.data.AnnouncementRules
 import com.doghiplayer.data.ArchiveFile
 import com.doghiplayer.data.ArchiveKind
 import com.doghiplayer.data.Archives
@@ -1424,25 +1423,4 @@ private fun <T> plain(vararg fields: Pair<String, Any?>): T {
     val o: dynamic = js("({})")
     for ((name, value) in fields) o[name] = value
     return o.unsafeCast<T>()
-}
-
-// ---- messages from the channel (docs/messages.md) --------------------------------------------------
-
-/** [com.doghiplayer.data.Announcement] for the page, with how long it stays when it leaves by itself. */
-interface WebAnnouncement {
-    val messageId: Double
-    val date: Double
-    val text: String
-    val sticky: Boolean
-    val showMs: Double
-}
-
-/** What a channel's post starts with to be a message, to look the channel through for. */
-fun announcementTags(): Array<String> = AnnouncementRules.TAGS.toTypedArray()
-
-/** The message in a post, still news at [now] (seconds, Telegram's clock), or null for any other post. */
-fun announcementOf(messageId: Double, date: Double, post: String, now: Double): WebAnnouncement? {
-    val said = AnnouncementRules.of(messageId.toLong(), date.toLong(), post) ?: return null
-    if (!AnnouncementRules.isFresh(said.date, now.toLong())) return null
-    return plain("messageId" to messageId, "date" to date, "text" to said.text, "sticky" to said.sticky, "showMs" to AnnouncementRules.showMs(said.text).toDouble())
 }

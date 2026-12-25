@@ -91,20 +91,8 @@ class CatalogPicturesTest {
         }
         settle("rows") { true }
         picture(device, "rows")
-        if (tv) {
-            repeat(5) { press(Key.DirectionDown) }
-        } else {
-            rule.runOnUiThread { model.homeScroll.requestScrollToItem(7) }
-        }
-        settle("years") { model.yearRows.isNotEmpty() }
-        picture(device, "years")
-        if (tv) {
-            repeat(4) { press(Key.DirectionDown) }
-        } else {
-            rule.runOnUiThread { model.homeScroll.requestScrollToItem(11) }
-        }
-        settle("genres") { model.genreRows.isNotEmpty() }
-        picture(device, "genres")
+        settle("box office") { model.yearRows.isNotEmpty() && model.boxOffice != null }
+        picture(device, "boxoffice")
         rule.runOnUiThread { model.openMyList() }
         settle("list") { model.page == CatalogPage.MyList }
         picture(device, "list")
@@ -149,7 +137,7 @@ class CatalogPicturesTest {
             layout("stuck", what)
             val seen = model.homeScroll.layoutInfo.visibleItemsInfo.map { it.key }
             val said = "$what: showing $seen of ${model.homeScroll.layoutInfo.totalItemsCount}, genres ${model.facets.genres.size}, " +
-                "genre rows ${model.genreRows.keys}, year rows ${model.yearRows.keys}, scrolling ${model.homeScroll.isScrollInProgress}"
+                "year rows ${model.yearRows.keys}, scrolling ${model.homeScroll.isScrollInProgress}"
             file("doghi-stuck-$what.txt").appendText("\n$said")
             throw AssertionError(said, e)
         }

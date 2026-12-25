@@ -47,7 +47,6 @@ class TdSessionPolicyTest {
         "app/src/main/java/com/doghiplayer/ui/settings/SignOutHost.kt" to (1 to "the sign out without profiles (no accounts file opened); with them it goes through ProfileFlow.signOutOpen"),
         "core/src/commonMain/kotlin/com/doghiplayer/data/AccountSessions.kt" to (2 to "the Devices page's read, and its sign outs' wait, kept as before and then checked against the profile (ownSession)"),
         "core/src/commonMain/kotlin/com/doghiplayer/data/AccountSwitcher.kt" to (3 to "who signed in, checked against the client generation it came from; the log out of the profile being signed out, under the switcher's lock"),
-        "core/src/commonMain/kotlin/com/doghiplayer/data/AnnouncementFeed.kt" to (1 to "the channel's messages to the people who have the app open: reads alone, begun again for every new client"),
         "core/src/commonMain/kotlin/com/doghiplayer/data/ChatRepository.kt" to (7 to "the chat list's reads and this account's own id, for the screen on screen"),
         "core/src/commonMain/kotlin/com/doghiplayer/data/ChatSubtitlesTd.kt" to (1 to "subtitles for the video on screen, a read; answers keyed by the switch counter"),
         "core/src/commonMain/kotlin/com/doghiplayer/data/OfflineDownloads.kt" to (1 to "a download row's bytes read for the open profile's rows, which a switch forgets"),

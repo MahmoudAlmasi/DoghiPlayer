@@ -45,8 +45,8 @@ object BuildHome {
     private const val FITTED = "fitted"
     private val choice = AddedChoice(AddedMode.Picked, listOf(AddedChat(CHANNEL_ID, CHANNEL)))
 
-    /** Once at start-up: whoever runs the channel can write to the people who have the app open. */
-    fun start(app: Application) = Announcements.start(app, CHANNEL_ID, CHANNEL)
+    /** Once at start-up: DoghiPlayer's owner can write to the people who have the app open. */
+    fun start(app: Application) = Announcements.start(app)
 
     /** Where the bar was pressed to go, for the catalog to follow. */
     internal val asked = MutableStateFlow<CatalogPlace?>(null)

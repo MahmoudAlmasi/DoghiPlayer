@@ -3,7 +3,6 @@
 // mtcute itself.
 import { BaseTelegramClient, SentCode as MtSentCode, TelegramClient, User, type Message, type tl } from '@mtcute/web'
 import { rules, type Rules, type Video } from '../rules'
-import { announced } from './announce'
 import { holdTouches } from './touchCache'
 import { cryptoProvider } from './crypto'
 import { findChatSubtitles, forgetChatSubtitles } from './chatsubs'
@@ -17,7 +16,7 @@ import { clickSponsored, reportSponsored, viewSponsored } from './sponsored'
 import { deleteEverything, deleteMessages, readFiles, writeFile, type FoundFile } from './syncfile'
 import { chatProtects, files, itemOf, rawOf, thumbnails, toItem } from './media'
 import { storageOfWorker } from '../ui/accountBook'
-import type { Announced, ChatInfo, ChatItem, ChatPage, ChatSubtitle, ChatsEvent, ChatView, Country, Found, HomePage, HomeView, ListView, Me, RecentPage, QrEvent, RpcError, SentCode, SponsoredReport, Tile, TopicsFound, VideoItem, WatchInfo } from './types'
+import type { ChatInfo, ChatItem, ChatPage, ChatSubtitle, ChatsEvent, ChatView, Country, Found, HomePage, HomeView, ListView, Me, RecentPage, QrEvent, RpcError, SentCode, SponsoredReport, Tile, TopicsFound, VideoItem, WatchInfo } from './types'
 
 // `VITE_TG_TEST=1 pnpm dev` signs in on Telegram's test servers (numbers 99966XYYYY, the code
 // is X five times), with its own storage, to try the sign in steps without a real account.
@@ -203,11 +202,6 @@ export const api = {
     async contentSettings(_: Ctx): Promise<{ enabled: boolean; canChange: boolean }> {
         const r = await tg.call({ _: 'account.getContentSettings' })
         return { enabled: r.sensitiveEnabled === true, canChange: r.sensitiveCanChange === true }
-    },
-
-    /** The channel's messages to everybody with DoghiPlayer open, the ones still news. */
-    async announced(_: Ctx): Promise<Announced[]> {
-        return announced(tg)
     },
 
     async whoami(_: Ctx): Promise<Me | null> {

@@ -187,6 +187,9 @@ and credited in About.
   page when OMDb cannot answer, and a title's logo when TMDB and fanart.tv have none, asked by
   IMDb id on the Wikidata Query Service. Wikidata's data is CC0 1.0
   (<https://creativecommons.org/publicdomain/zero/1.0/>).
+- Wikipedia (<https://en.wikipedia.org>): the order of the ten films that earned most this year on Home, from the
+  table of its page "<year> in film", which cites Box Office Mojo and The Numbers. CC BY-SA 4.0
+  (<https://creativecommons.org/licenses/by-sa/4.0/>).
 - fanart.tv (<https://fanart.tv>): community title logos when TMDB has none, asked by TMDB or
   TheTVDB id through DoghiPlayer's web helper with the project's key.
 

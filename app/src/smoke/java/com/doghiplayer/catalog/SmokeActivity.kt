@@ -30,7 +30,7 @@ import com.doghiplayer.ui.update.UpdateDialog
  * -PdoghiSmoke=true, for scripts/doghi-smoke.sh. With the extra "update" it asks for a newer version at once
  * and opens its window. With "offer" it is offered the version in the extras instead, from the machine the
  * emulator runs on, so the whole way of an update can be walked: the window, the download, the install.
- * With "say" it is told the text in the extra as if the channel had just posted it.
+ * With "say" it is told the text in the extra as if it had just been sent; "ask" makes it wait for OK.
  */
 class SmokeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,8 +45,8 @@ class SmokeActivity : ComponentActivity() {
             Updates.storeState(UpdateState.Available(offered))
             Updates.viaStore = false
         }
-        intent.getStringExtra("say")?.let { post ->
-            val message = AnnouncementRules.of(SystemClock.elapsedRealtime(), 0, post)
+        intent.getStringExtra("say")?.let { text ->
+            val message = AnnouncementRules.of(SystemClock.elapsedRealtime(), text, intent.getBooleanExtra("ask", false))
             Log.i(TAG, "said: $message, to ${Announcements.board}")
             if (message != null) Announcements.board?.said(message)
         }

@@ -13,6 +13,7 @@ have their own: [core](core/AGENTS.md), [ui](ui/AGENTS.md), [app](app/AGENTS.md)
 | `core/` | Everything that is not a screen: Telegram (TDLib), settings, downloads, updates, messages. Its pure half also builds for the browser |
 | `ui/` | Compose pieces and screens that are not the television's |
 | `webapp/` | The web player, which LG and Samsung televisions run in their browser |
+| `message/` | The Cloudflare Worker behind the messages to the televisions and Home's box office row |
 | `docs/` | How to build and release, send a message to the televisions, install on each make |
 
 ## Rules for building and fixing

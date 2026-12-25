@@ -1,4 +1,4 @@
-/* A message from the channel (ui/Announce.tsx). The banner stands at the top, clear of the bar and the player's controls. */
+/* A message from the owner (ui/Announce.tsx). The banner stands at the top, clear of the bar and the player's controls. */
 .announce {
   position: fixed; z-index: 60; left: 50%; transform: translateX(-50%);
   top: calc(16px + env(safe-area-inset-top)); width: min(560px, calc(100vw - 32px)); box-sizing: border-box;

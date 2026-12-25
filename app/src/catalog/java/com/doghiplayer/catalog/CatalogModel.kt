@@ -67,11 +67,6 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     /** The films the player has seen the end of ([follow]). */
     private var finished by mutableStateOf<Set<String>>(emptySet())
 
-    /** The film last watched, and what is like it: Home's "Because you watched" row. */
-    var because by mutableStateOf<Pair<Movie, List<Movie>>?>(null)
-        private set
-    private var becauseAsked: String? = null
-
     /** Raised when the search page should open its keyboard. */
     var typing by mutableStateOf(false)
 
@@ -89,13 +84,13 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     var facets by mutableStateOf(Facets())
         private set
 
-    /** Each genre's row on Home, read when the row is first shown. */
-    val genreRows = mutableStateMapOf<Int, List<Movie>>()
-    private val genreAsked = HashSet<Int>()
-
-    /** The newest years' rows on Home, read the same way. */
+    /** The newest years' rows on Home, read when the row is first shown. */
     val yearRows = mutableStateMapOf<Int, List<Movie>>()
     private val yearAsked = HashSet<Int>()
+
+    /** The films that earned most this year, or null while there is no such list. */
+    var boxOffice by mutableStateOf<BoxOffice?>(null)
+        private set
 
     val films = mutableStateMapOf<String, Load<MovieDetail>>()
 
@@ -108,7 +103,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     private var loadingMore = false
     private var gettingAhead: Job? = null
 
-    /** The rows of the years and genres came with Home ([CatalogHome.years]) and need no question of their own. */
+    /** The rows of the years came with Home ([CatalogHome.years]) and need no question of their own. */
     private var rowsCame = false
 
     init {
@@ -138,12 +133,9 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         if (lang == language) return
         lang = language
         rowsCame = false
-        genreRows.clear()
         yearRows.clear()
         yearAsked.clear()
-        because = null
-        becauseAsked = null
-        genreAsked.clear()
+        boxOffice = null
         films.clear()
         loadHome()
         translateMyList()
@@ -157,7 +149,6 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
 
     fun refresh() {
         refreshing = true
-        genreAsked.clear()
         yearAsked.clear()
         loadHome()
     }
@@ -168,6 +159,12 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             api.kept(SomiJson.facetsUrl(asked), SomiJson::facets)?.let { if (asked == lang) facets = it }
             ask(SomiJson.facetsUrl(asked), SomiJson::facets)?.let { if (asked == lang) facets = it }
+        }
+        viewModelScope.launch {
+            val url = SomiJson.boxOfficeUrl(asked)
+            val list = api.kept(url, SomiJson::boxOffice)
+            if (asked == lang && list != null) boxOffice = list
+            ask(url, SomiJson::boxOffice)?.let { if (asked == lang && it.films.isNotEmpty()) boxOffice = it }
         }
         viewModelScope.launch {
             if (home !is Load.Ready) home = Load.Waiting
@@ -183,7 +180,6 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         home = Load.Ready(answer)
         rowsCame = answer.years.isNotEmpty()
         yearRows.putAll(answer.years)
-        genreRows.putAll(answer.genres)
         lookAhead(answer)
     }
 
@@ -192,17 +188,12 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         gettingAhead?.cancel()
         if (NetworkMonitor.metered.value) return
         val banner = answer.hero.flatMap { film -> listOfNotNull(film.logo, film.backdrop?.let { pictureAddress(it, BACKDROP_DECODE) }) }
-        val rows = listOf(answer.recent, answer.top) + answer.years.values.take(ROWS_AHEAD) + answer.genres.values
+        val rows = homeYears(answer.years.keys).mapNotNull(answer.years::get)
         val covers = rows.flatMap { it.take(CARDS_AHEAD) }.mapNotNull { film -> film.poster?.let { pictureAddress(it, POSTER_DECODE) } }
         gettingAhead = viewModelScope.launch {
             delay(AHEAD_AFTER_MS)
             api.ahead((banner + covers).distinct())
         }
-    }
-
-    fun wantGenre(genre: Genre) {
-        if (rowsCame && genre.id in genreRows) return
-        wantRow(genre.id, MovieFilter(genre = genre, sort = MovieSort.Rating), genreRows, genreAsked)
     }
 
     fun wantYear(year: Int) {
@@ -335,19 +326,9 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         mine.edit().putBoolean(SEEN + movie.id, seen).apply()
     }
 
-    /** Takes in what the player knows: the videos under way and the ones watched to the end. */
-    fun follow(underWay: List<ResumeRecord>, watched: Collection<WatchedRecord>) {
+    /** Takes in what the player knows: the videos watched to the end. */
+    fun follow(watched: Collection<WatchedRecord>) {
         finished = watched.mapNotNullTo(HashSet()) { filmOf(it.chatId, it.messageId)?.id }
-        val last = (underWay.map { Triple(it.updatedAt, it.chatId, it.messageId) } + watched.map { Triple(it.watchedAt, it.chatId, it.messageId) })
-            .sortedByDescending { it.first }
-            .firstNotNullOfOrNull { (_, chat, message) -> filmOf(chat, message) } ?: return
-        if (becauseAsked == "$lang ${last.id}") return
-        becauseAsked = "$lang ${last.id}"
-        val asked = lang
-        viewModelScope.launch {
-            val detail = detailOf(last.id) ?: return@launch
-            if (asked == lang) because = detail.movie to detail.similar
-        }
     }
 
     /** Plays [movie] from a card or the banner: its first video, the best the catalog has. */
@@ -571,9 +552,8 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         /** How many of the speech service's guesses are tried. */
         const val HEARD = 4
 
-        /** The covers of a row that show before it is moved, and of how many years. */
+        /** The covers of a row that show before it is moved. */
         const val CARDS_AHEAD = 7
-        const val ROWS_AHEAD = 3
         const val AHEAD_AFTER_MS = 900L
 
         /** The most the catalog's pictures may keep of the device. */

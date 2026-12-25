@@ -46,6 +46,8 @@ data class Movie(
     /** A version with Persian sound, and one with Persian subtitles. */
     val dub: Boolean = false,
     val sub: Boolean = false,
+    /** Its place in the list it came with ([BoxOffice]), or 0. */
+    val rank: Int = 0,
 ) {
     /** A file nothing was found for, named by its hash: there is no title to show. */
     val nameless: Boolean get() = title.isBlank() || HASH.matches(title)
@@ -89,6 +91,9 @@ data class CatalogHome(
     val genres: Map<Int, List<Movie>> = emptyMap(),
 )
 
+/** The films of the catalog among the ten that earned most in [year], each with its place in that list. */
+data class BoxOffice(val year: Int, val films: List<Movie>)
+
 /** What the catalog can be filtered by: only values at least one film has. */
 data class Facets(
     val genres: List<Genre> = emptyList(),
@@ -121,6 +126,9 @@ data class MovieFilter(
 /** The catalog's addresses and how its answers read. Pure, so it can be checked without a device. */
 object SomiJson {
     const val BASE = "https://somi-catalog.somitv.workers.dev"
+
+    /** The box office row of Home, from DoghiPlayer's own Worker (message/top.js). */
+    fun boxOfficeUrl(lang: String): String = "https://doghi-message.somitv.workers.dev/top?lang=$lang"
 
     /** "view=app" is Home with every row in one short answer; a catalog that does not know it sends the long one. */
     fun homeUrl(lang: String): String = "$BASE/catalog/home?lang=$lang&view=app"
@@ -156,6 +164,11 @@ object SomiJson {
         fun row(ids: JSONArray?) = ids.texts().mapNotNull(films::get).distinct()
         fun rows(name: String, key: String) = root.optJSONArray(name).objects().associate { it.optInt(key) to row(it.optJSONArray("ids")) }.filter { it.key > 0 && it.value.isNotEmpty() }
         return CatalogHome(row(root.optJSONArray("hero")), row(root.optJSONArray("recently_added")), row(root.optJSONArray("top_rated")), rows("year_rows", "year"), rows("genre_rows", "id"))
+    }
+
+    fun boxOffice(json: String): BoxOffice {
+        val root = JSONObject(json)
+        return BoxOffice(root.optInt("year"), movies(root.optJSONArray("items")).filter { it.rank > 0 }.sortedBy { it.rank })
     }
 
     /** A film as the app keeps one of its own (My list, a video's film), read back by [kept]. */
@@ -244,6 +257,7 @@ object SomiJson {
             quality = summary?.optString("max_quality").orEmpty(),
             dub = summary?.optBoolean("has_fa_dub") ?: false,
             sub = summary?.optBoolean("has_fa_sub") ?: false,
+            rank = json.optInt("rank").coerceIn(0, 99),
         )
     }
 

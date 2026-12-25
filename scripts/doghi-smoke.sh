@@ -37,16 +37,19 @@ sleep 14; shot home-first; frames "opening"
 adb shell am force-stop "$APP"
 adb shell am start -W -n "$CATALOG" | grep -E "TotalTime" | sed "s/^/catalog again: /"
 sleep 4; shot home-after-4s
+# The banner goes on by itself with the remote resting on it.
+sleep 8; shot banner-later
 key 20; sleep 1; shot first-row
-key 20 20 20; sleep 1; shot rows
+key 20; sleep 2; shot box-office
 key 22 22 22 22 22 22 22 22; sleep 1; shot row-right; frames "a row"
-key 20 20 20 20 20 20 20 20 20 20 20 20; sleep 2; shot far-down; frames "down the page"
+key 20 20 20; sleep 2; shot foot; frames "down the page"
 key 23; sleep 5; shot video-page; crashed "a video's page" || true
 key 4; sleep 2; shot back-again
 key 4; sleep 2; shot back-to-top
 key 20 20; sleep 1; key 19 19; sleep 1; shot up-to-banner
 key 19; sleep 1; shot top
-key 22; key 23; sleep 5; shot browse
+key 22 22; key 23; sleep 2; shot genres; key 20 20; key 23; sleep 5; shot one-genre; key 4; sleep 2; shot after-genre
+key 21; key 23; sleep 5; shot browse
 key 20 20; sleep 1; shot filters
 key 20 20; sleep 1; shot grid
 key 20 20 20; sleep 2; shot grid-down
@@ -57,13 +60,13 @@ adb logcat -d -s doghi-smoke | tail -5
 adb shell dumpsys meminfo "$APP" | grep -E "TOTAL PSS|Graphics:|Java Heap:|Native Heap:" | head -4 || true
 adb shell du -sk "/data/data/$APP" 2>/dev/null || true
 
-# A message from the channel: a banner that leaves the remote alone, and a window with OK.
+# A message from the owner: a banner that leaves the remote alone, and a window with OK.
 adb shell am force-stop "$APP"
-adb shell "am start -n '$CATALOG' --es say '#doghi سلام! امشب ساعت ۹ چند دقیقه قطع می‌شویم و زود برمی‌گردیم.'" >/dev/null
+adb shell "am start -n '$CATALOG' --es say 'سلام! امشب ساعت ۹ چند دقیقه قطع می‌شویم و زود برمی‌گردیم.'" >/dev/null
 sleep 10; shot message
 key 20 20; sleep 1; shot message-remote
 adb shell am force-stop "$APP"
-adb shell "am start -n '$CATALOG' --es say '#doghi! Please install the new version today, the old one stops working on Monday.'" >/dev/null
+adb shell "am start -n '$CATALOG' --ez ask true --es say 'Please install the new version today, the old one stops working on Monday.'" >/dev/null
 sleep 10; shot message-ok
 key 23; sleep 2; shot message-answered
 adb logcat -d -s doghi-smoke | grep said | tail -2 || true

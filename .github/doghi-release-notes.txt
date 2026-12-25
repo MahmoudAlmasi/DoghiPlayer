@@ -1,5 +1,7 @@
 - Runs on every television: one file for all Android ones, and LG and Samsung open it in their browser
-- Messages from the DoghiPlayer channel appear on the television while you watch
+- A calmer Home: this year's films, the ten that earned most, and every genre in one menu
+- The big pictures at the top change by themselves every few seconds
+- Messages from DoghiPlayer appear on the television while you watch
 - New versions come from DoghiPlayer itself and install over the old one
 - A new face: DoghiPlayer's own logo on every screen
 - Much faster on televisions, and a third of the size

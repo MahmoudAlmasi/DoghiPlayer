@@ -3,6 +3,7 @@ package com.doghiplayer.catalog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
@@ -61,18 +62,20 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.State
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.key
@@ -130,7 +133,9 @@ import com.doghiplayer.ui.theme.Motion
 import com.doghiplayer.ui.theme.Tone
 import com.doghiplayer.ui.theme.Tv
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** The places the app's bar leads to. */
 enum class CatalogPlace { Home, MyList, Search }
@@ -158,7 +163,7 @@ fun CatalogScreen(
     val tag = LocalStrings.current.tag
     val words = remember(tag) { CatalogWords.of(tag) }
     LaunchedEffect(tag) { model.speak(CatalogWords.catalogLanguage(tag)) }
-    LaunchedEffect(continueWatching, watched, model.lang) { if (model.lang.isNotEmpty()) model.follow(continueWatching, watched) }
+    LaunchedEffect(watched, model.lang) { if (model.lang.isNotEmpty()) model.follow(watched) }
     val asked by BuildHome.asked.collectAsStateWithLifecycle()
     LaunchedEffect(asked) {
         when (asked ?: return@LaunchedEffect) {
@@ -351,35 +356,16 @@ private fun LazyListScope.homeRows(
             }
         }
     }
-    filmRow(model, "recent", words.recent, films.recent, words, sizes) { model.openBrowse(MovieFilter(), null) }
-    item(key = "genres") {
-        PillRow(sizes) {
-            item(key = "all") { Pill(words.allFilms, { model.openBrowse(MovieFilter(), "genres/all") }, Modifier.returnHere(model, "genres/all"), icon = DoghiIcons.Video) }
-            items(model.facets.genres, key = { it.id }) { genre ->
-                Pill(genre.name, { model.openBrowse(MovieFilter(genre = genre), "genres/${genre.id}") }, Modifier.returnHere(model, "genres/${genre.id}"))
+    // On a television the genres are in the bar.
+    if (!sizes.tv) {
+        item(key = "genres") {
+            PillRow(sizes) {
+                item(key = "menu") { GenreMenu(model, words, "genres/menu") }
+                item(key = "all") { Pill(words.allFilms, { model.openBrowse(MovieFilter(), "genres/all") }, Modifier.returnHere(model, "genres/all"), icon = DoghiIcons.Video) }
             }
         }
     }
-    item(key = "years") {
-        PillRow(sizes, top = 0.dp) {
-            items(model.facets.years, key = { it }) { year ->
-                Pill("$year", { model.openBrowse(MovieFilter(year = year), "years/$year") }, Modifier.returnHere(model, "years/$year"))
-            }
-        }
-    }
-    filmRow(model, "mine", words.myList, model.myList, words, sizes) { model.openMyList() }
-    model.because?.let { (film, similar) ->
-        filmRow(model, "because", words.because(words.title(film)), similar.filterNot(model::isSeen), words, sizes)
-    }
-    filmRow(model, "top", words.topRated, films.top, words, sizes) { model.openBrowse(MovieFilter(sort = MovieSort.Rating), null) }
-    item(key = "decades") {
-        PillRow(sizes) {
-            items(model.facets.decades, key = { it }) { decade ->
-                Pill(words.decade(decade), { model.openBrowse(MovieFilter(decade = decade), "decades/$decade") }, Modifier.returnHere(model, "decades/$decade"))
-            }
-        }
-    }
-    items(model.facets.years.sortedDescending().take(YEAR_ROWS), key = { "year$it" }, contentType = { "row" }) { year ->
+    items(homeYears(model.facets.years), key = { "year$it" }, contentType = { "row" }) { year ->
         LaunchedEffect(year, model.lang, model.refreshing) { model.wantYear(year) }
         val row = model.yearRows[year]
         if (row == null) {
@@ -388,15 +374,22 @@ private fun LazyListScope.homeRows(
             FilmRow(model, "year$year", "$year", row, words, sizes) { model.openBrowse(MovieFilter(year = year), null) }
         }
     }
-    items(model.facets.genres.filter { it.count >= GENRE_ROW_FROM }, key = { "genre${it.id}" }, contentType = { "row" }) { genre ->
-        LaunchedEffect(genre.id, model.lang, model.refreshing) { model.wantGenre(genre) }
-        val row = model.genreRows[genre.id]
-        if (row == null) {
-            GhostRow(rememberPulse(), sizes)
-        } else if (row.isNotEmpty()) {
-            FilmRow(model, "genre${genre.id}", genre.name, row, words, sizes) { model.openBrowse(MovieFilter(genre = genre), null) }
-        }
-    }
+    model.boxOffice?.let { filmRow(model, "boxoffice", words.boxOffice(it.year), it.films, words, sizes) }
+}
+
+/** The years with a row of their own on Home: 2026 and 2027, and from then on the newest two there are films of. */
+internal fun homeYears(years: Collection<Int>): List<Int> = years.filter { it >= FIRST_HOME_YEAR }.distinct().sortedDescending().take(2)
+
+/** Every genre behind one button, and every film as its first line. */
+@Composable
+private fun GenreMenu(model: CatalogModel, words: CatalogWords, cardKey: String) {
+    var open by remember { mutableStateOf(false) }
+    if (model.facets.genres.isEmpty()) return
+    Pill(words.genres, { open = true }, Modifier.returnHere(model, cardKey), icon = DoghiIcons.ChevronDown)
+    if (!open) return
+    val choices = listOf(Choice(words.allFilms, false) { model.openBrowse(MovieFilter(), cardKey) }) +
+        model.facets.genres.map { genre -> Choice("${genre.name} (${genre.count})", false) { model.openBrowse(MovieFilter(genre = genre), cardKey) } }
+    Chooser(words.genres, choices) { open = false }
 }
 
 /** The name of the app and what stands beside it: on a television every place, else the language and Settings. */
@@ -416,8 +409,10 @@ private fun TopBar(model: CatalogModel, shell: Shell, modifier: Modifier = Modif
         Pill(VoiceWords.now.speak, shell.onVoice, icon = DoghiIcons.Mic, iconOnly = true, quiet = !sizes.tv)
         if (sizes.tv) {
             Pill(words.search, { model.openBrowse(MovieFilter(), "bar/search") }, Modifier.returnHere(model, "bar/search"), icon = DoghiIcons.Search)
-            Pill(words.myList, model::openMyList, icon = DoghiIcons.Bookmark)
-            Pill(words.downloads, shell.onOpenDownloads, icon = DoghiIcons.Download)
+            GenreMenu(model, words, "bar/genres")
+            // Its name makes room for "Update" while there is one.
+            Pill(words.myList, model::openMyList, icon = DoghiIcons.Bookmark, iconOnly = shell.onUpdate != null)
+            Pill(words.downloads, shell.onOpenDownloads, icon = DoghiIcons.Download, iconOnly = true)
         }
         Pill(if (shell.german) "DE" else "EN", { shell.onLanguage(if (shell.german) "en" else "de") }, icon = DoghiIcons.Language, quiet = !sizes.tv)
         Pill(words.settings, shell.onOpenSettings, icon = DoghiIcons.Settings, iconOnly = true, quiet = !sizes.tv)
@@ -467,8 +462,8 @@ private fun GhostRow(pulse: State<Float>, sizes: CatalogSizes) {
 
 /**
  * The newest films, one at a time over their own picture. A finger swipes them; on a television
- * Right on the last button and Left on the first one do. They move on by themselves while nobody is
- * on them.
+ * Right on the last button and Left on the first one do. They move on by themselves, also under a remote
+ * that rests on them, which is where it stands when Home opens; a press gives its film more time.
  */
 @Composable
 private fun Hero(model: CatalogModel, films: List<Movie>, shell: Shell, first: FocusRequester) {
@@ -476,17 +471,23 @@ private fun Hero(model: CatalogModel, films: List<Movie>, shell: Shell, first: F
     val still = rememberStill()
     if (sizes.tv) {
         var index by remember { mutableIntStateOf(0) }
-        var held by remember { mutableStateOf(false) }
+        var pressedAt by remember { mutableLongStateOf(0L) }
         val shown = index.coerceIn(films.indices)
         // Kept composed a little past the edge of the screen: out of sight it stands still and fetches nothing.
         val inSight by remember(model) { derivedStateOf { model.homeScroll.firstVisibleItemIndex == 0 } }
-        LaunchedEffect(films.size, held, shown, inSight) {
-            if (held || films.size < 2 || !inSight) return@LaunchedEffect
-            delay(HERO_MS)
+        // The next film's pictures are read while this one is up, so it comes whole and at once.
+        val next = films[(shown + 1) % films.size]
+        val art = if (inSight) rememberPicture(model.api, next.backdrop, BACKDROP_DECODE) else null
+        if (inSight) rememberPicture(model.api, next.logo, 500, transparent = true)
+        val nextIsHere by rememberUpdatedState(art != null || next.backdrop == null)
+        LaunchedEffect(films.size, shown, inSight, pressedAt) {
+            if (films.size < 2 || !inSight) return@LaunchedEffect
+            delay(maxOf(HERO_MS, pressedAt + HERO_PRESSED_MS - SystemClock.uptimeMillis()))
+            withTimeoutOrNull(HERO_WAIT_MS) { snapshotFlow { nextIsHere }.first { it } }
             index = (shown + 1) % films.size
         }
         Box(Modifier.pageRow(Stand.Head).fillMaxWidth().height(sizes.hero)) {
-            Box(Modifier.fillMaxSize().onFocusChanged { held = it.hasFocus }) {
+            Box(Modifier.fillMaxSize().onPreviewKeyEvent { if (it.type == KeyEventType.KeyDown) pressedAt = SystemClock.uptimeMillis(); false }) {
                 HeroFilm(model, films[shown], shell, first) { step -> index = (shown + step + films.size) % films.size }
             }
             TopBar(model, shell)
@@ -1021,9 +1022,10 @@ private fun openTrailer(context: Context, key: String) {
     runCatching { context.startActivity(intent) }
 }
 
-private const val HERO_MS = 9_000L
-private const val GENRE_ROW_FROM = 3
+/** How long a film of the banner is up, after a press on it too, and how long its follower's picture is waited for. */
+private const val HERO_MS = 6_000L
+private const val HERO_PRESSED_MS = 12_000L
+private const val HERO_WAIT_MS = 4_000L
 
-/** How many of the newest years have a row of their own on Home; every year has its button. */
-private const val YEAR_ROWS = 3
+private const val FIRST_HOME_YEAR = 2026
 private const val MORE_AHEAD = 24
