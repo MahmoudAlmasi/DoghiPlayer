@@ -48,7 +48,8 @@ class SmokeActivity : ComponentActivity() {
         intent.getStringExtra("say")?.let { text ->
             val message = AnnouncementRules.of(SystemClock.elapsedRealtime(), text, intent.getBooleanExtra("ask", false))
             Log.i(TAG, "said: $message, to ${Announcements.board}")
-            if (message != null) Announcements.board?.said(message)
+            // After the owner's page has answered: what it does not know of leaves the screen.
+            if (message != null) window.decorView.postDelayed({ Announcements.board?.said(message) }, 9_000)
         }
         setContent {
             DoghiPlayerTheme {

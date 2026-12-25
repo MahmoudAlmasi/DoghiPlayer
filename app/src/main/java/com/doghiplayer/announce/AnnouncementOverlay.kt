@@ -154,7 +154,8 @@ internal class AnnouncementOverlay(
         val pad = context.dp(if (tv) 22 else 14)
         val lines = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(line(context, words.title, if (tv) 15f else 13f, ACCENT, bold = true))
+            // As wide as it is: filling the column, it was cut to the width of a short message.
+            addView(line(context, words.title, if (tv) 15f else 13f, ACCENT, bold = true), LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
             addView(line(context, said.text, if (tv) 22f else 16f, Color.WHITE, bold = false), LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = context.dp(4) })
             ok?.let {
                 addView(it, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {

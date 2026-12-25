@@ -63,11 +63,11 @@ adb shell du -sk "/data/data/$APP" 2>/dev/null || true
 # A message from the owner: a banner that leaves the remote alone, and a window with OK.
 adb shell am force-stop "$APP"
 adb shell "am start -n '$CATALOG' --es say 'سلام! امشب ساعت ۹ چند دقیقه قطع می‌شویم و زود برمی‌گردیم.'" >/dev/null
-sleep 10; shot message
+sleep 14; shot message
 key 20 20; sleep 1; shot message-remote
 adb shell am force-stop "$APP"
 adb shell "am start -n '$CATALOG' --ez ask true --es say 'Please install the new version today, the old one stops working on Monday.'" >/dev/null
-sleep 10; shot message-ok
+sleep 14; shot message-ok
 key 23; sleep 2; shot message-answered
 adb logcat -d -s doghi-smoke | grep said | tail -2 || true
 

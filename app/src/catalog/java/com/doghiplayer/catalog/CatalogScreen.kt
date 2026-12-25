@@ -582,7 +582,7 @@ private fun ArtOver(model: CatalogModel, url: String?, modifier: Modifier) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    0f to ground.copy(alpha = 0.55f), 0.2f to ground.copy(alpha = 0.05f), 0.45f to ground.copy(alpha = 0.3f), 0.8f to ground.copy(alpha = 0.88f), 1f to ground,
+                    0f to ground.copy(alpha = 0.72f), 0.2f to ground.copy(alpha = 0.12f), 0.45f to ground.copy(alpha = 0.3f), 0.8f to ground.copy(alpha = 0.88f), 1f to ground,
                 ),
             ),
         )
