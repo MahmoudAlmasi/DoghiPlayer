@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs smoke.apk (the DoghiPlayer release build with src/doghiSmoke) on the running emulator and uses it
+# Installs smoke.apk (the release build with src/smoke) on the running emulator and uses it
 # as a remote does: opens the app, walks the catalog, opens a video's page, asks for a newer version. Fails when
 # it crashes. Used by .github/workflows/build-doghi-apk.yml ("smoke"); its pictures go to the log.
 set -euo pipefail
@@ -56,6 +56,17 @@ key 84; sleep 4; shot voice; key 4; sleep 1
 adb logcat -d -s doghi-smoke | tail -5
 adb shell dumpsys meminfo "$APP" | grep -E "TOTAL PSS|Graphics:|Java Heap:|Native Heap:" | head -4 || true
 adb shell du -sk "/data/data/$APP" 2>/dev/null || true
+
+# A message from the channel: a banner that leaves the remote alone, and a window with OK.
+adb shell am force-stop "$APP"
+adb shell "am start -n '$CATALOG' --es say '#doghi سلام! امشب ساعت ۹ چند دقیقه قطع می‌شویم و زود برمی‌گردیم.'" >/dev/null
+sleep 10; shot message
+key 20 20; sleep 1; shot message-remote
+adb shell am force-stop "$APP"
+adb shell "am start -n '$CATALOG' --es say '#doghi! Please install the new version today, the old one stops working on Monday.'" >/dev/null
+sleep 10; shot message-ok
+key 23; sleep 2; shot message-answered
+adb logcat -d -s doghi-smoke | grep said | tail -2 || true
 
 # A newer version: the window, when one is published.
 adb shell am force-stop "$APP"

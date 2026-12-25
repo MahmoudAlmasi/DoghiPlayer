@@ -595,7 +595,16 @@ export class TelegramClient {
         calls.push(`getForumTopicsById ${chatId} ${ids.join(',')}`)
         return (topicsOf.get(chatId) ?? []).filter((t) => ids.includes(t.id)).map((t) => ({ id: t.id, title: t.title, titleMissing: !t.title, isPinned: !!t.pinned, isClosed: !!t.closed }))
     }
-    async searchMessages(p: { chatId: number | 'self'; query?: string; filter?: { _: string }; offset?: number; limit: number; threadId?: number }) {
+    async searchMessages(p: { chatId: number | 'self' | { channelId: number }; query?: string; filter?: { _: string }; offset?: number; limit: number; threadId?: number }) {
+        // The channel's messages (src/tg/announce.ts): `say` has one that leaves by itself, `sayok` one with OK, and a film's post beside it.
+        if (typeof p.chatId === 'object') {
+            const post = (id: number, text: string, isChannelPost = true) => ({ id, text, isChannelPost, date: new Date(Date.now() - 60_000) })
+            if (p.query !== '#doghi') return []
+            return [
+                ...(flags.has('say') ? [post(901, '#doghi Back at nine tonight.'), post(902, '#doghiplayer is a hashtag'), post(903, '#doghi from a member', false)] : []),
+                ...(flags.has('sayok') ? [post(904, '#doghi! Please update today.')] : []),
+            ]
+        }
         calls.push(`searchMessages ${p.chatId} ${p.filter?._ ?? ''} ${p.offset ?? 0}`)
         if (p.threadId) calls.push(`thread ${p.chatId} ${p.threadId}`)
         await delay(flags.has('slow') ? 3000 : 50)

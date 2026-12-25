@@ -106,6 +106,8 @@ class UpdateFeedTest {
     fun `names every package CI makes`() {
         val v = "1.19.1"
         mapOf(
+            "DoghiPlayer.apk" to "android-universal",
+            "DoghiPlayer-arm64-v8a.apk" to "android-arm64-v8a",
             "DoghiPlayer-$v-universal.apk" to "android-universal",
             "DoghiPlayer-$v-arm64-v8a.apk" to "android-arm64-v8a",
             "DoghiPlayer-$v-armeabi-v7a.apk" to "android-armeabi-v7a",

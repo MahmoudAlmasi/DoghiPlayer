@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, ErrorBoundary, lazy, Match, on,
 import { Dynamic } from 'solid-js/web'
 import { A, Route, Router, useLocation, useNavigate } from '@solidjs/router'
 import { api, errorText, sessionHere, useHere } from './tg/rpc'
+import { Announce } from './ui/Announce'
 import { linkLine, online, unreachable, watchReach } from './net'
 import { back, entryState, me, sessionEndedElsewhere, setMe } from './session'
 import { closeTopLayer, locked, picker, shieldPage } from './accounts'
@@ -330,6 +331,9 @@ function Shell(props: ParentProps) {
             <SyncConflictAsk />
             <Show when={signedIn()}>
                 <SponsorLayer />
+                <Show when={sessionHere() === 'here' && !picker()}>
+                    <Announce />
+                </Show>
             </Show>
             <SaveStatus />
             <CardMenu />

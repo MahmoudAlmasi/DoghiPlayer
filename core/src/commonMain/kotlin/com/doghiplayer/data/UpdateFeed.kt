@@ -23,11 +23,9 @@ data class ReleaseAsset(
 /**
  * The newest DoghiPlayer release, as every target reads it.
  *
- * [assets] is keyed the way `site/public/latest.json` keys it ("android-universal", "windows-x64-msi",
- * "linux-x64-appimage" and so on, see [UpdateFeed.keyFor]), whichever source it came from, so
- * picking a package is the same lookup on the phone and on a computer. A key is simply absent when
- * a release does not carry that file, as the per-ABI APKs, the portable zip, the deb, the rpm and
- * the Flatpak are absent from every release after 1.21.0.
+ * [assets] is keyed the way `latest.json` keys it (scripts/release-feed.py): "android-universal",
+ * "android-arm64-v8a" and so on, see [UpdateFeed.keyFor], whichever source it came from. A key is
+ * simply absent when a release does not carry that file.
  */
 data class Release(
     val version: String,
@@ -276,8 +274,9 @@ object UpdateFeed {
     fun keyFor(fileName: String): String? {
         val name = fileName.lowercase()
         return when {
+            // DoghiPlayer.apk is the one for every device; the others end with their processor.
             name.endsWith(".apk") -> when {
-                "universal" in name -> "android-universal"
+                "universal" in name || name == "doghiplayer.apk" -> "android-universal"
                 else -> ANDROID_ABIS.firstOrNull { name.endsWith("-$it.apk") }?.let { "android-$it" }
             }
             name.endsWith("-windows-x64.msi") -> "windows-x64-msi-v2"

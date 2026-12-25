@@ -518,3 +518,14 @@ export interface CopyRef {
     /** Its name says another picture than the size Telegram states (the size heads the row). */
     mismatch?: boolean
 }
+
+/** A message from the channel to everybody who has DoghiPlayer open (announce.ts). */
+export interface Announced {
+    id: number
+    /** When it was posted, in seconds since 1970. */
+    date: number
+    text: string
+    /** Stays until OK is pressed; the others leave after `showMs`. */
+    sticky: boolean
+    showMs: number
+}

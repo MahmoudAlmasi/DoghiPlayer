@@ -1041,4 +1041,16 @@ class WebRulesTest {
         val big = Array(3000) { forum(it + 1, "Group $it") }
         assertEquals(12, topicCandidates(big, "x", null, true).size)
     }
+
+    @Test
+    fun `a channel's post that is a message is read, old ones and every other post are not`() {
+        val now = 1_800_000_000.0
+        val said = announcementOf(7.0, now - 60, "#doghi! Update today", now)!!
+        assertEquals("Update today", said.text)
+        assertTrue(said.sticky)
+        assertTrue(said.showMs >= 12_000)
+        assertEquals(null, announcementOf(7.0, now - 3 * 86_400, "#doghi Update today", now))
+        for (junk in listOf("", "#doghi", "#doghiplayer hi", "Film #doghi", "\u0000")) assertEquals(null, announcementOf(7.0, now, junk, now))
+        assertTrue("#doghi" in announcementTags())
+    }
 }

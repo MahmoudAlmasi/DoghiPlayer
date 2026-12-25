@@ -19,19 +19,13 @@ on:
         description: "Only install the release build on a television emulator and open it: no APK"
         type: boolean
         default: false
-  push:
-    branches:
-      - "main"
-    paths:
-      - "app/**"
-      - "core/**"
-      - "ui/**"
-      - ".github/workflows/build-doghi-apk.yml"
 
 jobs:
   build-apk:
     if: ${{ !inputs.smoke }}
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.number.outputs.version }}
     permissions:
       contents: write
     env:
@@ -77,7 +71,11 @@ jobs:
 
       # 1.0.31 for run 31, 1.1.5 for run 105: always newer than the build before it (releaseVersionCode).
       - name: Number this version
-        run: echo "VERSION=1.$((RUN / 100)).$((RUN % 100))" >> "$GITHUB_ENV"
+        id: number
+        run: |
+          V="1.$((RUN / 100)).$((RUN % 100))"
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
 
       # One key for every build, so a new one installs over the last and keeps the sign in. The secret is
       # "password:keystore in base64", alias doghi. Without it each build is signed by a key of its own.
@@ -100,17 +98,19 @@ jobs:
         if: ${{ !inputs.films && !inputs.pictures }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease -PdoghiVersionName="$VERSION" -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi --stacktrace
+          ./gradlew :app:assembleRelease -PdoghiVersionName="$VERSION" --stacktrace
 
       - name: Name the APKs after this build
         if: ${{ !inputs.films && !inputs.pictures }}
         run: |
           ls -la app/build/outputs/apk/release
-          # The updater goes by the end of the name (UpdateFeed.keyFor), a person by its beginning.
-          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk "DoghiPlayer-TV-$VERSION-armeabi-v7a.apk"
-          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk "DoghiPlayer-Tablet-$VERSION-arm64-v8a.apk"
+          # The same names in every release, so one link and one code for a television always give the newest
+          # (docs/install.md). The updater goes by the end of a name (UpdateFeed.keyFor).
+          mv app/build/outputs/apk/release/app-universal-release.apk DoghiPlayer.apk
+          mv app/build/outputs/apk/release/app-armeabi-v7a-release.apk DoghiPlayer-armeabi-v7a.apk
+          mv app/build/outputs/apk/release/app-arm64-v8a-release.apk DoghiPlayer-arm64-v8a.apk
           TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          for apk in DoghiPlayer-*.apk; do
+          for apk in DoghiPlayer*.apk; do
             echo "== $apk"
             du -h "$apk"
             "$TOOLS/aapt2" dump badging "$apk" | grep -E "^package|^native-code|debuggable|leanback" || true
@@ -118,19 +118,12 @@ jobs:
             unzip -lv "$apk" | awk '{print $3, $1, $NF}' | sort -rn | head -12
           done
 
-      - name: Upload the television's APK
+      - name: Upload the APKs
         if: ${{ !inputs.films && !inputs.pictures }}
         uses: actions/upload-artifact@v4
         with:
-          name: DoghiPlayer-TV-${{ github.run_number }}
-          path: DoghiPlayer-TV-*.apk
-
-      - name: Upload the tablet's and phone's APK
-        if: ${{ !inputs.films && !inputs.pictures }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: DoghiPlayer-Tablet-${{ github.run_number }}
-          path: DoghiPlayer-Tablet-*.apk
+          name: DoghiPlayer-${{ env.VERSION }}
+          path: DoghiPlayer*.apk
 
       - name: Upload the crash report mapping
         if: ${{ !inputs.films && !inputs.pictures }}
@@ -149,13 +142,15 @@ jobs:
         run: |
           { printf 'release: %s\n\n' "$VERSION"; grep '^- ' .github/doghi-release-notes.txt; } > notes.txt
           python3 scripts/check-release-notes.py --file notes.txt
-          { grep '^- ' notes.txt; printf '\n**%s** is for televisions, **%s** for tablets and phones. Take the other one if a device refuses it.\n' "DoghiPlayer-TV-$VERSION-armeabi-v7a.apk" "DoghiPlayer-Tablet-$VERSION-arm64-v8a.apk"; } > page.md
+          { grep '^- ' notes.txt; printf '\n**DoghiPlayer.apk** is for every Android television, box, stick, tablet and phone. The other two are the same app for one kind of processor, which is what an installed DoghiPlayer updates itself with.\n'; } > page.md
+          python3 scripts/release-feed.py "$VERSION" notes.txt DoghiPlayer.apk DoghiPlayer-armeabi-v7a.apk DoghiPlayer-arm64-v8a.apk > latest.json
+          sha256sum DoghiPlayer*.apk > SHA256SUMS
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "v$VERSION" -F notes.txt
           git push origin "v$VERSION"
           DRAFT=""; [ "$SIGNED" = yes ] || DRAFT="--draft"
-          gh release create "v$VERSION" --verify-tag $DRAFT --title "DoghiPlayer $VERSION" --notes-file page.md DoghiPlayer-TV-*.apk DoghiPlayer-Tablet-*.apk
+          gh release create "v$VERSION" --verify-tag $DRAFT --title "DoghiPlayer $VERSION" --notes-file page.md DoghiPlayer.apk DoghiPlayer-armeabi-v7a.apk DoghiPlayer-arm64-v8a.apk latest.json SHA256SUMS
           echo "published v$VERSION draft=${DRAFT:-no}"
 
       - name: Fetch the sound of public domain films
@@ -186,11 +181,11 @@ jobs:
         if: inputs.films
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest --tests 'com.doghiplayer.catalog.FilmFitTest' -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi -PdoghiPictures=true
+          ./gradlew :app:testDebugUnitTest --tests 'com.doghiplayer.catalog.FilmFitTest' -PdoghiPictures=true
 
       - name: Test the catalog and draw its pages
         if: inputs.pictures
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.doghiplayer.catalog.*' --tests 'com.doghiplayer.player.TwoSubtitlesTest' --tests 'com.doghiplayer.player.TwoSubtitlePickerTest' --tests 'com.doghiplayer.player.OtherVoicesTest' --tests 'com.doghiplayer.player.OpenSubtitleSourceTest' --tests 'com.doghiplayer.player.DubTextTest' --tests 'com.doghiplayer.player.SubtitleFitTest' --tests 'com.doghiplayer.player.VoiceCommandsTest' --tests 'com.doghiplayer.player.TvRowFocusTest' --tests 'com.doghiplayer.ui.components.VoiceSearchTest' --tests 'com.doghiplayer.player.ChatSubtitlesFocusTest' --tests 'com.doghiplayer.player.LongTrackListFocusTest' -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi -PdoghiPictures=true
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.doghiplayer.catalog.*' --tests 'com.doghiplayer.player.TwoSubtitlesTest' --tests 'com.doghiplayer.player.TwoSubtitlePickerTest' --tests 'com.doghiplayer.player.OtherVoicesTest' --tests 'com.doghiplayer.player.OpenSubtitleSourceTest' --tests 'com.doghiplayer.player.DubTextTest' --tests 'com.doghiplayer.player.SubtitleFitTest' --tests 'com.doghiplayer.player.VoiceCommandsTest' --tests 'com.doghiplayer.player.TvRowFocusTest' --tests 'com.doghiplayer.ui.components.VoiceSearchTest' --tests 'com.doghiplayer.player.ChatSubtitlesFocusTest' --tests 'com.doghiplayer.player.LongTrackListFocusTest' -PdoghiPictures=true
 
       - name: Print the pages' layout
         if: always() && (inputs.pictures || inputs.films)
@@ -203,6 +198,16 @@ jobs:
         with:
           name: DoghiPlayer-pictures
           path: build/device-test/review/doghi-*.jpg
+
+  # The same version for LG, Samsung and every other television with a browser.
+  web:
+    needs: build-apk
+    if: ${{ inputs.release && !inputs.films && !inputs.pictures }}
+    uses: ./.github/workflows/webapp.yml
+    with:
+      version: ${{ needs.build-apk.outputs.version }}
+      deploy: true
+    secrets: inherit
 
   # The release build is shrunk, so it can fail where a debug one does not: opened on a television emulator.
   smoke:
@@ -222,10 +227,10 @@ jobs:
         run: |
           printf 'sdk.dir=%s\nTG_API_ID=%s\nTG_API_HASH=%s\n' "$ANDROID_HOME" "$(printf '%s' "$TG_API_ID" | tr -d '[:space:]')" "$(printf '%s' "$TG_API_HASH" | tr -d '[:space:]')" > local.properties
           chmod +x gradlew
-          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PdoghiVersionName=1.0.1 -PdoghiAbis=x86 -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi
+          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PdoghiVersionName=1.0.1 -PdoghiAbis=x86
           mv app/build/outputs/apk/release/app-x86-release.apk smoke.apk
           # The same with a higher number, to be offered to the first and installed over it.
-          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PdoghiVersionName=1.0.2 -PdoghiAbis=x86 -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi
+          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PdoghiVersionName=1.0.2 -PdoghiAbis=x86
           mv app/build/outputs/apk/release/app-x86-release.apk smoke-new.apk
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup || true
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
