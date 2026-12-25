@@ -69,7 +69,7 @@ async function newestRanks(now) {
 }
 
 /** What is kept under [key], or what [make] gives; a failure keeps the last answer and waits before the next try. */
-async function kept(env, key, age, now, make) {
+export async function kept(env, key, age, now, make) {
   const last = await load(env, key)
   const held = Number.isFinite(last?.at) ? last : null
   if (held && now - held.at < age) return held.value

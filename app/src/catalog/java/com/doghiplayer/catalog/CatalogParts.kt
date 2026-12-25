@@ -332,7 +332,7 @@ fun PosterCard(model: CatalogModel, movie: Movie, words: CatalogWords, cardKey: 
             overflow = TextOverflow.Ellipsis,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(facts(movie, words, long = false), color = Tone.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            Text(movie.released.takeIf { it.isNotEmpty() }?.let(words::day) ?: facts(movie, words, long = false), color = Tone.muted, style = MaterialTheme.typography.bodySmall, maxLines = 1)
             Rating(movie.rating)
         }
     }

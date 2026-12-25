@@ -3,10 +3,12 @@
 //   GET  /now     what the televisions show now: {"messages":[{"id","text","sticky"}]}
 //   GET  /all     the same with "until", for the page
 //   GET  /top     the films that earned most this year, for Home (top.js)
+//   GET  /new     the films that came out last anywhere in the world, for Home (new.js)
 //   POST /send    {"text","sticky","hours"}
 //   POST /remove  {"id"}
 // /all, /send and /remove need the page's key; the Worker knows only its SHA-256 (the secret KEY_HASH).
 
+import { newest } from './new.js'
 import { load, save } from './store.js'
 import { top } from './top.js'
 
@@ -62,6 +64,7 @@ export default {
       return json({ messages }, 200, { 'access-control-allow-origin': '*' })
     }
     if (request.method === 'GET' && pathname === '/top') return json(await top(env, searchParams.get('lang')), 200, { 'access-control-allow-origin': '*' })
+    if (request.method === 'GET' && pathname === '/new') return json(await newest(env, searchParams.get('lang')), 200, { 'access-control-allow-origin': '*' })
     if (request.method === 'GET' && pathname === '/') return page()
     const known = { '/all': 'GET', '/send': 'POST', '/remove': 'POST' }[pathname]
     if (!known) return json({ error: 'not found' }, 404)

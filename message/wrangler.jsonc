@@ -1,5 +1,5 @@
 // The Worker "doghi-message": the page its owner writes to the televisions from, and what they ask
-// (docs/messages.md), and the box office row of Home (top.js). KEY_HASH, the SHA-256 of the page's key
+// (docs/messages.md), and two rows of Home (top.js, new.js). KEY_HASH, the SHA-256 of the page's key
 // in hex, is a secret of the Worker.
 {
   "$schema": "https://developers.cloudflare.com/schemas/wrangler/config.json",
@@ -8,6 +8,6 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "d1_databases": [{ "binding": "STORE", "database_name": "doghi-message", "database_id": "13371372-ee74-412a-b7a7-bdf61ec9acd6" }],
+  "d1_databases": [{ "binding": "STORE", "database_name": "doghi-message", "database_id": "13371372-ee74-412a-b7a7-bdf61ec9acd6" }, { "binding": "FILMS", "database_name": "somi-catalog", "database_id": "fa37bc6c-9474-43b4-9723-24e9b776eaa7" }],
   "services": [{ "binding": "CATALOG", "service": "somi-catalog" }]
 }

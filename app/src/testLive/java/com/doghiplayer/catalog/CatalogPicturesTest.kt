@@ -91,7 +91,7 @@ class CatalogPicturesTest {
         }
         settle("rows") { true }
         picture(device, "rows")
-        settle("box office") { model.yearRows.isNotEmpty() && model.boxOffice != null }
+        settle("box office") { model.yearRows.isNotEmpty() && model.boxOffice != null && model.newest.isNotEmpty() }
         picture(device, "boxoffice")
         rule.runOnUiThread { model.openMyList() }
         settle("list") { model.page == CatalogPage.MyList }

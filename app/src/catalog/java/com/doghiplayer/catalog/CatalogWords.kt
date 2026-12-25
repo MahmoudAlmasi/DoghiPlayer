@@ -16,6 +16,7 @@ class CatalogWords(
     val trailer: String,
     val back: String,
     val continueWatching: String,
+    val newest: String,
     val similar: String,
     val cast: String,
     val director: String,
@@ -78,6 +79,13 @@ class CatalogWords(
 
     fun loading(percent: Int): String = loadingForm(percent)
 
+    /** "15 Dec 2026" of "2026-12-15". */
+    fun day(iso: String): String = runCatching {
+        val (year, month, day) = iso.split('-').map(String::toInt)
+        val date = java.util.GregorianCalendar(year, month - 1, day).apply { isLenient = false }.time
+        java.text.SimpleDateFormat("d MMM yyyy", locale).format(date)
+    }.getOrDefault(iso)
+
     fun decade(key: String): String = decadeForm(key)
 
     fun count(films: Int): String = countForm(films)
@@ -110,7 +118,7 @@ class CatalogWords(
         private val English = CatalogWords(
             tag = "en", home = "Home", films = "Films", search = "Search", searchHint = "Title, actor or director",
             settings = "Settings", downloads = "Downloads", play = "Play", details = "Details", trailer = "Trailer", back = "Back",
-            continueWatching = "Continue watching", similar = "Similar films",
+            continueWatching = "Continue watching", newest = "Newest releases worldwide", similar = "Similar films",
             cast = "Cast", director = "Director", versions = "Versions", genre = "Genre", genres = "Genres", year = "Year", country = "Country",
             quality = "Quality", audio = "Audio", sort = "Sort", all = "All", clear = "Clear filters",
             sortNewest = "Recently added", sortRating = "Best rated", sortYear = "Year", sortTitle = "Title A to Z",
@@ -126,7 +134,7 @@ class CatalogWords(
         private val German = CatalogWords(
             tag = "de", home = "Start", films = "Filme", search = "Suche", searchHint = "Titel, Schauspieler oder Regie",
             settings = "Einstellungen", downloads = "Downloads", play = "Abspielen", details = "Details", trailer = "Trailer", back = "Zurück",
-            continueWatching = "Weiterschauen", similar = "Ähnliche Filme",
+            continueWatching = "Weiterschauen", newest = "Weltweit neu erschienen", similar = "Ähnliche Filme",
             cast = "Besetzung", director = "Regie", versions = "Versionen", genre = "Genre", genres = "Genres", year = "Jahr", country = "Land",
             quality = "Qualität", audio = "Ton", sort = "Sortieren", all = "Alle", clear = "Filter löschen",
             sortNewest = "Neu hinzugefügt", sortRating = "Beste Bewertung", sortYear = "Jahr", sortTitle = "Titel A bis Z",
@@ -142,7 +150,7 @@ class CatalogWords(
         private val Persian = CatalogWords(
             tag = "fa", home = "خانه", films = "فیلم‌ها", search = "جستجو", searchHint = "نام فیلم، بازیگر یا کارگردان",
             settings = "تنظیمات", downloads = "دانلودها", play = "پخش", details = "جزئیات", trailer = "تریلر", back = "بازگشت",
-            continueWatching = "ادامه‌ی تماشا", similar = "فیلم‌های مشابه",
+            continueWatching = "ادامه‌ی تماشا", newest = "تازه‌ترین فیلم‌های دنیا", similar = "فیلم‌های مشابه",
             cast = "بازیگران", director = "کارگردان", versions = "نسخه‌ها", genre = "ژانر", genres = "ژانرها", year = "سال", country = "کشور",
             quality = "کیفیت", audio = "صدا", sort = "مرتب‌سازی", all = "همه", clear = "پاک کردن فیلترها",
             sortNewest = "تازه اضافه‌شده", sortRating = "بهترین امتیاز", sortYear = "سال", sortTitle = "نام فیلم",

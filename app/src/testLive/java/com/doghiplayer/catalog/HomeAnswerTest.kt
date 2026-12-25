@@ -69,6 +69,15 @@ class HomeAnswerTest {
     }
 
     @Test
+    fun `the newest releases are by their day, and garbage is no list`() {
+        val said = """{"items":[{"id":"a","title":"A","released":"2026-11-02"},{"id":"b","title":"B","released":"2026-12-15"},{"id":"c","title":"C"},{"id":"d","title":"D","released":"soon"},5,null]}"""
+        assertEquals(listOf("B", "A"), SomiJson.newest(said).map { it.title })
+        for (json in listOf("{}", """{"items":5}""", """{"items":[[]]}""")) assertTrue(json, SomiJson.newest(json).isEmpty())
+        assertEquals("15 Dec 2026", CatalogWords.of("en").day("2026-12-15"))
+        assertEquals("2026-19-99", CatalogWords.of("en").day("2026-19-99"))
+    }
+
+    @Test
     fun `Home has a row for 2026 and 2027, and later for the newest two`() {
         assertEquals(listOf(2026), homeYears(listOf(2024, 2026, 2025, 1999)))
         assertEquals(listOf(2027, 2026), homeYears(listOf(2026, 2027, 2025)))

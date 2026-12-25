@@ -1,8 +1,1 @@
-- One file for every Android television, box, stick, tablet and phone
-- A calmer Home: this year's films, the ten that earned most, and every genre in one menu
-- The big pictures at the top change by themselves every few seconds
-- Messages from DoghiPlayer appear on the television while you watch
-- New versions come from DoghiPlayer itself and install over the old one
-- A new face: DoghiPlayer's own logo on every screen
-- Much faster on televisions, and a third of the size
-- Spoken commands in Persian: the microphone on Home and in the player
+- Newest releases worldwide: a row on Home by the day each film came out, the latest first

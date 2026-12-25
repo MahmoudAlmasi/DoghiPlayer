@@ -48,6 +48,8 @@ data class Movie(
     val sub: Boolean = false,
     /** Its place in the list it came with ([BoxOffice]), or 0. */
     val rank: Int = 0,
+    /** The day it first came out anywhere, "2026-12-15", where the list is about that; else blank. */
+    val released: String = "",
 ) {
     /** A file nothing was found for, named by its hash: there is no title to show. */
     val nameless: Boolean get() = title.isBlank() || HASH.matches(title)
@@ -130,6 +132,9 @@ object SomiJson {
     /** The box office row of Home, from DoghiPlayer's own Worker (message/top.js). */
     fun boxOfficeUrl(lang: String): String = "https://doghi-message.somitv.workers.dev/top?lang=$lang"
 
+    /** The films that came out last, by their first day anywhere in the world (message/new.js). */
+    fun newestUrl(lang: String): String = "https://doghi-message.somitv.workers.dev/new?lang=$lang"
+
     /** "view=app" is Home with every row in one short answer; a catalog that does not know it sends the long one. */
     fun homeUrl(lang: String): String = "$BASE/catalog/home?lang=$lang&view=app"
 
@@ -165,6 +170,8 @@ object SomiJson {
         fun rows(name: String, key: String) = root.optJSONArray(name).objects().associate { it.optInt(key) to row(it.optJSONArray("ids")) }.filter { it.key > 0 && it.value.isNotEmpty() }
         return CatalogHome(row(root.optJSONArray("hero")), row(root.optJSONArray("recently_added")), row(root.optJSONArray("top_rated")), rows("year_rows", "year"), rows("genre_rows", "id"))
     }
+
+    fun newest(json: String): List<Movie> = movies(JSONObject(json).optJSONArray("items")).filter { it.released.isNotEmpty() }.sortedByDescending { it.released }
 
     fun boxOffice(json: String): BoxOffice {
         val root = JSONObject(json)
@@ -258,6 +265,7 @@ object SomiJson {
             dub = summary?.optBoolean("has_fa_dub") ?: false,
             sub = summary?.optBoolean("has_fa_sub") ?: false,
             rank = json.optInt("rank").coerceIn(0, 99),
+            released = json.optString("released").takeIf(DAY::matches).orEmpty(),
         )
     }
 
@@ -269,6 +277,8 @@ object SomiJson {
     private fun JSONArray?.objects(): List<JSONObject> = this?.let { list -> (0 until list.length()).mapNotNull { list.opt(it) as? JSONObject } }.orEmpty()
 
     private fun JSONArray?.texts(): List<String> = this?.let { list -> (0 until list.length()).map { list.optString(it) }.filter { it.isNotBlank() } }.orEmpty()
+
+    private val DAY = Regex("""\d{4}-\d{2}-\d{2}""")
 
     private fun encode(text: String): String = URLEncoder.encode(text, "UTF-8")
 }

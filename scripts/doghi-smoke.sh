@@ -40,6 +40,7 @@ sleep 4; shot home-after-4s
 # The banner goes on by itself with the remote resting on it.
 sleep 8; shot banner-later
 key 20; sleep 1; shot first-row
+key 20; sleep 2; shot second-row
 key 20; sleep 2; shot box-office
 key 22 22 22 22 22 22 22 22; sleep 1; shot row-right; frames "a row"
 key 20 20 20; sleep 2; shot foot; frames "down the page"

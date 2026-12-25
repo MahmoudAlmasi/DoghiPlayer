@@ -88,6 +88,10 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     val yearRows = mutableStateMapOf<Int, List<Movie>>()
     private val yearAsked = HashSet<Int>()
 
+    /** The films that came out last in the world, the newest first; empty while there is no such list. */
+    var newest by mutableStateOf<List<Movie>>(emptyList())
+        private set
+
     /** The films that earned most this year, or null while there is no such list. */
     var boxOffice by mutableStateOf<BoxOffice?>(null)
         private set
@@ -135,6 +139,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         rowsCame = false
         yearRows.clear()
         yearAsked.clear()
+        newest = emptyList()
         boxOffice = null
         films.clear()
         loadHome()
@@ -159,6 +164,12 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             api.kept(SomiJson.facetsUrl(asked), SomiJson::facets)?.let { if (asked == lang) facets = it }
             ask(SomiJson.facetsUrl(asked), SomiJson::facets)?.let { if (asked == lang) facets = it }
+        }
+        viewModelScope.launch {
+            val url = SomiJson.newestUrl(asked)
+            val list = api.kept(url, SomiJson::newest)
+            if (asked == lang && list != null) newest = list
+            ask(url, SomiJson::newest)?.let { if (asked == lang && it.isNotEmpty()) newest = it }
         }
         viewModelScope.launch {
             val url = SomiJson.boxOfficeUrl(asked)

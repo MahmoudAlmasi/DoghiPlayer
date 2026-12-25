@@ -365,6 +365,7 @@ private fun LazyListScope.homeRows(
             }
         }
     }
+    filmRow(model, "newest", words.newest, model.newest, words, sizes)
     items(homeYears(model.facets.years), key = { "year$it" }, contentType = { "row" }) { year ->
         LaunchedEffect(year, model.lang, model.refreshing) { model.wantYear(year) }
         val row = model.yearRows[year]

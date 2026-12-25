@@ -16,7 +16,7 @@ DoghiPlayer's owner has a page of his own, `https://doghi-message.somitv.workers
 
 ## How it is made
 
-`message/` is a small Cloudflare Worker with one small D1 database (`message/store.sql`). The televisions ask `/now` every two minutes while the app is in front and send nothing about themselves. The same Worker answers `/top`, the ten films that earned most this year, for Home (`message/top.js`).
+`message/` is a small Cloudflare Worker with one small D1 database (`message/store.sql`). The televisions ask `/now` every two minutes while the app is in front and send nothing about themselves. The same Worker answers for two rows of Home: `/new`, the films that came out last anywhere in the world (`message/new.js`), and `/top`, the ten that earned most this year (`message/top.js`).
 
 The key is not kept anywhere on the server: the secret `KEY_HASH` is its SHA-256 in hex. To make a new one: `openssl rand -base64 24 | tr '+/' '-_'`, then `printf '%s' THE_KEY | sha256sum`. The private link is the page's address, `#` and the key.
 
