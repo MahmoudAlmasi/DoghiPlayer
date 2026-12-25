@@ -40,7 +40,7 @@ async function leave(page: Page, resumes: [number, number, number, number][]) {
     await page.evaluate(
         (rs) =>
             new Promise<void>((resolve, reject) => {
-                const open = indexedDB.open('tmplayer-app')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {
                     const tx = open.result.transaction('kv', 'readwrite')
@@ -208,7 +208,7 @@ test.describe('sign in', () => {
         test('a desktop centres one column under the mark and the name', async ({ page }) => {
             await page.goto('/signin')
             const brand = page.locator('.signin-brand')
-            await expect(brand).toContainText('TMPlayer')
+            await expect(brand).toContainText('DoghiPlayer')
             const box = await brand.boundingBox()
             const width = page.viewportSize()!.width
             expect(Math.abs(box!.x + box!.width / 2 - width / 2)).toBeLessThan(4)
@@ -222,7 +222,7 @@ test.describe('sign in', () => {
             await page.goto('/signin')
             const box = await page.locator('.signin-brand').boundingBox()
             expect(box!.x).toBeLessThan(40)
-            await expect(page.locator('.signin-word')).toHaveText('TMPlayer')
+            await expect(page.locator('.signin-word')).toHaveText('DoghiPlayer')
             await expect(page.getByRole('heading', { name: 'Your phone number' })).toBeVisible()
             const alt = await page.getByRole('button', { name: 'Scan a QR code instead' }).boundingBox()
             expect(alt!.width).toBeGreaterThan(300)
@@ -252,7 +252,7 @@ test.describe('a video page', () => {
         await expect(page.locator('.detail-synopsis')).toContainText('A gentle giant of a rabbit')
         await expect(page.getByText('Directed by Sacha Goedegebure')).toBeVisible()
         await expect(page.locator('.cast-person')).toHaveCount(2)
-        // With Play trailers in TMPlayer on (the default) it is a button that opens the player's sheet (trailer.spec.ts); the link to YouTube is its setting off.
+        // With Play trailers in DoghiPlayer on (the default) it is a button that opens the player's sheet (trailer.spec.ts); the link to YouTube is its setting off.
         await expect(page.getByRole('button', { name: 'Trailer', exact: true })).toBeVisible()
         await expect(page.getByRole('link', { name: 'Trailer' })).toHaveCount(0)
         // Saving a file is not a thing a browser tab does for the apps: no Download.
@@ -304,6 +304,6 @@ test.describe('History in the bar', () => {
     test('the Downloads address still opens the Get the app card', async ({ page }) => {
         await page.goto('/downloads')
         await expect(page.getByRole('heading', { name: 'Downloads are in the app' })).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Get the app' })).toHaveAttribute('href', /tmplayer\.org/)
+        await expect(page.getByRole('link', { name: 'Get the app' })).toHaveAttribute('href', /doghiplayer\.org/)
     })
 })

@@ -83,7 +83,7 @@ export const DEFAULTS: Settings = {
     showSensitive: false,
 }
 
-const THEME_KEY = 'tmplayer-theme'
+const THEME_KEY = 'doghiplayer-theme'
 
 // Settings
 

@@ -8,7 +8,7 @@ import { serviceOf, type ServiceId } from './services'
 // Where the web player names an outside service (HX93): its logo in a rounded tile of 24 to 32 px,
 // then the name. The twin of the apps' ServiceBadge (ui/.../components/ServiceBadge.kt): the bundled
 // official mark on a white chip that reads on a dark theme, a light one and a TV, or the service's
-// initial in its name colour where it offers no mark TMPlayer may use. The tile is decoration
+// initial in its name colour where it offers no mark DoghiPlayer may use. The tile is decoration
 // (aria-hidden): the name beside it is read once, and the tile is never a tab stop or a button.
 
 let ids = 0

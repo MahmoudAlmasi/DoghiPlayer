@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The launch splash's mark: the dog on its blue disc, inside the circle Android 12 cuts a splash icon to. -->
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:gravity="fill"
-    android:src="@drawable/doghi_splash" />

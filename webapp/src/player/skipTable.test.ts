@@ -44,7 +44,7 @@ test('garbage titles never throw', () => {
 })
 
 test('the page table is the one core has', () => {
-    const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/tmplayer/online/SkipChapters.kt', import.meta.url), 'utf8')
+    const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/doghiplayer/online/SkipChapters.kt', import.meta.url), 'utf8')
     const rules = kotlin.slice(kotlin.indexOf('private val RULES'))
     const phrases = [...rules.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1])
     assert.deepEqual(phrases, SKIP_RULES.flatMap(([, list]) => list), 'run scripts/gen-skip-table.py')

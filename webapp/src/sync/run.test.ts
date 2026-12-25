@@ -177,7 +177,7 @@ test('a place removed here since the last sync is told to the file, so another d
 
 test('a file from a newer build is left as it is and this device\'s lists are kept', async () => {
     const c = cloud()
-    c.messages.push({ id: 1, date: 1, bytes: new TextEncoder().encode(JSON.stringify({ format: 'tmplayer-sync', version: 9, account: 777 })) })
+    c.messages.push({ id: 1, date: 1, bytes: new TextEncoder().encode(JSON.stringify({ format: 'doghiplayer-sync', version: 9, account: 777 })) })
     const before = c.messages[0].bytes.slice()
     const a = device(c, { t: T0 })
     a.lists.resumes.push(place(5, 300, T0 - 10))

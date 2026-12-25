@@ -1,10 +1,10 @@
 {
-  "id": "org.tmplayer.tv",
+  "id": "com.doghiplayer.tv",
   "version": "{{VERSION}}",
-  "vendor": "TMPlayer",
+  "vendor": "DoghiPlayer",
   "type": "web",
   "main": "index.html",
-  "title": "TMPlayer",
+  "title": "DoghiPlayer",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "disableBackHistoryAPI": true

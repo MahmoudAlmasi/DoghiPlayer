@@ -1,5 +1,5 @@
 {
-  "name": "tmplayer-webapp",
+  "name": "doghiplayer-webapp",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.26.0",

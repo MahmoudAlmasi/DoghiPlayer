@@ -1,5 +1,5 @@
 // Screenshots on a report (T3), the web twin of core's FeedbackShots and the inbox's shots.ts
-// (workers/log-inbox): up to three pictures, each at most 2 MB, never sent as the viewer picked
+//: up to three pictures, each at most 2 MB, never sent as the viewer picked
 // them. The browser decodes the picture and a canvas writes a new one, which drops EXIF, XMP and the
 // location (the browser's own decoder, as the apps use theirs); `check` is the last lock, run on what
 // was written, so a picture that still carries metadata, or is not a picture, never goes.

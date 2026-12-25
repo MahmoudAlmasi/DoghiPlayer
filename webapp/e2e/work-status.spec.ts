@@ -14,8 +14,8 @@ async function prepare(page: Page, layout: string | null) {
     await page.evaluate(
         (layout) =>
             new Promise<void>((resolve, reject) => {
-                if (layout) localStorage.setItem('tmplayer-layout', layout)
-                const open = indexedDB.open('tmplayer-app')
+                if (layout) localStorage.setItem('doghiplayer-layout', layout)
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {

@@ -24,13 +24,13 @@ for (const name of PLAYS) {
 
 test('a damaged AVI says it needs the app', async ({ page }) => {
     await openCard(page, 'Broken Clip')
-    await expect(page.getByText('This video needs the TMPlayer app')).toBeVisible()
+    await expect(page.getByText('This video needs the DoghiPlayer app')).toBeVisible()
 })
 
 test('an AVI whose picture libav.js cannot convert says it needs the app', async ({ page }) => {
     await openCard(page, 'Odd Picture Clip')
-    await expect(page.getByText('This video needs the TMPlayer app')).toBeVisible({ timeout: 30_000 })
-    await expect(page.locator('a[href="https://tmplayer.org/#download"]')).toBeVisible()
+    await expect(page.getByText('This video needs the DoghiPlayer app')).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('a[href="https://github.com/MahmoudAlmasi/DoghiPlayer"]')).toBeVisible()
 })
 
 test('an AVI with sound libav.js cannot decode plays without it, and says so', async ({ page }) => {
@@ -41,7 +41,7 @@ test('an AVI with sound libav.js cannot decode plays without it, and says so', a
 test('an AVI cut off part way plays what is there and then ends or stops with a card, never a spinner', async ({ page }) => {
     await openCard(page, 'Cut Clip')
     await playsPast(page, 1)
-    const card = page.getByText(/needs the TMPlayer app|Can.t play|stalled|Try again|Retry/i).first()
+    const card = page.getByText(/needs the DoghiPlayer app|Can.t play|stalled|Try again|Retry/i).first()
     const video = page.locator('video').first()
     await expect
         .poll(() => video.evaluate((v: HTMLVideoElement) => v.ended || v.paused || v.readyState < 3), { timeout: 25_000 })

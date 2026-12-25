@@ -27,7 +27,7 @@ async function openLanguages(page: Page) {
 /** The language picked, kept where i18n.ts keeps it, before the next load. */
 async function stored(page: Page, tag: string) {
     await page.goto('/__e2e/sizes')
-    await page.evaluate((tag) => localStorage.setItem('tmplayer-language', tag), tag)
+    await page.evaluate((tag) => localStorage.setItem('doghiplayer-language', tag), tag)
 }
 
 const htmlLang = (page: Page) => page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }))
@@ -49,7 +49,7 @@ test.describe('the browser’s language on a first visit', () => {
         // Automatic again follows the browser.
         await page.getByRole('button', { name: new RegExp(`^${ja.settings.language_automatic}`) }).click()
         await expect(page.getByRole('heading', { name: de.settings.language, exact: true })).toBeVisible()
-        expect(await page.evaluate(() => localStorage.getItem('tmplayer-language'))).toBeNull()
+        expect(await page.evaluate(() => localStorage.getItem('doghiplayer-language'))).toBeNull()
     })
 })
 
@@ -126,8 +126,8 @@ test.describe('one engine', () => {
         const seek = page.locator(`[aria-label="${en.web.seek_bar}"]`)
         await expect(seek).toHaveCount(1)
         await page.evaluate(() => {
-            localStorage.setItem('tmplayer-language', 'de')
-            dispatchEvent(new StorageEvent('storage', { key: 'tmplayer-language', newValue: 'de', storageArea: localStorage }))
+            localStorage.setItem('doghiplayer-language', 'de')
+            dispatchEvent(new StorageEvent('storage', { key: 'doghiplayer-language', newValue: 'de', storageArea: localStorage }))
         })
         await expect(page.locator(`[aria-label="${de.web.seek_bar}"]`)).toHaveCount(1)
         expect(await htmlLang(page)).toEqual({ lang: 'de', dir: 'ltr' })
@@ -139,7 +139,7 @@ test.describe('one engine', () => {
     test('the TV remote walks the list without switching, OK picks, and the focus stays on the pick', async ({ page }) => {
         await page.setViewportSize({ width: 1920, height: 1080 })
         await page.goto('/__e2e/sizes')
-        await page.evaluate(() => localStorage.setItem('tmplayer-layout', 'tv'))
+        await page.evaluate(() => localStorage.setItem('doghiplayer-layout', 'tv'))
         await page.goto('/settings')
         await expect(page.locator('html')).toHaveAttribute('data-form', 'tv')
         // The language list is on the Appearance and language page of the rail (WP-88): Right from its item enters the pane.
@@ -205,9 +205,9 @@ for (const tag of ['de', 'ar'])
             await noSizeFloor(page)
             if (formOf(info) === 'tv-1920') {
                 await page.setViewportSize({ width: 1920, height: 1080 })
-                await page.evaluate(() => localStorage.setItem('tmplayer-layout', 'tv'))
+                await page.evaluate(() => localStorage.setItem('doghiplayer-layout', 'tv'))
             }
-            await page.evaluate((tag) => localStorage.setItem('tmplayer-language', tag), tag)
+            await page.evaluate((tag) => localStorage.setItem('doghiplayer-language', tag), tag)
         })
         for (const [name, path, ready] of SCREENS)
             test(name, async ({ page }, info) => {

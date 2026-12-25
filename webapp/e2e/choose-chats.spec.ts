@@ -241,7 +241,7 @@ for (const f of SHOT_FORMS) {
         test.use({ viewport: { width: f.width, height: f.height }, hasTouch: f.touch, isMobile: f.touch })
         test('the picker in its states', async ({ page, context }) => {
             await fakeCase(context, 'picked')
-            if (f.layout) await page.addInitScript((l) => localStorage.setItem('tmplayer-layout', l), f.layout)
+            if (f.layout) await page.addInitScript((l) => localStorage.setItem('doghiplayer-layout', l), f.layout)
             await page.goto('/added-chats')
             const clips = page.getByRole('checkbox', { name: 'Test Clips' })
             await expect(clips).toBeVisible()

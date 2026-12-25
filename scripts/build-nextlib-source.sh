@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds nextlib-corresponding-source-1.11.1-0.16.0-tm4.tar.gz: the complete corresponding source
+# Builds nextlib-corresponding-source-1.11.1-0.16.0-doghi4.tar.gz: the complete corresponding source
 # of the FFmpeg extension that the Android build bundles through nextlib-media3ext 1.11.1-0.16.0
 # (io.github.anilbeesetti, by Anil Beesetti, GPL-3.0), as scripts/build-media3ext.sh builds it:
-# nextlib's tree at its tag, plus tmplayer/ holding TMPlayer's patch (five more FFmpeg video
+# nextlib's tree at its tag, plus doghiplayer/ holding DoghiPlayer's patch (five more FFmpeg video
 # decoders and their mappings, and the light video mode for weak devices) and that build script.
-# The "-tm4" is TM_REVISION in scripts/build-media3ext.sh, read from there, so the archive always
+# The "-doghi4" is DOGHI_REVISION in scripts/build-media3ext.sh, read from there, so the archive always
 # names the patch revision it holds. Up to 1.27.x the app shipped nextlib's own AAR from Maven
 # Central, whose source is the archive without the suffix (attached to v1.27.0); 1.28.x shipped
 # tm1, the decoders alone, which this script at a commit before HX2c packs.
@@ -44,8 +44,8 @@ set -euo pipefail
 
 VERSION="1.11.1-0.16.0"
 COMMIT="2dc77cd2d9352bc308aa26782f9c77a320df510b"
-REVISION="$(sed -n 's/^TM_REVISION="\(.*\)"$/\1/p' "$(dirname -- "$0")/build-media3ext.sh")"
-[ -n "$REVISION" ] || { echo "no TM_REVISION in scripts/build-media3ext.sh" >&2; exit 1; }
+REVISION="$(sed -n 's/^DOGHI_REVISION="\(.*\)"$/\1/p' "$(dirname -- "$0")/build-media3ext.sh")"
+[ -n "$REVISION" ] || { echo "no DOGHI_REVISION in scripts/build-media3ext.sh" >&2; exit 1; }
 NAME="nextlib-corresponding-source-$VERSION-$REVISION"
 TREE="nextlib-$VERSION"
 
@@ -98,9 +98,9 @@ test "$(sed -n 's/^FFMPEG_VERSION=//p' "$stage/$TREE/ffmpeg/setup.sh")" = "9.0.1
 test "$(sed -n 's/^DAV1D_VERSION=//p' "$stage/$TREE/ffmpeg/setup.sh")" = "1.5.4"
 test "$(sed -n 's/^MBEDTLS_VERSION=//p' "$stage/$TREE/ffmpeg/setup.sh")" = "3.6.7"
 
-# TMPlayer's patch and the script that applies it and builds the AAR, beside the untouched tree.
-mkdir -p "$stage/$TREE/tmplayer"
-cp "$root/scripts/media3ext/tmplayer-decoders.patch" "$root/scripts/build-media3ext.sh" "$stage/$TREE/tmplayer/"
+# DoghiPlayer's patch and the script that applies it and builds the AAR, beside the untouched tree.
+mkdir -p "$stage/$TREE/doghiplayer"
+cp "$root/scripts/media3ext/doghiplayer-decoders.patch" "$root/scripts/build-media3ext.sh" "$stage/$TREE/doghiplayer/"
 
 upstream="$stage/$TREE/upstream-sources"
 mkdir -p "$upstream"
@@ -110,9 +110,9 @@ done
 manifest | tail -n +2 | awk '{ print $1 "  " $2 }' > "$upstream/SHA256SUMS"
 
 cat > "$upstream/README.md" <<EOF
-# Corresponding source for the FFmpeg extension in TMPlayer's Android build
+# Corresponding source for the FFmpeg extension in DoghiPlayer's Android build
 
-TMPlayer's Android build decodes audio and some video through nextlib-media3ext $VERSION
+DoghiPlayer's Android build decodes audio and some video through nextlib-media3ext $VERSION
 (\`io.github.anilbeesetti\`, by Anil Beesetti, GPL-3.0). Its AAR carries libmedia3ext.so and
 FFmpeg's libavcodec, libavutil, libswresample and libswscale for arm64-v8a, armeabi-v7a, x86 and
 x86_64. The directory above this one is the nextlib source at its tag v$VERSION (commit
@@ -120,12 +120,12 @@ x86_64. The directory above this one is the nextlib source at its tag v$VERSION 
 \`media3ext/src/main/cpp\` the JNI glue. This directory holds the upstream sources setup.sh builds
 from, as it downloads them; \`SHA256SUMS\` lists them.
 
-TMPlayer builds the tree with \`../tmplayer/tmplayer-decoders.patch\` applied, which adds FFmpeg's
+DoghiPlayer builds the tree with \`../doghiplayer/doghiplayer-decoders.patch\` applied, which adds FFmpeg's
 mpeg4, msmpeg4v2, msmpeg4v3, vc1 and mjpeg video decoders to setup.sh and maps Media3's formats
 to them in the Java glue, and adds a light video mode to the JNI glue (\`media3ext/src/main/cpp\`:
 \`ffvideo.cpp\` and the new \`fflight.h\`) and the Java glue (\`FfmpegLibrary\`,
 \`FfmpegVideoDecoder\`): dav1d's frame threads for AV1, film grain left out and YV12 frames to
-the window, for the formats the app asks it for. \`../tmplayer/build-media3ext.sh\` is the script
+the window, for the formats the app asks it for. \`../doghiplayer/build-media3ext.sh\` is the script
 that applies it and runs nextlib's own Gradle build (\`:media3ext:assembleRelease\`); this is
 revision $REVISION of the patch.
 
@@ -135,7 +135,7 @@ revision $REVISION of the patch.
 | dav1d (linked statically into libavcodec) | 1.5.4, commit \`54706fc6\` | BSD-2-Clause | \`dav1d-1.5.4.tar.gz\` |
 | Mbed TLS (built for libavformat's tls protocol; nextlib ships no libavformat) | 3.6.7 | Apache-2.0 or GPL-2.0-or-later | \`mbedtls-3.6.7.tar.bz2\` |
 
-TMPlayer's own source is at <https://github.com/dracu-lah/TMPlayer>, under GPL-3.0-or-later.
+DoghiPlayer's own source is at <https://github.com/MahmoudAlmasi/DoghiPlayer>, under GPL-3.0-or-later.
 EOF
 
 tar -C "$stage" --owner=0 --group=0 --numeric-owner --sort=name --mtime='2026-09-13 00:00Z' \

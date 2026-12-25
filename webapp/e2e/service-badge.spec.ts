@@ -10,7 +10,7 @@ const SHOTS = 'build/device-test/review'
 
 async function gateway(page: Page) {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, OPTIONS' }
-    await page.route('https://subs.tmplayer.org/**', async (route) => {
+    await page.route('https://doghi.somitv.workers.dev/subs/**', async (route) => {
         const url = new URL(route.request().url())
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
         if (url.pathname === '/health') return route.fulfill({ json: { ok: true, providers: { msone: { state: 'on', message: null } } }, headers: cors })

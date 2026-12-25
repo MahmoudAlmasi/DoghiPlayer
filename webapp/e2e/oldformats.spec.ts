@@ -17,7 +17,7 @@ for (const name of ['Flash Clip', 'Real Clip', 'Dvd Clip', 'Broadcast Clip', 'Pa
     test(`${name} plays through libav.js`, async ({ page }) => {
         await openCard(page, name)
         await playsPast(page, 1)
-        await expect(page.getByText('This video needs the TMPlayer app')).toHaveCount(0)
+        await expect(page.getByText('This video needs the DoghiPlayer app')).toHaveCount(0)
     })
 }
 

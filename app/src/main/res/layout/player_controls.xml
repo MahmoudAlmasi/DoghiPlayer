@@ -3,7 +3,7 @@
 
   Everything sits at the bottom of the picture the way the big streaming apps draw it: the name of
   the video, the scrub bar under it, and a row under that, read against a gradient that darkens
-  only the bottom of the frame. Every control there is glass (design/player-glass, VideoGlass):
+  only the bottom of the frame. Every control there is glass:
   the round buttons share one glass card, the worded ones (Episodes, the copy) are glass pills.
 
   The same layout serves the phone and the television. On a phone the buttons are pressed; on a
@@ -117,7 +117,7 @@
     <!--
       Phone only: the back button alone in a glass circle, and beside it one glass card holding the
       other top actions (cast, picture shape while the row has no room for it, the engine chip, More),
-      as the reference player groups its top buttons (design/player-glass). The title is not here: it
+      as the reference player groups its top buttons. The title is not here: it
       sits over the scrub bar at the start. Padded by the status bar and cutout insets from code, on
       top of the side and top margins here.
     -->
@@ -319,7 +319,7 @@
                 android:src="@drawable/ic_seek_back"
                 android:tint="#FFFFFFFF" />
 
-            <com.tmplayer.player.SeekFigureView
+            <com.doghiplayer.player.SeekFigureView
                 android:id="@+id/center_seek_back_text"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -342,7 +342,7 @@
             android:contentDescription="Pause"
             android:focusable="true">
 
-            <com.tmplayer.player.PlayPauseIcon
+            <com.doghiplayer.player.PlayPauseIcon
                 android:id="@+id/center_play_icon"
                 android:layout_width="@dimen/player_play_icon"
                 android:layout_height="@dimen/player_play_icon"
@@ -376,7 +376,7 @@
                 android:src="@drawable/ic_seek_forward"
                 android:tint="#FFFFFFFF" />
 
-            <com.tmplayer.player.SeekFigureView
+            <com.doghiplayer.player.SeekFigureView
                 android:id="@+id/center_seek_forward_text"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -499,7 +499,7 @@
                 android:textSize="@dimen/player_times_size" />
         </LinearLayout>
 
-        <com.tmplayer.player.FineTimeBar
+        <com.doghiplayer.player.FineTimeBar
             android:id="@+id/controls_timebar"
             android:layoutDirection="ltr"
             android:layout_width="match_parent"

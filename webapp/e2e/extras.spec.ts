@@ -219,9 +219,9 @@ test('subtitle style and timing change the look', async ({ page }) => {
     expect(parseInt(vars[1])).toBeGreaterThan(10)
 })
 
-/** HX16: TMPLAYER_SHOTS=<dir> keeps the panel's pictures there, as the desktop's render tests do. */
+/** HX16: DOGHIPLAYER_SHOTS=<dir> keeps the panel's pictures there, as the desktop's render tests do. */
 const keep = async (page: Page, name: string) => {
-    const dir = process.env.TMPLAYER_SHOTS
+    const dir = process.env.DOGHIPLAYER_SHOTS
     if (!dir) return
     // After the panel's slide and the sheet's fade.
     await page.waitForTimeout(400)

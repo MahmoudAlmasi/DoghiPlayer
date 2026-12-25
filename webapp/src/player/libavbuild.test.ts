@@ -1,4 +1,4 @@
-// node --test: TMPlayer's libav.js builds in public/libav/ open and decode what they are built for.
+// node --test: DoghiPlayer's libav.js builds in public/libav/ open and decode what they are built for.
 // Each clip is made by the host's ffmpeg at test time (skipped, and said, when there is none or
 // when that ffmpeg lacks the encoder): the engine build demuxes it and decodes every stream, and a
 // picture comes out as I420 (libavframes.ts) unless the test says the engine refuses its layout.
@@ -21,7 +21,7 @@ const BASE = fileURLToPath(new URL('../../public/libav/', import.meta.url)).repl
 const VERSION = '6.10.9.0'
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0
 const encoders = hasFfmpeg ? spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' }).stdout : ''
-const dir = mkdtempSync(join(tmpdir(), 'tmplayer-libav-'))
+const dir = mkdtempSync(join(tmpdir(), 'doghiplayer-libav-'))
 after(() => rmSync(dir, { recursive: true, force: true }))
 
 /** The clip made by the host's ffmpeg, or null when it lacks one of `need`. */
@@ -38,7 +38,7 @@ function clip(name: string, need: string[], args: string[], size = '160x128'): s
 }
 
 async function libav(variant: string, mvp = false): Promise<LibAV> {
-    const m = await import(`${BASE}/libav-${VERSION}-tmplayer.mjs`)
+    const m = await import(`${BASE}/libav-${VERSION}-doghiplayer.mjs`)
     const LibAV = m.default ?? m
     const l: LibAV = await LibAV.LibAV({ noworker: true, base: BASE, variant, ...(mvp ? { wasmurl: `${BASE}/libav-${VERSION}-${variant}.mvp.wasm` } : {}) })
     // The damaged clips make FFmpeg complain; the assertions say what matters.
@@ -47,7 +47,7 @@ async function libav(variant: string, mvp = false): Promise<LibAV> {
 }
 
 let engine: Promise<LibAV> | null = null
-const L = () => (engine ??= libav('tmplayer'))
+const L = () => (engine ??= libav('doghiplayer'))
 
 /** Opens `file`, decodes every stream to its end; per stream: codec name, frames, and the first picture's I420 or null. */
 async function decodeAll(L: LibAV, file: string) {
@@ -166,7 +166,7 @@ test('the lowered .mvp.wasm builds decode as the full ones do', { skip: !hasFfmp
     const path = clip('mvp.vob', ['mpeg2video', 'mp2'], ['-c:v', 'mpeg2video', '-c:a', 'mp2', '-f', 'vob'])
     if (!path) return
     const full = await decodeAll(await L(), path)
-    const mvp = await libav('tmplayer', true)
+    const mvp = await libav('doghiplayer', true)
     assert.deepEqual(await decodeAll(mvp, path), full)
     mvp.terminate()
 })
@@ -186,7 +186,7 @@ for (const [file, need, args, codec] of SOUNDS) {
     const path = hasFfmpeg ? clip(file, ['mpeg4', ...need], ['-c:v', 'mpeg4', ...args]) : null
     test(`sound build through mediabunny: ${file}`, { skip: !path && `no host ffmpeg encoder for ${need.join(', ')}` }, async () => {
         const { setLibavSoundStarter, useLibavSound } = await import('./libavsound.ts')
-        setLibavSoundStarter(() => libav('tmplayer-sound'))
+        setLibavSoundStarter(() => libav('doghiplayer-sound'))
         assert.ok(useLibavSound(codec))
         const input = new Input({ formats: ALL_FORMATS, source: new BufferSource(readFileSync(path!)) })
         const track = await input.getPrimaryAudioTrack()

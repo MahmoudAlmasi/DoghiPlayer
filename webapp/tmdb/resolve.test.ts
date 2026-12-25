@@ -162,7 +162,7 @@ function makeWorld(opts?: {
             }
             const raw = typeof body === 'string' ? body : JSON.stringify(body)
             return handle(
-                new Request('https://web.tmplayer.org/tmdb/resolve', {
+                new Request('https://doghi.somitv.workers.dev/tmdb/resolve', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', ...headers },
                     body: raw,
@@ -402,7 +402,7 @@ test('AI JSON schema batch resolution verifies against TMDB, AniList and TVmaze,
     const res1 = await world.post(batchPayload)
     await world.flush()
     assert.equal(res1.status, 200)
-    assert.equal(res1.headers.get('X-TMPlayer-Route'), '1')
+    assert.equal(res1.headers.get('X-DoghiPlayer-Route'), '1')
     assert.equal(res1.headers.get('X-Resolve-Cache'), 'miss')
     const json1 = (await res1.json()) as { results: any[] }
     assert.equal(json1.results.length, 4)
@@ -624,7 +624,7 @@ test('strict request validation enforces 8-item cap, size limits, method checks,
     const world = makeWorld()
 
     // GET -> 405
-    const getRes = await world.handle(new Request('https://web.tmplayer.org/tmdb/resolve', { method: 'GET' }), { TMDB_API_KEY: 'k', RESOLVE_DB: world.db, AI: world.ai })
+    const getRes = await world.handle(new Request('https://doghi.somitv.workers.dev/tmdb/resolve', { method: 'GET' }), { TMDB_API_KEY: 'k', RESOLVE_DB: world.db, AI: world.ai })
     assert.equal(getRes.status, 405)
 
     // Cross-site -> 403

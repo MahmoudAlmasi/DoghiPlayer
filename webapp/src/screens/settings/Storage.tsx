@@ -56,7 +56,7 @@ export function Install() {
     )
 }
 
-/** What the browser holds for TMPlayer, and asking it to keep that when the device runs low on space. */
+/** What the browser holds for DoghiPlayer, and asking it to keep that when the device runs low on space. */
 const small = (bytes: number) => (bytes < 500_000 ? '0 MB' : size(bytes))
 
 export function StorageBlock() {

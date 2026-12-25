@@ -46,7 +46,7 @@ test('the file says the apps own names, a list-less file is version 1, one with 
 
 test('a backup the apps wrote reads: their settings are left alone, their records are read', () => {
     const apps = JSON.stringify({
-        format: 'tmplayer-backup',
+        format: 'doghiplayer-backup',
         version: 2,
         createdAt: 1_700_000_000_000,
         app: '1.9.0',
@@ -73,12 +73,12 @@ test('a backup the apps wrote reads: their settings are left alone, their record
 })
 
 test('not a backup: other JSON, other formats, text, nothing', () => {
-    for (const bad of ['', 'hello', '[]', '{}', 'null', '{"format":"tmplayer-sync","version":1}', '{"format":"tmplayer-backup"}', '{"format":"tmplayer-backup","version":0}', '{"format":"tmplayer-backup","version":"2"}']) {
+    for (const bad of ['', 'hello', '[]', '{}', 'null', '{"format":"doghiplayer-sync","version":1}', '{"format":"doghiplayer-backup"}', '{"format":"doghiplayer-backup","version":0}', '{"format":"doghiplayer-backup","version":"2"}']) {
         assert.equal(decodeBackup(bad).kind, 'notBackup', bad)
     }
 })
 
-test('a backup from a newer TMPlayer is refused with its version', () => {
+test('a backup from a newer DoghiPlayer is refused with its version', () => {
     const r = decodeBackup(JSON.stringify({ format: BACKUP_FORMAT, version: 9 }))
     assert.deepEqual(r, { kind: 'tooNew', version: 9 })
 })
@@ -126,7 +126,7 @@ test('huge arrays are capped, not walked', () => {
 })
 
 test('the file name is the date', () => {
-    assert.match(backupFileName(Date.UTC(2026, 10, 24, 12)), /^tmplayer-backup-2026-11-2[345]\.json$/)
+    assert.match(backupFileName(Date.UTC(2026, 10, 24, 12)), /^doghiplayer-backup-2026-11-2[345]\.json$/)
 })
 
 test('the file names the account by a salted 16 bit tag, never by its Telegram user id (SEC2-10)', async () => {

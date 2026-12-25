@@ -146,8 +146,8 @@ test('synchronous cancel inside onSeek does not re-arm a timer', () => {
 test('libavload detects WASM SIMD and resolves default vs SIMD wasm URL cleanly', () => {
     assert.equal(newerWasm(), true)
     assert.equal(simdWasm(), true)
-    assert.equal(wasmUrlFor('tmplayer'), undefined)
-    assert.equal(wasmUrlFor('tmplayer', { simdAvailable: false }), undefined)
-    assert.equal(wasmUrlFor('tmplayer', { simdAvailable: true }), '/libav/libav-6.10.9.0-tmplayer.simd.wasm')
-    assert.equal(wasmUrlFor('tmplayer-sound', { simdAvailable: true }), '/libav/libav-6.10.9.0-tmplayer-sound.simd.wasm')
+    assert.equal(wasmUrlFor('doghiplayer'), undefined)
+    assert.equal(wasmUrlFor('doghiplayer', { simdAvailable: false }), undefined)
+    assert.equal(wasmUrlFor('doghiplayer', { simdAvailable: true }), '/libav/libav-6.10.9.0-doghiplayer.simd.wasm')
+    assert.equal(wasmUrlFor('doghiplayer-sound', { simdAvailable: true }), '/libav/libav-6.10.9.0-doghiplayer-sound.simd.wasm')
 })

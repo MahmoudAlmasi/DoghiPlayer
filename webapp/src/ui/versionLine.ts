@@ -1,4 +1,4 @@
-// The version line (WP-104): "TMPlayer web (a1b2c3d, 2026-11-24)" and the update state beside it,
+// The version line (WP-104): "DoghiPlayer web (a1b2c3d, 2026-11-24)" and the update state beside it,
 // in the account menu, at the top of Settings and in About, and the one line a press copies for
 // support. Pure, so `node --test` reads it; the signals it is fed from live in install.ts and the
 // component in VersionFooter.tsx. The apps' VersionLine (core) does the same on Android, iOS and
@@ -31,9 +31,9 @@ export function shown(f: VersionFacts): VersionFacts {
     return { version: part(f.version, VERSION_MAX), build: part(f.build, BUILD_MAX), device: part(f.device, DEVICE_MAX) }
 }
 
-/** "TMPlayer web (a1b2c3d, 2026-11-24) Safari 17 on iPhone", the support line. Each part is cut and holds no line break. */
+/** "DoghiPlayer web (a1b2c3d, 2026-11-24) Safari 17 on iPhone", the support line. Each part is cut and holds no line break. */
 export function copyText(f: VersionFacts): string {
-    return `TMPlayer ${part(f.version, VERSION_MAX)} (${part(f.build, BUILD_MAX)}) ${part(f.device, DEVICE_MAX)}`.trimEnd()
+    return `DoghiPlayer ${part(f.version, VERSION_MAX)} (${part(f.build, BUILD_MAX)}) ${part(f.device, DEVICE_MAX)}`.trimEnd()
 }
 
 /** The web's facts: version "web", the build and its day, and the browser as the feedback report names it. */

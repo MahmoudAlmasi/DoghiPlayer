@@ -61,7 +61,7 @@ export function PasswordField(props: { value: string; onInput: (value: string) =
     )
 }
 
-/** Under every step: how to add the app to an iPhone first, and what TMPlayer is not. */
+/** Under every step: how to add the app to an iPhone first, and what DoghiPlayer is not. */
 export function SignInFooter(): JSX.Element {
     return (
         <footer class="signin-foot small muted">
@@ -74,7 +74,7 @@ export function SignInFooter(): JSX.Element {
                 </details>
             </Show>
             <p>{t('auth.unofficial')}</p>
-            <a class="link" href="https://tmplayer.org/legal" target="_blank" rel="noopener">{t('login.legal')}</a>
+            <a class="link" href="https://github.com/MahmoudAlmasi/DoghiPlayer" target="_blank" rel="noopener">{t('login.legal')}</a>
         </footer>
     )
 }

@@ -8,9 +8,9 @@ import { render } from 'solid-js/web'
 import { renderSVG } from 'uqr'
 import { t } from '../i18n'
 
-// The same UPI details the apps and the site carry (ui About.kt, site/src/lib/support.ts).
-export const UPI_ID = 'nevilnicks4321@okaxis'
-export const UPI_LINK = `upi://pay?pa=${UPI_ID}&pn=TMPlayer&cu=INR&tn=${encodeURIComponent('TMPlayer support')}`
+// The apps' own (About.kt): not an account. Whoever turns ASKING on (ui/sponsor.ts) puts theirs here first.
+export const UPI_ID = 'doghiplayer'
+export const UPI_LINK = `upi://pay?pa=${UPI_ID}&pn=DoghiPlayer&cu=INR&tn=${encodeURIComponent('DoghiPlayer support')}`
 
 const [request, setRequest] = createSignal<{ link: string; closed?: () => void } | null>(null)
 let drawn = false

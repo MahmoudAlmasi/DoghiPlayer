@@ -1,13 +1,13 @@
 // WP-104 and the account sheet (UX web): the version in the account menu's last line and at the foot of
-// Settings' main list is compact, the TMPlayer icon and "v1.28.7" (or "web" when the build has no
+// Settings' main list is compact, the DoghiPlayer icon and "v1.28.7" (or "web" when the build has no
 // number), and a press opens About, where the full line stays at the top and a press on it copies
-// "TMPlayer web (<commit>, <day>) <browser on system>" for support, the words changing once to
+// "DoghiPlayer web (<commit>, <day>) <browser on system>" for support, the words changing once to
 // "Version details copied" in a polite live region, with no account data. "Update available" is a button
 // of its own beside the compact version and only shows when a new version waits. Run at the phone's and
 // the desktop's widths (FORM_SPECS runs it at 390 and 1280 px).
 import { expect, test, type Page } from '@playwright/test'
 
-const LINE = /^TMPlayer web \(\w{3,7}, \d{4}-\d{2}-\d{2}\)/
+const LINE = /^DoghiPlayer web \(\w{3,7}, \d{4}-\d{2}-\d{2}\)/
 const COMPACT = /^(v\d+\.\d+(\.\d+)?|web)$/
 
 const picture = (page: Page) => page.locator('[data-you]')
@@ -22,7 +22,7 @@ test('the account menu ends with the compact version, 44 px to press, and a pres
     await expect(foot).toHaveAttribute('role', 'menuitem')
     await expect(foot.locator('.version-text')).toHaveText(COMPACT)
     await expect(foot.locator('img.version-mark')).toBeVisible()
-    await expect(foot).toHaveAttribute('aria-label', /^TMPlayer (v\d+\.\d+(\.\d+)?|web), open About$/)
+    await expect(foot).toHaveAttribute('aria-label', /^DoghiPlayer (v\d+\.\d+(\.\d+)?|web), open About$/)
     // It is the card's last line, under Add account, and one short line (no build, no browser).
     await expect(card.getByRole('menuitem').last()).toHaveText(COMPACT)
     // Layout height, not the bounding box: the menu opens with a scale animation (you-in), which shrinks the box for a moment.
@@ -96,7 +96,7 @@ test('About has the full version line at its top, which a press copies and says 
     await expect(line.locator('.version-text')).toHaveText('Version details copied')
     if (browserName === 'chromium') {
         const text = await page.evaluate(() => navigator.clipboard.readText())
-        expect(text).toMatch(/^TMPlayer web \(\w{3,7}, \d{4}-\d{2}-\d{2}\) .+/)
+        expect(text).toMatch(/^DoghiPlayer web \(\w{3,7}, \d{4}-\d{2}-\d{2}\) .+/)
         // Nothing of the account: not the name, the username, or a phone number.
         for (const secret of ['Dana', 'danatest', '+1']) expect(text).not.toContain(secret)
         expect(text).not.toMatch(/[\r\n]/)

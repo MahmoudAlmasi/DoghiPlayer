@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { HERO_ADVANCE_MS } from './motion.ts'
 
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8')
-const theme = new URL('../../../ui/src/shared/kotlin/com/tmplayer/ui/theme/', import.meta.url)
+const theme = new URL('../../../ui/src/shared/kotlin/com/doghiplayer/ui/theme/', import.meta.url)
 const motionKt = readFileSync(new URL('Motion.kt', theme), 'utf8')
 const scrimsKt = readFileSync(new URL('Scrims.kt', theme), 'utf8')
 const tokensKt = readFileSync(new URL('Tokens.kt', theme), 'utf8')

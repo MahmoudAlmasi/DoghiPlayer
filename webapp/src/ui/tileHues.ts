@@ -1,4 +1,4 @@
-// The settings tiles' hues. Source: ui/src/shared/kotlin/com/tmplayer/ui/theme/TileHues.kt (SettingsHues.of);
+// The settings tiles' hues. Source: ui/src/shared/kotlin/com/doghiplayer/ui/theme/TileHues.kt (SettingsHues.of);
 // the fills are the `--hue-*` custom properties in styles.css (tileHues.test.ts keeps both in step).
 
 export type TileHueName = 'blue' | 'sky' | 'cyan' | 'teal' | 'green' | 'amber' | 'orange' | 'red' | 'pink' | 'violet' | 'indigo' | 'slate'

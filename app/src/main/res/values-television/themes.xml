@@ -6,7 +6,7 @@
       window with no room for a notch, so the phone gets the plain full-screen theme in
       res/values/themes.xml instead.
     -->
-    <style name="Theme.TMPlayer.Player" parent="Theme.Leanback">
+    <style name="Theme.DoghiPlayer.Player" parent="Theme.Leanback">
         <item name="android:windowBackground">@android:color/black</item>
 
         <!--
@@ -18,7 +18,7 @@
         -->
         <item name="playbackProgressPrimaryColor">@color/accent</item>
         <item name="playbackControlsIconHighlightColor">@color/accent</item>
-        <item name="playbackControlsActionIcons">@style/TMPlayer.Leanback.ActionIcons</item>
+        <item name="playbackControlsActionIcons">@style/DoghiPlayer.Leanback.ActionIcons</item>
         <item name="playbackPaddingStart">@dimen/player_safe_h</item>
         <item name="playbackPaddingEnd">@dimen/player_safe_h</item>
     </style>
@@ -28,5 +28,5 @@
       television player uses these shapes, and a set drawn specially for this app would only make
       the buttons harder to recognise from across a room.
     -->
-    <style name="TMPlayer.Leanback.ActionIcons" parent="Widget.Leanback.PlaybackControlsActionIconsStyle" />
+    <style name="DoghiPlayer.Leanback.ActionIcons" parent="Widget.Leanback.PlaybackControlsActionIconsStyle" />
 </resources>

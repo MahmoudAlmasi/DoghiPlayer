@@ -93,7 +93,7 @@
           (StatusSheet), rather than by a layout-land folder, because the rest of this file is
           four hundred lines that would then exist twice.
         -->
-        <com.tmplayer.player.StatusSheet
+        <com.doghiplayer.player.StatusSheet
             android:id="@+id/status_sheet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -139,7 +139,7 @@
               without saying what it had gone wrong for. It sits above the warning rather than below
               it because it is what the viewer chose, and the failure is what happened to it.
             -->
-            <com.tmplayer.player.FileNameView
+            <com.doghiplayer.player.FileNameView
                 android:id="@+id/status_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -268,7 +268,7 @@
               screen ([SheetActions]). Go back comes last in either shape: it is the way out once
               the attempts have been offered.
             -->
-            <com.tmplayer.player.SheetActions
+            <com.doghiplayer.player.SheetActions
                 android:id="@+id/status_actions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -386,9 +386,9 @@
                     android:layout_height="wrap_content"
                     android:text="Go back"
                     android:visibility="gone" />
-            </com.tmplayer.player.SheetActions>
+            </com.doghiplayer.player.SheetActions>
             </LinearLayout>
-        </com.tmplayer.player.StatusSheet>
+        </com.doghiplayer.player.StatusSheet>
         </ScrollView>
     </FrameLayout>
 

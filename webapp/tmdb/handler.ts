@@ -58,7 +58,7 @@
 //        client's request but those parameters goes on to TMDB (no headers, no cookies, no address).
 //        Answers are kept at the edge (RAW_TTL, within TMDB's six months). Each client address has an
 //        allowance (RouteLimit, per isolate); above it a quiet 429 with Retry-After. Every answer of
-//        the route and of the picture route carries X-TMPlayer-Route: 1, so the apps can tell it from
+//        the route and of the picture route carries X-DoghiPlayer-Route: 1, so the apps can tell it from
 //        a page something else put in the way.
 //   GET /tmdb/tvmaze/<path>, POST /tmdb/anilist
 //        The apps' TVmaze and AniList calls (core MetaProxy), asked first so the edge cache answers
@@ -200,7 +200,7 @@ export function commonsAddress(tail: string): string | null {
 }
 
 /** Marks an answer of the route and the picture route as this server's own (core TmdbRoute checks it). */
-export const ROUTE_HEADER = 'X-TMPlayer-Route'
+export const ROUTE_HEADER = 'X-DoghiPlayer-Route'
 
 /** The TMDB calls the apps make (core TmdbApi), and nothing else. */
 const RAW_PATHS: readonly RegExp[] = [
@@ -333,7 +333,7 @@ export function createHandler(deps: Deps) {
     async function call(key: string, path: string, params: string): Promise<Reply> {
         const bearer = key.length > 40
         const url = `${API}/${path}?${params}${bearer ? '' : `&api_key=${encodeURIComponent(key)}`}`
-        const headers: Record<string, string> = { Accept: 'application/json', 'User-Agent': 'TMPlayer-web-posters' }
+        const headers: Record<string, string> = { Accept: 'application/json', 'User-Agent': 'DoghiPlayer-web-posters' }
         if (bearer) headers.Authorization = `Bearer ${key}`
         let response: Response
         try {
@@ -372,7 +372,7 @@ export function createHandler(deps: Deps) {
             response = await deps.fetch(
                 new Request(ANILIST, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'TMPlayer-web-posters' },
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'DoghiPlayer-web-posters' },
                     body: JSON.stringify({ query, variables }),
                 }),
             )
@@ -1206,7 +1206,7 @@ export function createHandler(deps: Deps) {
             plainLast[provider] = now()
             let response: Response
             try {
-                response = await deps.fetch(new Request(url, { headers: { Accept: accept, 'User-Agent': 'TMPlayer-web-posters' } }))
+                response = await deps.fetch(new Request(url, { headers: { Accept: accept, 'User-Agent': 'DoghiPlayer-web-posters' } }))
             } catch {
                 return { kind: 'failed' }
             }
@@ -1585,7 +1585,7 @@ export function createHandler(deps: Deps) {
         try {
             response = await deps.fetch(
                 new Request(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(candidateTitle)}&embed=akas`, {
-                    headers: { Accept: 'application/json', 'User-Agent': 'TMPlayer-web-posters' },
+                    headers: { Accept: 'application/json', 'User-Agent': 'DoghiPlayer-web-posters' },
                 }),
             )
         } catch {
@@ -1799,7 +1799,7 @@ export function createHandler(deps: Deps) {
             const target = externalAddress ?? `${IMAGES}/${size}${file}`
             if (!IMAGE_HOSTS.has(new URL(target).hostname)) return new Response('Not found', { status: 404 })
             upstream = await deps.fetch(
-                new Request(target, wmAddress ? { headers: { 'User-Agent': 'TMPlayer-web-posters (+https://tmplayer.org)' } } : undefined),
+                new Request(target, wmAddress ? { headers: { 'User-Agent': 'DoghiPlayer-web-posters (+https://github.com/MahmoudAlmasi/DoghiPlayer)' } } : undefined),
             )
         } catch {
             return unavailable('unavailable')
@@ -1857,7 +1857,7 @@ export function createHandler(deps: Deps) {
         const bearer = key.length > 40
         const query = params.toString()
         const address = `${API}/${path}?${query}${bearer ? '' : `${query ? '&' : ''}api_key=${encodeURIComponent(key)}`}`
-        const headers: Record<string, string> = { Accept: 'application/json', 'User-Agent': 'TMPlayer-route' }
+        const headers: Record<string, string> = { Accept: 'application/json', 'User-Agent': 'DoghiPlayer-route' }
         if (bearer) headers.Authorization = `Bearer ${key}`
         let upstream: Response | null = null
         for (let attempt = 0; attempt < 2 && (upstream === null || upstream.status >= 500); attempt++) {

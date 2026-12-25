@@ -9,7 +9,7 @@ promise a key the player lacks; this file is the wider map and the rules behind 
 
 1. **Esc closes one layer.** A dialog, then a menu or pane, then Settings or a page, then (desktop,
    full screen) the window's full screen. Never two at once. `ShortcutsAuditTest`.
-2. **Dialogs take Esc themselves.** `TmAlertDialog` (ui `Floating.kt`) closes on a bare Esc whichever
+2. **Dialogs take Esc themselves.** `DoghiAlertDialog` (ui `Floating.kt`) closes on a bare Esc whichever
    layer draws it (a desktop dialog layer, a tablet's hardware keyboard). The press is spent there, so
    the page under it never hears it. `Backspace` is the remote's Back in a dialog on the big screen.
 3. **Focus returns to the opener.** After a dialog or a sheet closes the control that opened it has
@@ -54,7 +54,7 @@ Command is Ctrl, or Cmd on a Mac. Read in `ShellState.onPreviewKey` (works insid
 
 ### Esc, in order
 
-1. A dialog (`TmAlertDialog`, a confirm, rename, poster picker).
+1. A dialog (`DoghiAlertDialog`, a confirm, rename, poster picker).
 2. The menu or palette over the page: the profile menu, Command+K palette (clears its text first).
 3. A detail pane, then a series or list page, then Settings (a modal page): `BackStack`, newest first.
 4. A selection or a search box with text (clears first, then closes).
@@ -113,7 +113,7 @@ time prompt (a dialog, closes itself); full screen (Esc leaves it, never the vid
 which stops the video, saves the place and returns to the page that opened it (2026-11-16: the desktop's in-app
 mini bar is gone; the phone follows with T12).
 
-## Web app (web.tmplayer.org): the window
+## Web app (doghi.somitv.workers.dev): the window
 
 Letter chords follow the letter on the keycap, or the key's place (K, J, F, A) on a layout without Latin letters (Cyrillic, Greek). Owned by `webapp/src/ui/shellKeys.ts` (the chord table, tested in `shellKeys.test.ts`, walked by
 `e2e/shell-keys.spec.ts`) and the arrows by `webapp/src/ui/VirtualGrid.tsx`. Command is Ctrl, or Cmd on
@@ -209,7 +209,7 @@ their keys are the `player.*_hint` strings on `OverlayButton`/`Tip` and were alr
 Keyboard on a tablet or a phone (a Bluetooth keyboard, headset or remote): while the row is down, Left
 and Right seek, Space, Enter, OK and media play pause toggle playback, digits jump to a tenth. Esc is
 Back everywhere (`MainActivity.onKeyDown`, not on a TV). Tab and the arrows walk any screen. A dialog
-closes on Esc (`TmAlertDialog`).
+closes on Esc (`DoghiAlertDialog`).
 
 Back: the first page leaves the app (no confirmation). Predictive back is on
 (`enableOnBackInvokedCallback`); the top level now claims no press so the system's back-to-home

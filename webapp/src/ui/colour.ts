@@ -7,7 +7,7 @@
  * Eight hand-tuned dark pairs, the lighter stop first. White on either stop is 6.9:1 or better.
  * The dark stop sits 65% of the way back toward the light one rather than near black (2026-10-31:
  * a fallback gradient read as plain black on an OLED screen); keep this list and the Kotlin one
- * in `core/src/pureMain/kotlin/com/tmplayer/data/NameColour.kt` alike.
+ * in `core/src/pureMain/kotlin/com/doghiplayer/data/NameColour.kt` alike.
  */
 export const PAIRS: readonly (readonly [string, string])[] = [
     ['#34397A', '#292D64'],

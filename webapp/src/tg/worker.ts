@@ -26,11 +26,11 @@ const base = new BaseTelegramClient({
     apiId: __TG_API_ID__,
     apiHash: __TG_API_HASH__,
     crypto: cryptoProvider(),
-    // The profile's own session (HX88), from the name the page gave this worker: the adopted profile's is `tmplayer` as always.
+    // The profile's own session (HX88), from the name the page gave this worker: the adopted profile's is `doghiplayer` as always.
     storage: storageOfWorker(self.name, testMode),
     testMode,
     initConnectionOptions: {
-        deviceModel: 'TMPlayer Web',
+        deviceModel: 'DoghiPlayer Web',
         appVersion: '2.0',
         systemVersion: navigator.userAgent.includes('iPhone') ? 'iOS' : 'Web',
     },
@@ -275,7 +275,7 @@ export const api = {
             phoneCodeHash: hash,
             ...(email ? { emailVerification: { _: 'emailVerificationCode', code } } : { phoneCode: code }),
         } as tl.auth.RawSignInRequest)
-        // A number with no account: TMPlayer does not create one.
+        // A number with no account: DoghiPlayer does not create one.
         if (res._ === 'auth.authorizationSignUpRequired') throw rpcLike('PHONE_NUMBER_UNOCCUPIED')
         return me(new User(await tg.notifyLoggedIn(res)))
     },
@@ -575,7 +575,7 @@ export const api = {
         await deleteMessages(tg, ids)
     },
 
-    /** "Turn off and delete the sync file": the file and an older TMPlayer's message gone from Saved Messages. */
+    /** "Turn off and delete the sync file": the file and an older DoghiPlayer's message gone from Saved Messages. */
     async syncDeleteAll(_: Ctx, known: number): Promise<boolean> {
         return deleteEverything(tg, known)
     },

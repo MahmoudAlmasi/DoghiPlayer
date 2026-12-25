@@ -8,8 +8,8 @@
 agp = "9.5.3"
 # tdl-coroutines 18.0.0 is built against kotlin-stdlib 2.3.21 (17.0.0 needed 2.4.21; 18.0.0 went back
 # down for macOS 11), so the compiler has to be at least 2.3.
-# The Kotlin Gradle plugin still comes from here: AGP 9 builds :app with it, and :core, :ui and
-# :desktop apply the multiplatform and jvm plugins at this version. 2.5.0 (2026-12-05) lists Gradle
+# The Kotlin Gradle plugin still comes from here: AGP 9 builds :app with it, and :core and :ui
+# apply the multiplatform plugin at this version. 2.5.0 (2026-12-05) lists Gradle
 # up to 9.8.1 and AGP up to 9.4.1 as fully supported.
 kotlin = "2.5.0"
 coreKtx = "1.19.1"
@@ -34,12 +34,12 @@ zxing = "3.5.4"
 # and adds VP8, VP9 and AV1 (dav1d) software decoders, which is why its natives are larger.
 # Held (2026-12-05): 1.11.1 is the newest stable; 1.12 is only a release candidate and needs minSdk 24.
 media3 = "1.11.1"
-# Held (2026-12-05): 0.19.0 is stable, but tmplayer-decoders.patch (tm4) no longer applies (ffmpeg/
+# Held (2026-12-05): 0.19.0 is stable, but doghiplayer-decoders.patch (doghi4) no longer applies (ffmpeg/
 # setup.sh, cpp/CMakeLists.txt; 0.17+ adds libass subtitles), so the rebase, a new FFmpeg build,
 # the source archive and a playback check come first. annotation and errorprone below follow it.
 nextlib = "1.11.1-0.16.0"
 # libVLC, the second Android engine (PR2): in every release, preview and Play build, a debug one only
-# with -PtmVlc=true, never the F-Droid one (docs/distribution/libvlc-spike.md says why). 3.7.8
+# with -PdoghiVlc=true, never the F-Droid one. 3.7.8
 # (2026-11-23) carries libVLC 3.0.25 like 3.7.7, same files, minSdk 17; 4.0.0-eap is not stable.
 libvlc = "3.7.8"
 leanback = "1.2.0"
@@ -69,41 +69,12 @@ json = "20260814"
 # through java.nio.file (File.toPath(), Files.move, FileChannel.open) and the plain one stops at
 # java.time.
 desugarJdkLibs = "2.1.5"
-# Desktop (Part B of the 2026-10-03 plan). Compose Multiplatform 1.12.2 maps to Jetpack Compose
-# 1.12; mediamp wraps libmpv. Its native runtime is a separate artifact per OS and does not come in
-# transitively, so :desktop names the ones it ships.
-# Back on 1.12.2 (2026-12-06): Compose MP and mediamp move together. 1.13.0 brings Skiko 0.156,
-# which dropped the internals mediamp 0.5.x reflects on (SkiaLayer.getRedrawer$skiko), so Play
-# crashed the desktop player; Skiko 0.150 cannot sit under 1.13 either (no SkiaLayer constructor
-# or RenderNode bounds it calls). mediamp 0.6.0 is the first built for 1.13: move to both at once
-# once it is on Maven Central, and MediampSkikoLinkTest (and --self-test) says whether they fit.
+# What :ui's jvm target, where its tests run, is built against. Compose Multiplatform 1.12.2 maps to
+# Jetpack Compose 1.12.
 composeMultiplatform = "1.12.2"
-# Held (2026-12-05): 0.5.3 is stable (surface lifecycle fixes #80, #98) but rebuilds the Windows
-# DLLs, so the GPL source archive (scripts/build-mediamp-source.sh, release.yml COVERED) must be
-# re-proven against the MSYS2 packages its build used before a release can carry it.
-mediamp = "0.5.2"
-appdirs = "1.5.0"
 # Material3 for Compose Multiplatform 1.12 (maps to Jetpack Material3 1.5 alphas); icons stay on
 # the last published core set, the same handful :app uses.
 cmpMaterial3 = "1.12.0-alpha03"
-# Desktop OS services (com.tmplayer.desktop.os). dbus-java carries MPRIS and the Linux sleep
-# inhibit; its native unix socket transport needs nothing beyond JDK 16+. JNA is pinned to what
-# Compose, mediamp and FileKit already resolve to, so the classpath carries one copy.
-dbusJava = "5.2.2"
-jna = "5.19.1"
-# The native folder picker for Settings > Storage location: IFileOpenDialog on Windows, the
-# FileChooser portal on Linux (so it works inside the Flatpak), NSOpenPanel on macOS.
-filekit = "0.17.1"
-# In-app trailers on the desktop (private/TRAILERS-PLAN.md, T4): the Java Chromium Embedded
-# Framework's API and its loader. Only the Java side ships (about 3 MB of jars with commons-compress
-# and Gson, before ProGuard); Chromium itself (140 to 170 MB per OS) is downloaded on the viewer's first
-# trailer, once they agree, and checked against the SHA-256 pinned in CefNatives.kt. A new version
-# here needs new pins there: the natives must be the build this API was made with. 152.0.6 never
-# finished starting Chromium on Fedora 43 under sway (2026-11-17); 146.0.10 starts there.
-# docs/BUILDING.md, "In-app trailers", says how to check a newer one.
-jcefmaven = "152.0.6"
-# dbus-java logs through SLF4J; with no provider every start prints a warning. Nothing to log to.
-slf4j = "2.0.20"
 # Casting to a Chromecast or Google TV from the phone (CP73): Google's Cast framework and the
 # MediaRouter it finds receivers with. The regular APK only; an F-Droid build has neither
 # (app/build.gradle.kts, fdroidBuild).
@@ -125,8 +96,9 @@ androidx-test-core = { group = "androidx.test", name = "core", version.ref = "an
 json = { group = "org.json", name = "json", version.ref = "json" }
 desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs_nio", version.ref = "desugarJdkLibs" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
-# DoghiPlayer only: a bzip2 reader for its voice (1.20 has no dependencies of its own).
+# The speech detector's engine on a build machine, for the film test in app/src/testLive alone.
 onnxruntime = { group = "com.microsoft.onnxruntime", name = "onnxruntime", version = "1.20.0" }
+# A bzip2 reader for the Persian voices (1.20 has no dependencies of its own).
 commons-compress = { group = "org.apache.commons", name = "commons-compress", version = "1.20" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
@@ -150,7 +122,7 @@ androidx-compose-material3 = { group = "androidx.compose.material3", name = "mat
 androidx-tv-material = { group = "androidx.tv", name = "tv-material", version.ref = "tvMaterial" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
-# Multiplatform (android and desktop jvm), for the view models `:ui` shares.
+# Multiplatform (android and jvm), for the view models `:ui` shares.
 androidx-lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose ={ group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
@@ -175,16 +147,9 @@ androidx-datastore-preferences = { group = "androidx.datastore", name = "datasto
 androidx-datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "datastore" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 sentry-android-core = { group = "io.sentry", name = "sentry-android-core", version.ref = "sentry" }
-# The plain JVM SDK that sentry-android-core is built on: the desktop's crash reports, and the
-# record, scrubber and daily limits both apps share in :core.
+# The plain JVM SDK that sentry-android-core is built on: the record, scrubber and daily limits in :core.
 sentry = { group = "io.sentry", name = "sentry", version.ref = "sentry" }
 
-mediamp-api = { group = "org.openani.mediamp", name = "mediamp-api", version.ref = "mediamp" }
-mediamp-mpv = { group = "org.openani.mediamp", name = "mediamp-mpv", version.ref = "mediamp" }
-mediamp-runtime-linux-x64 = { group = "org.openani.mediamp", name = "mediamp-mpv-runtime-linux-x64", version.ref = "mediamp" }
-mediamp-runtime-windows-x64 = { group = "org.openani.mediamp", name = "mediamp-mpv-runtime-windows-x64", version.ref = "mediamp" }
-mediamp-runtime-macos-arm64 = { group = "org.openani.mediamp", name = "mediamp-mpv-runtime-macos-arm64", version.ref = "mediamp" }
-kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutines" }
 cmp-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "cmpMaterial3" }
 # `:ui`'s jvm target compiles against these. Its android target takes the androidx artifacts from
 # the BOM instead, so that adding `:ui` does not move the Android app's Compose versions.
@@ -192,16 +157,8 @@ cmp-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "compo
 cmp-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "composeMultiplatform" }
 skiko-awt-runtime-linux-x64 = { group = "org.jetbrains.skiko", name = "skiko-awt-runtime-linux-x64", version = "0.150.2" }
 cmp-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
-# The desktop render tests' ComposeUiTest, named directly now that the plugin's compose.desktop.uiTestJUnit4 shorthand is deprecated.
+# The render tests' ComposeUiTest.
 cmp-ui-test-junit4 = { group = "org.jetbrains.compose.ui", name = "ui-test-junit4", version.ref = "composeMultiplatform" }
-appdirs = { group = "net.harawata", name = "appdirs", version.ref = "appdirs" }
-dbus-java-core = { group = "com.github.hypfvieh", name = "dbus-java-core", version.ref = "dbusJava" }
-dbus-java-transport-native-unixsocket = { group = "com.github.hypfvieh", name = "dbus-java-transport-native-unixsocket", version.ref = "dbusJava" }
-jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
-jna-platform = { group = "net.java.dev.jna", name = "jna-platform", version.ref = "jna" }
-filekit-dialogs-compose = { group = "io.github.vinceglb", name = "filekit-dialogs-compose", version.ref = "filekit" }
-jcefmaven = { group = "me.friwi", name = "jcefmaven", version.ref = "jcefmaven" }
-slf4j-nop = { group = "org.slf4j", name = "slf4j-nop", version.ref = "slf4j" }
 play-services-cast-framework = { group = "com.google.android.gms", name = "play-services-cast-framework", version.ref = "playServicesCast" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 androidx-mediarouter = { group = "androidx.mediarouter", name = "mediarouter", version.ref = "mediarouter" }
@@ -212,10 +169,8 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 # AGP's own plugin for the Android target of a Kotlin Multiplatform library, used by `:core` and
 # `:ui` (configured in `kotlin { android { } }`). AGP 9 no longer lets com.android.library sit
 # beside the multiplatform plugin. It has one variant and no Android resources or host tests here.
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
-compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 sentry-android = { id = "io.sentry.android.gradle", version.ref = "sentryGradle" }

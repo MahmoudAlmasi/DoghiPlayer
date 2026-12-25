@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import * as core from '../rules/core/tmplayer-rules.mjs'
+import * as core from '../rules/core/doghiplayer-rules.mjs'
 import type { Rules, Video } from '../rules'
 import { copyRows, groupRefs } from './copyPick.ts'
 import { cleanContext, correctionLines, NO_COPY_CONTEXT, type CopyContext } from './copyFit.ts'

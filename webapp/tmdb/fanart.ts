@@ -1,5 +1,5 @@
 // fanart.tv v3 clearlogos (`hdmovielogo` -> `movielogo` for movies by TMDB id, `hdtvlogo` -> `clearlogo`
-// for shows by TheTVDB id), kept behind `web.tmplayer.org/tmdb` so `FANART_API_KEY` stays server-side
+// for shows by TheTVDB id), kept behind `doghi.somitv.workers.dev/tmdb` so `FANART_API_KEY` stays server-side
 // and every build (including F-Droid) shares the same 30-day Cloudflare edge cache. When `FANART_API_KEY`
 // is absent, every caller degrades cleanly without failing `/tmdb/extras` or crashing the apps.
 
@@ -195,7 +195,7 @@ export function createFanart(deps: FanartDeps) {
         for (let attempt = 0; attempt < 2; attempt++) {
             if (attempt > 0) await sleep(RETRY_MS)
             response = await deps
-                .fetch(new Request(endpoint, { headers: { Accept: 'application/json', 'User-Agent': 'TMPlayer-web-posters' } }))
+                .fetch(new Request(endpoint, { headers: { Accept: 'application/json', 'User-Agent': 'DoghiPlayer-web-posters' } }))
                 .catch(() => null)
             if (response && response.status < 500) break
         }

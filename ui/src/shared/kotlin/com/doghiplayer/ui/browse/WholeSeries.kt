@@ -1,0 +1,111 @@
+package com.doghiplayer.ui.browse
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import com.doghiplayer.data.ChatRepository
+import com.doghiplayer.data.MediaCursors
+import com.doghiplayer.data.MediaItem
+import com.doghiplayer.data.MediaPage
+import com.doghiplayer.data.Series
+import com.doghiplayer.data.SeriesFill
+import com.doghiplayer.data.SizeFilter
+import com.doghiplayer.data.Td
+import com.doghiplayer.platform.LruMap
+import kotlinx.coroutines.CancellationException
+
+/**
+ * A show's page with every episode its chat holds, not only those the screen it was opened from
+ * had read ([SeriesFill]): [series] on the first frame, then the show made whole once its chat has
+ * been searched for it, a page at a time up to [SeriesFill.MAX_PAGES]. Kept per show for the run,
+ * so opening it again draws it whole at once and asks again only behind it.
+ */
+@Composable
+fun rememberWholeSeries(series: Series, topicId: Int = 0): Series = rememberWhole(series, topicId).series
+
+/** [rememberWholeSeries] with whether the show is known to be whole, for pages that count what is missing. */
+@Composable
+fun rememberWhole(series: Series, topicId: Int = 0): WholeSeries.Whole {
+    val whole by produceState(WholeSeries.peek(series) ?: WholeSeries.Whole(series, false), series, topicId) {
+        val read = try {
+            WholeSeries.read(series, topicId = topicId) { partial -> if (partial != value) value = partial }
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (failure: Exception) {
+            println("WholeSeries: read failed: ${failure.message}")
+            null
+        }
+        if (read != null && read != value) value = read
+    }
+    return whole
+}
+
+/** The searches behind [rememberWholeSeries], and what they found, by show. */
+object WholeSeries {
+    /** A show as far as it was read, and whether its whole chat was (false: offline, over the budget, stopped). */
+    data class Whole(val series: Series, val complete: Boolean)
+
+    private val kept = LruMap<String, Whole>(KEPT)
+
+    /**
+     * The smallest video the search keeps: the viewer's "Smallest video shown", told by Home each
+     * time it reads its limits (the default 50 MB until then), so a sample is not taken for an episode.
+     */
+    @Volatile
+    var floor: Long = SizeFilter.DEFAULT_MIN
+
+    /** [series] as made whole before, when that still holds every episode it has now. */
+    fun peek(series: Series): Whole? =
+        kept[keyOf(series)]?.takeIf { it.series.episodeCount >= series.episodeCount && it.series.key == series.key }
+
+    /**
+     * Searches [series]' chat for it ([fetch], Telegram by default), within the smallest video shown ([floor]) so a short sample is not taken for an episode, and folds in what belongs to it.
+     * [topicId] 0 searches the whole chat (a show's seasons can sit in other topics than its newest episode); a caller passes a topic only when its grid showed one.
+     * [onFold] hears the show every [SeriesFill.FOLD_EVERY] pages. The result is complete only
+     * when the search reached the end of the chat; a failed or empty fetch, or the page budget, leaves it partial.
+     */
+    suspend fun read(
+        series: Series,
+        fetch: suspend (chatId: Long, query: String, cursors: MediaCursors, topicId: Int) -> MediaPage? = ::telegram,
+        topicId: Int = 0,
+        onFold: (Whole) -> Unit = {},
+    ): Whole {
+        val before = peek(series)
+        if (before?.complete == true) return before
+        val query = SeriesFill.queryOf(series) ?: return Whole(series, true)
+        val chatId = series.cover.chatId
+        val topic = topicId
+        val found = ArrayList<MediaItem>()
+        var cursors = MediaCursors()
+        var complete = false
+        try {
+            for (page in 1..SeriesFill.MAX_PAGES) {
+                val read = fetch(chatId, query, cursors, topic) ?: break
+                found += read.items.filter { SizeFilter.matches(it.sizeBytes, floor, SizeFilter.DEFAULT_MAX) }
+                if (read.endReached || read.cursors.allDone) {
+                    complete = true
+                    break
+                }
+                cursors = read.cursors
+                if (page % SeriesFill.FOLD_EVERY == 0) onFold(Whole(SeriesFill.merge((before?.series ?: series), found), false))
+            }
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (failure: Exception) {
+            println("WholeSeries: search stopped: ${failure.message}")
+        }
+        val whole = Whole(SeriesFill.merge(before?.series ?: series, found), complete)
+        kept[keyOf(series)] = whole
+        return whole
+    }
+
+    private suspend fun telegram(chatId: Long, query: String, cursors: MediaCursors, topicId: Int): MediaPage? {
+        val session = Td.awaitConnectedSessionOrNull() ?: return null
+        return ChatRepository(session.client).mediaPage(chatId, cursors, query = query, pageSize = SeriesFill.PAGE, topicId = topicId)
+    }
+
+    private fun keyOf(series: Series) = "${series.cover.chatId}|${series.key}"
+
+    /** Shows kept made whole: a run's worth of pages opened. */
+    private const val KEPT = 48
+}

@@ -1,7 +1,7 @@
 // The title logo, the card score and the opening loader's facts (HX15), over a mocked /tmdb worker:
 // a placeholder while the extras are on their way, the logo once they and its file are in, the
 // name where TMDB has none, a card's TMDB score only once the browser keeps the title's extras,
-// and nothing new at all with posters off. Pictures go to $TMPLAYER_SHOTS when it is set.
+// and nothing new at all with posters off. Pictures go to $DOGHIPLAYER_SHOTS when it is set.
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { fakeCase, noSizeFloor, openDetail } from './helpers'
@@ -30,7 +30,7 @@ async function mockTmdb(page: Page, logo: string | null, hold?: Promise<void>) {
 }
 
 async function shot(page: Page, name: string, project: string) {
-    const dir = process.env.TMPLAYER_SHOTS
+    const dir = process.env.DOGHIPLAYER_SHOTS
     if (dir) await page.screenshot({ path: `${dir}/web-${project}-${name}.png` })
 }
 

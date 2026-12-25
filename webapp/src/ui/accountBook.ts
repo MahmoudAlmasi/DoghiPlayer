@@ -1,12 +1,12 @@
 // The web player's profiles (HX88 phase B3), the rules core's Accounts and AccountSwitcher keep
-// (docs/agents/multi-account.md), with nothing of the page in it so `node --test` runs it:
+//, with nothing of the page in it so `node --test` runs it:
 //
 // - At most three profiles; one Telegram client at a time (the page runs one profile, a switch
 //   reloads it into the next).
 // - The login already in this browser is adopted in place as profile 1 (`main`): its storage keeps
-//   the names it always had (mtcute's `tmplayer`, the keys of `tmplayer-app` as they are), so going
+//   the names it always had (mtcute's `doghiplayer`, the keys of `doghiplayer-app` as they are), so going
 //   back to an older build still finds it. Any other profile has a folder name, and its storage is
-//   named after it (`tmplayer-<folder>`, keys `@<folder>:<key>`).
+//   named after it (`doghiplayer-<folder>`, keys `@<folder>:<key>`).
 // - With one profile nothing changes: no picker, the same names.
 // - The book is outside data (localStorage, hand edits, an older build): it is read through a
 //   schema, a profile that does not hold up is left out, and a book that does not is the adopted
@@ -299,7 +299,7 @@ export interface Names {
     lock: string
     /** The Telegram worker's name, which tells it its storage. */
     worker: string
-    /** Put before an account key in `tmplayer-app`; '' for the adopted profile. */
+    /** Put before an account key in `doghiplayer-app`; '' for the adopted profile. */
     keyPrefix: string
     lastPosition: string
     syncShared: string
@@ -309,16 +309,16 @@ export interface Names {
 
 export function namesOf(id: string, test = false): Names {
     const folder = id === ADOPTED || !FOLDER.test(id) ? null : id
-    const tg = test ? 'tmplayer-test' : 'tmplayer'
+    const tg = test ? 'doghiplayer-test' : 'doghiplayer'
     return {
         mtcute: folder ? `${tg}-${folder}` : tg,
-        lock: folder ? `tmplayer-telegram:${folder}` : 'tmplayer-telegram',
+        lock: folder ? `doghiplayer-telegram:${folder}` : 'doghiplayer-telegram',
         worker: folder ? `telegram:${folder}` : 'telegram',
         keyPrefix: folder ? `@${folder}:` : '',
-        lastPosition: folder ? `tmplayer-last-position@${folder}` : 'tmplayer-last-position',
-        syncShared: folder ? `tmplayer-sync-state@${folder}` : 'tmplayer-sync-state',
-        subpicks: folder ? `tmplayer-subpicks-${folder}` : 'tmplayer-subpicks',
-        photo: `tmplayer-account-photo:${folder ?? ADOPTED}`,
+        lastPosition: folder ? `doghiplayer-last-position@${folder}` : 'doghiplayer-last-position',
+        syncShared: folder ? `doghiplayer-sync-state@${folder}` : 'doghiplayer-sync-state',
+        subpicks: folder ? `doghiplayer-subpicks-${folder}` : 'doghiplayer-subpicks',
+        photo: `doghiplayer-account-photo:${folder ?? ADOPTED}`,
     }
 }
 
@@ -331,7 +331,7 @@ export function storageOfWorker(workerName: string, test = false): string {
 // ---- Which keys are the device's ------------------------------------------------------------
 
 /**
- * Keys of `tmplayer-app` every profile shares (core's AccountKeys.DEVICE): Settings' object (theme,
+ * Keys of `doghiplayer-app` every profile shares (core's AccountKeys.DEVICE): Settings' object (theme,
  * sizes, sort, Home's rows, rewind), the player's switches, speeds by show, the copy habit and the
  * online subtitle setup. Every other key is the profile's own: a key nobody classed stays private.
  */

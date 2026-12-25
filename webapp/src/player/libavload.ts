@@ -1,18 +1,18 @@
 import type * as LibAVTypes from '../../libav/libav.types'
 
 /**
- * Starts TMPlayer's libav.js builds (webapp/libav/build.sh), served from public/libav/ and loaded
+ * Starts DoghiPlayer's libav.js builds (webapp/libav/build.sh), served from public/libav/ and loaded
  * only when a file needs them, each in its own worker:
  *
- * - `tmplayer`: the player engine (libav.ts), containers mediabunny cannot open and SD pictures.
- * - `tmplayer-sound`: sound decoders alone (libavsound.ts), for a track mediabunny reads but this
+ * - `doghiplayer`: the player engine (libav.ts), containers mediabunny cannot open and SD pictures.
+ * - `doghiplayer-sound`: sound decoders alone (libavsound.ts), for a track mediabunny reads but this
  *   browser cannot decode.
  *
  * Engines without bulk memory (Chromium 74 and older: webOS 5, Tizen 2020) get the `.mvp.wasm`
  * lowered to the first WebAssembly.
  */
 export type LibAV = LibAVTypes.LibAV
-export type Variant = 'tmplayer' | 'tmplayer-sound'
+export type Variant = 'doghiplayer' | 'doghiplayer-sound'
 
 /** Beside the page's own files: the TV build lives under /tv/ and ships its own copy (dist-tv/libav). */
 // Under plain node (the unit tests) there is no Vite env: the page's root is the base then.
@@ -90,7 +90,7 @@ function loadFrontend(): Promise<Frontend> {
         const w = window as unknown as { LibAV?: Frontend & { base?: string } }
         w.LibAV = { ...(w.LibAV ?? {}), base: BASE } as Frontend & { base: string }
         const s = document.createElement('script')
-        s.src = `${BASE}/libav-${VERSION}-tmplayer.js`
+        s.src = `${BASE}/libav-${VERSION}-doghiplayer.js`
         s.async = true
         s.onload = () => (w.LibAV?.LibAV ? resolve(w.LibAV) : reject(new Error('libav.js did not load')))
         s.onerror = () => reject(new Error('libav.js did not load'))
@@ -99,7 +99,7 @@ function loadFrontend(): Promise<Frontend> {
 }
 
 /** A new libav.js instance of `variant`, in its own worker. A failed load (offline) is tried again next time. */
-export async function startLibav(variant: Variant = 'tmplayer'): Promise<LibAV> {
+export async function startLibav(variant: Variant = 'doghiplayer'): Promise<LibAV> {
     frontend ??= loadFrontend().catch((e) => {
         frontend = null
         throw e

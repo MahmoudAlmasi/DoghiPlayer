@@ -10,7 +10,7 @@ decode of the same file (bit for bit), feeds 4 damaged copies of its packets to 
 a container `FfmpegExtractor` reads it also runs `demuxtest` (small reads, decode of the first
 packets, a seek to the middle, a seek back to the start, 12 damaged copies of the file).
 
-Measured 2026-11-15 (worker w14, FFmpeg 9.0.1 host build, tm4 sources): 25 of the 25 targets have a
+Measured 2026-11-15 (worker w14, FFmpeg 9.0.1 host build, doghi4 sources): 25 of the 25 targets have a
 real sample and decode bit for bit; 1 container (Vivo) plays but cannot seek. A second pass (worker w15, same day) added the two decoders
 Vivo's sound needs (G.723.1, Siren) and the MPEG-1 sequence header fix. Details below the table.
 
@@ -99,7 +99,7 @@ Damaged-input runs on every one of these (4 seeds per decoder, 12 per container)
 * `ContainerSeekMap` reports Vivo as unseekable (`NO_TIME_SEEK`), so the bar does not offer a drag
   that ends the video.
 
-## Added in the same tm4 (never released, so no tm5), w15
+## Added in the same doghi4 (never released, so no tm5), w15
 
 * `ENABLED_DECODERS` has `g723_1` and `siren` (both LGPL in FFmpeg 9.0.1: no `--enable-gpl` needed).
   Both decode the Vivo samples bit for bit against the reference ffmpeg (`bush.viv` G.723.1,

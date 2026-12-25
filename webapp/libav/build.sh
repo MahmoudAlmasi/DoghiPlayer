@@ -1,12 +1,12 @@
 #!/bin/sh
-# Builds TMPlayer's two libav.js variants (FFmpeg in WebAssembly) for what the browser cannot play:
+# Builds DoghiPlayer's two libav.js variants (FFmpeg in WebAssembly) for what the browser cannot play:
 #
-#   tmplayer        (fragments.json) the player engine: AVI, FLV, ASF/WMV, RealMedia, MPEG-PS, and
+#   doghiplayer        (fragments.json) the player engine: AVI, FLV, ASF/WMV, RealMedia, MPEG-PS, and
 #                   MP4/3GP, Matroska, MPEG-TS and Ogg whose picture or sound mediabunny cannot hand
 #                   to the browser; SD pictures decoded (MPEG-4 Part 2, MPEG-1/2, WMV, VC-1, H.263,
 #                   RealVideo, Theora, VP6 and older), the sound of every C1 family decoded. H.264 and
 #                   HEVC are only parsed (copied, never decoded here).
-#   tmplayer-sound  (fragments-sound.json) the sound decoders of the codecs mediabunny names (AAC,
+#   doghiplayer-sound  (fragments-sound.json) the sound decoders of the codecs mediabunny names (AAC,
 #                   MPEG audio, Opus, Vorbis, FLAC) for a track this browser cannot decode (no
 #                   WebCodecs on the TVs, Vorbis or Opus in old Safari, MPEG Layer II anywhere).
 #
@@ -78,7 +78,7 @@ build() { # variant, fragments file
 		--enable-mutable-globals -o /dev/null
 }
 
-build tmplayer fragments.json
-build tmplayer-sound fragments-sound.json
+build doghiplayer fragments.json
+build doghiplayer-sound fragments-sound.json
 cp "$dist/libav.types.d.ts" "$here/libav.types.d.ts"
 echo "built: $(ls "$out")"

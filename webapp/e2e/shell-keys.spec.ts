@@ -266,7 +266,7 @@ test('a huge account: Ctrl+End reaches the last chat and the page draws only a f
 test('the TV skin keeps its remote walk: the shell chords do nothing there', async ({ page }) => {
     await page.addInitScript(() => {
         try {
-            localStorage.setItem('tmplayer-layout', 'tv')
+            localStorage.setItem('doghiplayer-layout', 'tv')
         } catch {}
     })
     await page.setViewportSize({ width: 1920, height: 1080 })

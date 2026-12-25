@@ -7,17 +7,17 @@
 import { createSignal, untrack } from 'solid-js'
 import * as B from './ui/accountBook'
 
-const BOOK_KEY = 'tmplayer-accounts'
+const BOOK_KEY = 'doghiplayer-accounts'
 /** sessionStorage: the profile this tab chose (or switched to). */
-const TAB_KEY = 'tmplayer-tab-profile'
+const TAB_KEY = 'doghiplayer-tab-profile'
 /** sessionStorage: a line or a step a reload carries on with. */
-const INTENT_KEY = 'tmplayer-accounts-intent'
+const INTENT_KEY = 'doghiplayer-accounts-intent'
 /** sessionStorage: the PIN profile this tab entered the PIN of (only ever the open one; never in localStorage). */
-const UNLOCK_KEY = 'tmplayer-tab-unlocked'
+const UNLOCK_KEY = 'doghiplayer-tab-unlocked'
 /** sessionStorage: work this tab carries on in a profile's page with no screen shown (a sign out of it, Remove all). */
-const PENDING_KEY = 'tmplayer-accounts-pending'
+const PENDING_KEY = 'doghiplayer-accounts-pending'
 /** sessionStorage: when the tab was hidden, for the relock after a minute away. */
-const HIDDEN_KEY = 'tmplayer-tab-hidden-at'
+const HIDDEN_KEY = 'doghiplayer-tab-hidden-at'
 
 const testMode = import.meta.env.DEV && import.meta.env.VITE_TG_TEST === '1'
 
@@ -55,7 +55,7 @@ const tabChoice = session(TAB_KEY)
 if (B.relockDue(first, B.find(first, tabChoice)?.id ?? first.active, hiddenAt(), Date.now())) setSession(UNLOCK_KEY, null)
 setSession(HIDDEN_KEY, null)
 /** sessionStorage: the unlock's token, left by a page of this tab that starts the next one on its unlocked profile. */
-const HANDOFF_KEY = 'tmplayer-unlock-handoff'
+const HANDOFF_KEY = 'doghiplayer-unlock-handoff'
 
 function navigationType(): string | null {
     try {
@@ -144,7 +144,7 @@ function holdToken(t: string, onCopy: () => void) {
     if (!locks) return
     releaseHold?.()
     locks
-        .request(`tmplayer-unlock:${t}`, { ifAvailable: true }, (lock) => {
+        .request(`doghiplayer-unlock:${t}`, { ifAvailable: true }, (lock) => {
             if (!lock) return onCopy()
             return new Promise<void>((resolve) => (releaseHold = resolve))
         })
@@ -376,7 +376,7 @@ export function takeIntent(): Intent | null {
 export const leaveIntent = (intent: Intent | null) => setSession(INTENT_KEY, intent ? JSON.stringify(intent) : null)
 
 /** The profile this tab was on before it began adding one: Cancel goes back to it (or to the picker, for a PIN profile). */
-const FROM_KEY = 'tmplayer-add-from'
+const FROM_KEY = 'doghiplayer-add-from'
 export const addingFrom = () => session(FROM_KEY)
 export const setAddingFrom = (id: string | null) => setSession(FROM_KEY, id)
 

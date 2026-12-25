@@ -1,7 +1,7 @@
 // The licence notices served beside the app as /licenses.txt (Settings links to it, and the service
 // worker keeps it for reading offline). rollup-plugin-license lists every package that ends up in a
 // built file, from the page's build and the workers' builds alike; the parts that come from no npm
-// package (TMPlayer's own code, the Kotlin standard library in the rules, FFmpeg inside the sound
+// package (DoghiPlayer's own code, the Kotlin standard library in the rules, FFmpeg inside the sound
 // decoders) are written here by hand.
 import { readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
@@ -32,11 +32,11 @@ function libavcodecVersion(): string | null {
 
 function own(): string {
     return [
-        'TMPlayer for the web',
+        'DoghiPlayer for the web',
         '',
         'A player for the videos already in your own Telegram chats. Unofficial, not affiliated with Telegram.',
         'Free software under the GNU General Public License, version 3 or later, with an additional',
-        'permission for OpenSSL. Source and licence: https://github.com/dracu-lah/TMPlayer',
+        'permission for OpenSSL. Source and licence: https://github.com/MahmoudAlmasi/DoghiPlayer',
         '',
         'It contains the components below. Their copyrights stay with their authors, and their licence',
         'terms continue to apply.',
@@ -59,14 +59,14 @@ function ffmpeg(): string {
         'https://github.com/Vanilagy/mediabunny/tree/main/packages (ac3, dts, aac-encoder)',
         '',
         "AVI, FLV, WMV, RealMedia and VOB files, and pictures or sound the browser cannot decode, are read",
-        "and decoded by TMPlayer's own two builds of FFmpeg 9.0 (libavformat, libavcodec, libavutil,",
+        "and decoded by DoghiPlayer's own two builds of FFmpeg 9.0 (libavformat, libavcodec, libavutil,",
         'libswresample) made with libav.js 6.10.9.0 (Yahweasel, 0BSD-style wrapper) and emfiberthreads 1.3',
-        '(0BSD), no GPL parts: the separate files libav/libav-6.10.9.0-tmplayer.* (containers, pictures and',
-        'sound) and libav/libav-6.10.9.0-tmplayer-sound.* (sound only), each with a .mvp.wasm lowered by',
+        '(0BSD), no GPL parts: the separate files libav/libav-6.10.9.0-doghiplayer.* (containers, pictures and',
+        'sound) and libav/libav-6.10.9.0-doghiplayer-sound.* (sound only), each with a .mvp.wasm lowered by',
         'Binaryen for older TVs. They load only when a video needs them, so they can be replaced with your',
         'own builds of the same names.',
         'The exact sources (FFmpeg, libav.js, emfiberthreads) and the build script are served beside them:',
-        '/libav/sources/ (README.txt there), and are in TMPlayer\'s repository under webapp/libav/.',
+        '/libav/sources/ (README.txt there), and are in DoghiPlayer\'s repository under webapp/libav/.',
         '',
         "Videos the browser plays neither as they are nor repacked are played by movi-player (Apache 2.0,",
         'listed above), whose WebAssembly part is a build of FFmpeg (libavformat, libavcodec 63.1.102,',
@@ -81,7 +81,7 @@ function kotlin(): string {
     return [
         'Kotlin standard library',
         'Licence: Apache License 2.0 (the text is at the end of this file)',
-        "Inside TMPlayer's own rules, compiled from TMPlayer's core into the Telegram worker (assets/worker-*.js).",
+        "Inside DoghiPlayer's own rules, compiled from DoghiPlayer's core into the Telegram worker (assets/worker-*.js).",
         'Source: https://github.com/JetBrains/kotlin',
     ].join('\n')
 }
@@ -147,7 +147,7 @@ export function notices(extra: () => string[] = () => []): { page: Plugin[]; wor
     }
     const collector = () => license({ thirdParty: { includePrivate: false, output: collect as never } }) as unknown as Plugin
     const writer: Plugin = {
-        name: 'tmplayer-notices',
+        name: 'doghiplayer-notices',
         apply: 'build',
         generateBundle() {
             if (found.size === 0) this.error('rollup-plugin-license found no packages: the notices would be empty')

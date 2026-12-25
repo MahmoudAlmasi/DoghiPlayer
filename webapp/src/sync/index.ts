@@ -413,7 +413,7 @@ export async function setSyncOn(on: boolean): Promise<void> {
     }
 }
 
-/** "Turn off and delete the sync file": off here, and the file (and an older TMPlayer's message) out of Saved Messages. True when it is gone. */
+/** "Turn off and delete the sync file": off here, and the file (and an older DoghiPlayer's message) out of Saved Messages. True when it is gone. */
 export async function turnOffAndDelete(): Promise<boolean> {
     // Off first, so a sync under way writes nothing more, then it is waited for: no edit of the file meets its deletion.
     await setSyncOn(false)

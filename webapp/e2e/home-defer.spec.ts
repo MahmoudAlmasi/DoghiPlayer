@@ -30,7 +30,7 @@ async function inForm(page: Page, form: Form) {
     if (form.layout === 'phone') return
     await page.addInitScript((layout) => {
         try {
-            localStorage.setItem('tmplayer-layout', layout)
+            localStorage.setItem('doghiplayer-layout', layout)
         } catch {}
     }, form.layout)
 }
@@ -41,7 +41,7 @@ async function starChats(page: Page) {
     await page.evaluate(
         ([count, first]) =>
             new Promise<void>((resolve, reject) => {
-                const open = indexedDB.open('tmplayer-app')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {

@@ -10,7 +10,7 @@
 //    Back, Escape, a tap outside and a drag down on the grip close it, focus returns to the picture; it
 //    fits without scrolling at 390 by 844 and at 360 by 640 with text at 130 percent. Wider windows keep
 //    the anchored card with the same content.
-//  - Settings shows the TMPlayer icon in its header and ends its main list with the compact version, in
+//  - Settings shows the DoghiPlayer icon in its header and ends its main list with the compact version, in
 //    landscape and in the desktop's two panes too.
 // SHOTS=1 also writes pictures to design/account-sheet-web/ (index.html shows them).
 import { mkdirSync } from 'node:fs'
@@ -177,7 +177,7 @@ test.describe('the account entry on the TV bar stays', () => {
     test.use({ viewport: { width: 1920, height: 1080 } })
 
     test('the same node across the TV tabs', async ({ page }) => {
-        await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'tv'))
+        await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'tv'))
         await page.goto('/')
         const entry = page.locator('.tv-bar .tv-picture')
         await expect(entry).toBeVisible()
@@ -344,7 +344,7 @@ for (const size of [
         test.use({ viewport: { width: size.width, height: size.height } })
 
         test('the same content in an anchored card, the pill ends with the account', async ({ page }) => {
-            await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'desktop'))
+            await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'desktop'))
             await page.goto('/')
             await expect(pill(page).locator('> .nav-cell')).toHaveCount(5)
             await expect(pill(page).locator('> .nav-cell').last()).toHaveAttribute('data-you', '')
@@ -359,7 +359,7 @@ for (const size of [
         })
 
         test('Settings: the two panes end the list with the compact version, the icon is in the header', async ({ page }) => {
-            await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'desktop'))
+            await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'desktop'))
             await page.goto('/settings')
             await expect(page.locator('.set-head .set-title-mark img.version-mark')).toBeVisible()
             const list = page.locator('.set-list')
@@ -422,7 +422,7 @@ test.describe('pictures', () => {
             mkdirSync(DIR, { recursive: true })
             const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: s.width, height: s.height }, screen: { width: s.width, height: s.height }, hasTouch: s.phone, isMobile: s.phone, deviceScaleFactor: 2 })
             const page = await context.newPage()
-            if (!s.phone) await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'desktop'))
+            if (!s.phone) await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'desktop'))
             if (s.zoom) await zoom(page, s.zoom)
             await page.goto(s.url)
             await expect(page.locator('#main-nav')).toBeVisible()

@@ -87,7 +87,7 @@ test('jpegSize reads a header and refuses garbage', () => {
 })
 
 test('the storyboard numbers match the apps (StoryboardMaps.kt)', () => {
-    const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/tmplayer/data/StoryboardMaps.kt', import.meta.url), 'utf8')
+    const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/doghiplayer/data/StoryboardMaps.kt', import.meta.url), 'utf8')
     const number = (name: string) => Number(kotlin.match(new RegExp(`const val ${name} = ([0-9_]+)`))?.[1].replaceAll('_', ''))
     assert.equal(number('LONE_TILE_MS'), LONE_TILE_MS)
     assert.equal(number('MAX_TILES'), MAX_TILES)

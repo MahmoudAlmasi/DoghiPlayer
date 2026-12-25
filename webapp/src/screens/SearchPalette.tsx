@@ -1,4 +1,4 @@
-// Search at the desktop layout, as the desktop app's search palette has it (desktop/.../SearchPalette.kt): a card
+// Search at the desktop layout, as the desktop app's search palette has it: a card
 // with the field, the filter chips once there is an answer to filter, and one list the arrow keys walk, in sections
 // (recent searches and recent chats on an empty box; chats, videos, ways on and Go to under words). The field keeps the
 // keyboard: Up, Down, PageUp and PageDown move the highlight, Enter opens it, Ctrl or Cmd+Enter plays a video, Esc
@@ -20,7 +20,7 @@ import { chatName } from './Chats'
 import { buildSections, DEFAULT_FILTERS, filterTiles, filtersAreDefault, flatten, keepKey, KIND_FILTERS, kindKey, moveKey, PAGE, PLACE_IDS, PLACE_PATH, placeMatches, readFilters, topMatchTile, VIDEOS_FIRST, type ActionId, type Filters, type KindFilter, type PlaceId, type Row, type SectionId } from '../ui/searchPalette'
 import type { ChatItem, ChatsEvent, Tile } from '../tg/types'
 
-const FILTERS_KEY = 'tmplayer-search-filters'
+const FILTERS_KEY = 'doghiplayer-search-filters'
 const [filters, setFiltersNow] = createSignal<Filters>(DEFAULT_FILTERS)
 let filtersRead = false
 /** This device's filters, put back the first time the palette opens and kept as they change (the desktop keeps them in its settings). */

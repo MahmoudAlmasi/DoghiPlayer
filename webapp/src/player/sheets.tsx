@@ -21,7 +21,7 @@ const say = (key: string, params?: Record<string, string>) => t(key as Key, para
 export const variant = () => (form() === 'phone' ? 'phone' : form() === 'tv' ? 'tv' : 'desktop')
 
 /**
- * A dropdown under or over the button that opened it (TmDropdownMenu: Floating.MenuShape, the
+ * A dropdown under or over the button that opened it (DoghiDropdownMenu: Floating.MenuShape, the
  * menu tone and its hairline), or on a phone the overflow's popup at the top end. A click outside
  * or Escape closes it.
  */

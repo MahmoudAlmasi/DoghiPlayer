@@ -53,7 +53,7 @@ test('a TVmaze search goes to TVmaze as the app asked it, is passed on marked an
     assert.equal(s.calls.length, 1)
     assert.equal(s.calls[0].url, 'https://api.tvmaze.com/singlesearch/shows?q=a+show')
     assert.equal(s.calls[0].headers.get('cf-connecting-ip'), null)
-    assert.match(s.calls[0].headers.get('user-agent') ?? '', /^TMPlayer-proxy/)
+    assert.match(s.calls[0].headers.get('user-agent') ?? '', /^DoghiPlayer-proxy/)
     const second = await s.get('/tmdb/tvmaze/singlesearch/shows?q=a%20show')
     assert.equal(second.status, 200)
     assert.equal(second.headers.get('X-Poster-Cache'), 'hit')
@@ -324,7 +324,7 @@ function kotlinConst(source: string, name: string): string {
 }
 
 test('the allowed AniList queries are word for word the ones core AniListApi sends', () => {
-    const kotlin = readFileSync(new URL('../../core/src/pureMain/kotlin/com/tmplayer/online/MetaApis.kt', import.meta.url), 'utf8')
+    const kotlin = readFileSync(new URL('../../core/src/pureMain/kotlin/com/doghiplayer/online/MetaApis.kt', import.meta.url), 'utf8')
     const aniList = kotlin.slice(kotlin.indexOf('class AniListApi('))
     assert.equal(kotlinConst(aniList, 'QUERY'), ANILIST_SEARCH)
     assert.equal(kotlinConst(aniList, 'EPISODES_QUERY'), ANILIST_EPISODES)

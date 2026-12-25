@@ -2,18 +2,18 @@
 #
 # R8's startup profile parser takes exact class descriptors (no wildcards). Kept narrow to the
 # launch path from Application.onCreate through the first Home frame so classes.dex stays small.
-Lcom/tmplayer/App;
-Lcom/tmplayer/MainActivity;
-Lcom/tmplayer/ui/browse/HomePaneKt;
-Lcom/tmplayer/data/HomeRow;
-Lcom/tmplayer/data/HomeRow$Continue;
-Lcom/tmplayer/data/HomeRow$Chat;
-Lcom/tmplayer/data/HomeRow$WatchLater;
-Lcom/tmplayer/data/HomeRow$Listed;
-Lcom/tmplayer/data/HomeRow$NewEpisodes;
-Lcom/tmplayer/data/HomeRow$Recent;
-Lcom/tmplayer/data/HomeRows;
-Lcom/tmplayer/data/Td;
-Lcom/tmplayer/data/TdSession;
-Lcom/tmplayer/data/MediaName;
-Lcom/tmplayer/data/ParsedName;
+Lcom/doghiplayer/App;
+Lcom/doghiplayer/MainActivity;
+Lcom/doghiplayer/ui/browse/HomePaneKt;
+Lcom/doghiplayer/data/HomeRow;
+Lcom/doghiplayer/data/HomeRow$Continue;
+Lcom/doghiplayer/data/HomeRow$Chat;
+Lcom/doghiplayer/data/HomeRow$WatchLater;
+Lcom/doghiplayer/data/HomeRow$Listed;
+Lcom/doghiplayer/data/HomeRow$NewEpisodes;
+Lcom/doghiplayer/data/HomeRow$Recent;
+Lcom/doghiplayer/data/HomeRows;
+Lcom/doghiplayer/data/Td;
+Lcom/doghiplayer/data/TdSession;
+Lcom/doghiplayer/data/MediaName;
+Lcom/doghiplayer/data/ParsedName;

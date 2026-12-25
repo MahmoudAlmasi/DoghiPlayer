@@ -16,7 +16,7 @@ const MEDIA = fileURLToPath(new URL('./media/', import.meta.url))
  * settings: IndexedDB runs this read-write transaction before the app's later read of the store.
  * A browser that refuses storage (app.spec.ts) is left to meet the gate.
  */
-const ANSWERED = `(function(){try{if(/(?:^|;\\s*)e2e=[^;]*unanswered/.test(document.cookie))return;var o=indexedDB.open('tmplayer-app');o.onupgradeneeded=function(){o.result.createObjectStore('kv')};o.onsuccess=function(){var s=o.result.transaction('kv','readwrite').objectStore('kv'),g=s.get('addedMode'),m=/(?:^|;\\s*)e2e=[^;]*\\bpicked\\b/.test(document.cookie)?'picked':'all';g.onsuccess=function(){if(g.result===undefined)s.put(m,'addedMode')};s.transaction.oncomplete=function(){o.result.close()}}}catch(e){}})()`
+const ANSWERED = `(function(){try{if(/(?:^|;\\s*)e2e=[^;]*unanswered/.test(document.cookie))return;var o=indexedDB.open('doghiplayer-app');o.onupgradeneeded=function(){o.result.createObjectStore('kv')};o.onsuccess=function(){var s=o.result.transaction('kv','readwrite').objectStore('kv'),g=s.get('addedMode'),m=/(?:^|;\\s*)e2e=[^;]*\\bpicked\\b/.test(document.cookie)?'picked':'all';g.onsuccess=function(){if(g.result===undefined)s.put(m,'addedMode')};s.transaction.oncomplete=function(){o.result.close()}}}catch(e){}})()`
 
 /** One account's Saved Messages per test (the `cloud:<key>` flag): the messages that hold a sync file. */
 interface CloudMessage {
@@ -31,7 +31,7 @@ const clouds = new Map<string, CloudMessage[]>()
 let nextCloudId = 100
 
 const testServer: Plugin = {
-    name: 'tmplayer-e2e',
+    name: 'doghiplayer-e2e',
     transformIndexHtml: (html) => html.replace('<head>', `<head>\n  <script>${ANSWERED}</script>`),
     // Also behind `vite preview`, for the TV build made with this config (`--mode tv`) in old engines.
     configurePreviewServer(server) {

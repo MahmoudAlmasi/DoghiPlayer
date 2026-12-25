@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  A phone held sideways (design/player-glass): the transport as the reference measures it, on a
+  A phone held sideways: the transport as the reference measures it, on a
   screen whose short side is about 400dp. Play 22 per cent of it (90dp), a jump 16 (64dp, play 1.4
   times a jump), the jump's ring half its disc. The gap between the discs is 28dp, the same from a step
   to its jump as from a jump to play (user, 2026-12-13: the reference's 60dp read as too far apart). Orientation outranks

@@ -45,7 +45,7 @@ async function about(page: Page) {
 }
 
 const dialog = (page: Page) => page.locator('dialog.feedback[open]')
-const stored = (page: Page) => page.evaluate(() => localStorage.getItem('tmplayer-feedback'))
+const stored = (page: Page) => page.evaluate(() => localStorage.getItem('doghiplayer-feedback'))
 
 /** From the About row to the review step with [text] typed. */
 async function toReview(page: Page, text = 'The picture stops after a minute.') {
@@ -87,7 +87,7 @@ test.describe('the form', () => {
         // The kind switches the question.
         await ask.getByText('A feature idea').click()
         await expect(ask.getByRole('heading', { name: 'Request a feature' })).toBeVisible()
-        await expect(ask.getByLabel('What would you like TMPlayer to do?')).toBeVisible()
+        await expect(ask.getByLabel('What would you like DoghiPlayer to do?')).toBeVisible()
     })
 
     test('the confirm step lists word for word what is sent, and Send files it once with the code shown', async ({ page }, info) => {
@@ -95,7 +95,7 @@ test.describe('the form', () => {
         await about(page)
         await toReview(page, 'The picture stops\nafter a minute.')
         const ask = dialog(page)
-        for (const line of ['A problem', 'The picture stops\nafter a minute.', 'Nothing: you stay anonymous', 'Web, ', 'TMPlayer web', 'No logs']) {
+        for (const line of ['A problem', 'The picture stops\nafter a minute.', 'Nothing: you stay anonymous', 'Web, ', 'DoghiPlayer web', 'No logs']) {
             await expect(ask).toContainText(line.trim())
         }
         await expect(ask).toContainText('no account, no chats, no file names')
@@ -168,7 +168,7 @@ test.describe('the form', () => {
         // The ways round are there, with the typed words in them.
         const github = ask.getByRole('link', { name: 'Open on GitHub' })
         expect(new URL((await github.getAttribute('href'))!).searchParams.get('what')).toBe('The picture stops after a minute.')
-        expect(await ask.getByRole('link', { name: 'Send an email instead' }).getAttribute('href')).toContain('mailto:hello@tmplayer.org')
+        await expect(ask.getByRole('link', { name: 'Send an email instead' })).toHaveCount(0)
         await shot(page, info, 'queued')
         const draft = JSON.parse((await stored(page))!)
         expect(draft.pending).toContain('The picture stops')
@@ -295,7 +295,7 @@ test.describe('the form', () => {
     test('half an emoji (a stored draft, a paste) never breaks the form or its links', async ({ page }) => {
         await page.addInitScript(() => {
             const half = String.fromCharCode(0xd83d)
-            localStorage.setItem('tmplayer-feedback', JSON.stringify({ kind: 'problem', message: `It stops ${half}`, contact: `me${half}`, id: '0123456789abcdef0123456789abcdef' }))
+            localStorage.setItem('doghiplayer-feedback', JSON.stringify({ kind: 'problem', message: `It stops ${half}`, contact: `me${half}`, id: '0123456789abcdef0123456789abcdef' }))
         })
         await about(page)
         await page.getByRole('button', { name: /Report a problem/ }).click()
@@ -313,7 +313,7 @@ test.describe('the form', () => {
     })
 
     test('garbage in the stored draft opens a clean form, never a crash', async ({ page }) => {
-        await page.addInitScript(() => localStorage.setItem('tmplayer-feedback', '{"kind":7,"message":{"a":1},"id":"x","pending":"[]"}'))
+        await page.addInitScript(() => localStorage.setItem('doghiplayer-feedback', '{"kind":7,"message":{"a":1},"id":"x","pending":"[]"}'))
         await about(page)
         await page.getByRole('button', { name: /Report a problem/ }).click()
         await expect(dialog(page).locator('textarea')).toHaveValue('')
@@ -323,15 +323,15 @@ test.describe('the form', () => {
 test.describe('without an inbox in the build', () => {
     test.beforeEach(async ({ context, page }) => {
         await fakeCase(context)
-        await page.addInitScript(() => localStorage.setItem('tmplayer-feedback-off', '1'))
+        await page.addInitScript(() => localStorage.setItem('doghiplayer-feedback-off', '1'))
     })
 
-    test('the rows are links to GitHub with the version and browser filled in, an e-mail and Copy details', async ({ page, context }, info) => {
+    test('the rows are links to GitHub with the version and browser filled in and Copy details', async ({ page, context }, info) => {
         await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {})
         await about(page)
         const problem = page.getByRole('link', { name: /Report a problem/ })
         const url = new URL((await problem.getAttribute('href'))!)
-        expect(url.origin + url.pathname).toBe('https://github.com/dracu-lah/TMPlayer/issues/new')
+        expect(url.origin + url.pathname).toBe('https://github.com/MahmoudAlmasi/DoghiPlayer/issues/new')
         expect(url.searchParams.get('template')).toBe('bug_report.yml')
         expect(url.searchParams.get('version')).toBe('web')
         expect(url.searchParams.get('device')).toMatch(/ on /)
@@ -340,8 +340,8 @@ test.describe('without an inbox in the build', () => {
         await expect(problem).toHaveAttribute('target', '_blank')
         const feature = page.getByRole('link', { name: /Request a feature/ })
         expect(new URL((await feature.getAttribute('href'))!).searchParams.get('template')).toBe('feature_request.yml')
-        const mail = page.getByRole('link', { name: /Send an email instead/ })
-        expect(await mail.getAttribute('href')).toMatch(/^mailto:hello@tmplayer\.org\?subject=/)
+        // This build has no address to write to.
+        await expect(page.getByRole('link', { name: /Send an email instead/ })).toHaveCount(0)
         await expect(page.getByRole('button', { name: /Copy details/ })).toBeVisible()
         await shot(page, info, 'about-links')
         await page.getByRole('button', { name: /Copy details/ }).click()
@@ -349,7 +349,7 @@ test.describe('without an inbox in the build', () => {
         if (info.project.name !== 'webkit-iphone') {
             const text = await page.evaluate(() => navigator.clipboard.readText()).catch(() => null)
             if (text !== null) {
-                expect(text).toMatch(/^TMPlayer web\nPlatform: Web\nApp version: web\nDevice: .+\nApp language: .+$/)
+                expect(text).toMatch(/^DoghiPlayer web\nPlatform: Web\nApp version: web\nDevice: .+\nApp language: .+$/)
                 expect(text).not.toMatch(/Mozilla|@|https?:/)
             }
         }
@@ -369,9 +369,9 @@ test.describe('on the TV, with the remote', () => {
         await page.evaluate(
             (off) =>
                 new Promise<void>((resolve, reject) => {
-                    localStorage.setItem('tmplayer-layout', 'tv')
-                    if (off) localStorage.setItem('tmplayer-feedback-off', '1')
-                    const open = indexedDB.open('tmplayer-app')
+                    localStorage.setItem('doghiplayer-layout', 'tv')
+                    if (off) localStorage.setItem('doghiplayer-feedback-off', '1')
+                    const open = indexedDB.open('doghiplayer-app')
                     open.onupgradeneeded = () => open.result.createObjectStore('kv')
                     open.onerror = () => reject(open.error)
                     open.onsuccess = () => {
@@ -431,7 +431,7 @@ test.describe('on the TV, with the remote', () => {
         await expect(row).toBeFocused()
     })
 
-    test('with no inbox the TV shows the QR code and the e-mail line, and Close', async ({ page }, info) => {
+    test('with no inbox the TV shows the QR code, and Close', async ({ page }, info) => {
         await tvPage(page, true)
         await openTvSettingsPage(page, 'help')
         const row = page.getByRole('button', { name: 'Request a feature' })
@@ -440,7 +440,6 @@ test.describe('on the TV, with the remote', () => {
         const ask = dialog(page)
         await expect(ask.getByRole('heading', { name: 'Request a feature' })).toBeVisible()
         await expect(ask.getByRole('img', { name: 'QR code for the feature request on GitHub' })).toBeVisible()
-        await expect(ask).toContainText('hello@tmplayer.org')
         await expect(ask.locator('textarea')).toHaveCount(0)
         expect(await focusedLabel(page)).toBe('Close')
         await shot(page, info, 'tv-ways')
@@ -666,8 +665,8 @@ test.describe('screenshots', () => {
         await page.evaluate(
             () =>
                 new Promise<void>((resolve, reject) => {
-                    localStorage.setItem('tmplayer-layout', 'tv')
-                    const open = indexedDB.open('tmplayer-app')
+                    localStorage.setItem('doghiplayer-layout', 'tv')
+                    const open = indexedDB.open('doghiplayer-app')
                     open.onupgradeneeded = () => open.result.createObjectStore('kv')
                     open.onerror = () => reject(open.error)
                     open.onsuccess = () => {

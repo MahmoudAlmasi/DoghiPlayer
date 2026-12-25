@@ -7,7 +7,7 @@ import { showToast } from './ui/Toast'
 import { t } from './i18n'
 import { GATEWAY_KEY, type State } from './player/msone'
 
-const KEY = 'tmplayer-msone'
+const KEY = 'doghiplayer-msone'
 
 function stored(): boolean {
     try {

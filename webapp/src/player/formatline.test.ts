@@ -84,7 +84,7 @@ test('garbage never throws', () => {
 
 test('Copy details carries the line, the support and the datacenter and no name', () => {
     const text = copyDetails('HEVC Main 10 L5.0, 3840 x 2160', ['video/mp4; codecs="hvc1.2.4.L150.B0" no'], 4, 'Mozilla/5.0 (X11; Linux x86_64)')
-    assert.equal(text, 'TMPlayer web\nFormat: HEVC Main 10 L5.0, 3840 x 2160\nDecoder support video/mp4; codecs="hvc1.2.4.L150.B0" no\nDatacenter: DC 4\nBrowser: Mozilla/5.0 (X11; Linux x86_64)')
-    assert.equal(copyDetails('', [], undefined, ''), 'TMPlayer web')
+    assert.equal(text, 'DoghiPlayer web\nFormat: HEVC Main 10 L5.0, 3840 x 2160\nDecoder support video/mp4; codecs="hvc1.2.4.L150.B0" no\nDatacenter: DC 4\nBrowser: Mozilla/5.0 (X11; Linux x86_64)')
+    assert.equal(copyDetails('', [], undefined, ''), 'DoghiPlayer web')
     assert.ok(!copyDetails('x', [], 9, '').includes('Datacenter'))
 })

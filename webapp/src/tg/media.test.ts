@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import type { Message } from '@mtcute/web'
 import { rawOf, sensitiveOf, toItem } from './media.ts'
 
-// TMPlayer plays videos only (user, 2026-11-16): music, voice messages and audio sent as a file
+// DoghiPlayer plays videos only (user, 2026-11-16): music, voice messages and audio sent as a file
 // never reach a list. Every chat, Home and search list on the web is built from rawOf (the rules
 // then read a document's name and type) or toItem.
 

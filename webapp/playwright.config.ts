@@ -17,7 +17,7 @@ function form(layout: 'phone' | 'desktop', width: number, height: number) {
         launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
         storageState: {
             cookies: [],
-            origins: layout === 'phone' ? [] : [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: 'tmplayer-layout', value: layout }] }],
+            origins: layout === 'phone' ? [] : [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: 'doghiplayer-layout', value: layout }] }],
         },
     }
 }
@@ -60,7 +60,7 @@ export default defineConfig({
     ],
     // Tests tagged @slow count real time (rest timers, flings) and fail on a loaded machine, so
     // they are an opt-in run: E2E_FULL=1 pnpm e2e (or pnpm e2e:full). Tests tagged @nightly (the screen sweep, about 10 minutes)
-    // run only in the nightly set: E2E_NIGHTLY=1 pnpm e2e:nightly (or pnpm e2e:full, which runs everything). See docs/CI.md.
+    // run only in the nightly set: E2E_NIGHTLY=1 pnpm e2e:nightly (or pnpm e2e:full, which runs everything).
     grepInvert: process.env.E2E_FULL ? undefined : process.env.E2E_NIGHTLY ? /@slow/ : /@slow|@nightly/,
     webServer: {
         // One Node process serves every test for half an hour: give it room, and a bounded start.

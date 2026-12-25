@@ -1,4 +1,4 @@
-// Host test for the container reader TMPlayer's patch adds to the media3ext AAR (tm4, C2): the same
+// Host test for the container reader DoghiPlayer's patch adds to the media3ext AAR (doghi4, C2): the same
 // ffdemux.h the AAR's JNI glue (ffdemux.cpp) runs, over a file held in memory and answered the way
 // the app's FfmpegExtractor answers it: reads at the current position, and any jump elsewhere is a
 // reopen (on a phone, TdDataSource opening at that byte, TDLib moving its download there).
@@ -248,7 +248,7 @@ int main(int argc, char **argv) {
   int primary = tmdemux::mainStream(d);
   for (int i = 0; i < streams; i++) {
     if (tmdemux::seek(d, 0, d->dataStart) < 0) ok = false;
-    int frames = decodeSome(d, i, getenv("TM_DECODE_PACKETS") ? atoi(getenv("TM_DECODE_PACKETS")) : 40);
+    int frames = decodeSome(d, i, getenv("DOGHI_DECODE_PACKETS") ? atoi(getenv("DOGHI_DECODE_PACKETS")) : 40);
     decoded += std::string(i ? "," : "") + std::to_string(frames);
     if (frames <= 0) ok = false;
   }

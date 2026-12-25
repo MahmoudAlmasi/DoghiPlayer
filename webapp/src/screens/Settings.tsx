@@ -203,7 +203,7 @@ function PageList(props: { selected: PageId | null }) {
             <SignOut />
             <RemoveAllButton />
             <p class="muted small set-foot">{t('auth.unofficial')}</p>
-            {/* The TMPlayer icon and the version, the very last line of the list (landscape and the two panes too); a press opens About, the update state is a chip beside it. */}
+            {/* The DoghiPlayer icon and the version, the very last line of the list (landscape and the two panes too); a press opens About, the update state is a chip beside it. */}
             <div class="set-version set-version-foot">
                 <VersionFooter look="chip" />
             </div>

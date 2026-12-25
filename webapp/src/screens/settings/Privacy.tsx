@@ -12,7 +12,7 @@ import { ActionRow, ToggleRow } from '../../ui/SettingsParts'
  * Privacy and lock: resume on your other devices (the apps' row of the same name). Off until the
  * viewer turns it on, and turning it on asks first what goes where. While on: the line of the last
  * sync, "Sync now" (or "Replace the sync file" when the file could not be read), and "Turn off and
- * delete the sync file", which takes TMPlayer's file out of Saved Messages.
+ * delete the sync file", which takes DoghiPlayer's file out of Saved Messages.
  */
 export function Privacy() {
     let enable!: HTMLDialogElement

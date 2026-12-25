@@ -15,23 +15,23 @@ test('every route has a name, or says the page names itself', () => {
     assert.equal(namedByContent('/chats'), false)
 })
 
-test('titles read "Name - TMPlayer"', () => {
-    assert.equal(pageTitle({ path: '/chats', say, name: null }), 'Chats - TMPlayer')
-    assert.equal(pageTitle({ path: '/', say, name: null }), 'Home - TMPlayer')
-    assert.equal(pageTitle({ path: '/settings/about', say, name: null, settingsPage: 'settings.page_about' }), 'About - TMPlayer')
-    assert.equal(pageTitle({ path: '/settings', say, name: null, settingsPage: null }), 'Settings - TMPlayer')
-    assert.equal(pageTitle({ path: '/video/-1/2', say, name: 'Lighthouse' }), 'Lighthouse - TMPlayer')
-    assert.equal(pageTitle({ path: '/watch/-1/2', say, name: 'Lighthouse' }), 'Lighthouse - TMPlayer')
+test('titles read "Name - DoghiPlayer"', () => {
+    assert.equal(pageTitle({ path: '/chats', say, name: null }), 'Chats - DoghiPlayer')
+    assert.equal(pageTitle({ path: '/', say, name: null }), 'Home - DoghiPlayer')
+    assert.equal(pageTitle({ path: '/settings/about', say, name: null, settingsPage: 'settings.page_about' }), 'About - DoghiPlayer')
+    assert.equal(pageTitle({ path: '/settings', say, name: null, settingsPage: null }), 'Settings - DoghiPlayer')
+    assert.equal(pageTitle({ path: '/video/-1/2', say, name: 'Lighthouse' }), 'Lighthouse - DoghiPlayer')
+    assert.equal(pageTitle({ path: '/watch/-1/2', say, name: 'Lighthouse' }), 'Lighthouse - DoghiPlayer')
 })
 
 test('a video or chat page with no name yet is the site alone', () => {
-    assert.equal(pageTitle({ path: '/video/-1/2', say, name: null }), 'TMPlayer')
+    assert.equal(pageTitle({ path: '/video/-1/2', say, name: null }), 'DoghiPlayer')
 })
 
 test('a locked profile never shows a chat or video name', () => {
-    assert.equal(pageTitle({ path: '/video/-1/2', say, name: 'Lighthouse', locked: true }), 'TMPlayer')
-    assert.equal(pageTitle({ path: '/chat/-1', say, name: 'Family', locked: true }), 'TMPlayer')
-    assert.equal(pageTitle({ path: '/chats', say, name: null, locked: true }), 'TMPlayer')
+    assert.equal(pageTitle({ path: '/video/-1/2', say, name: 'Lighthouse', locked: true }), 'DoghiPlayer')
+    assert.equal(pageTitle({ path: '/chat/-1', say, name: 'Family', locked: true }), 'DoghiPlayer')
+    assert.equal(pageTitle({ path: '/chats', say, name: null, locked: true }), 'DoghiPlayer')
 })
 
 test('a name is kept trimmed and cleared with null or blank', () => {

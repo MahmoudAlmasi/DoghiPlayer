@@ -4,7 +4,7 @@
 // `pnpm rules` first (:core:webRules), then `node --test src/player/playerKeyMap.test.ts`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import * as core from '../rules/core/tmplayer-rules.mjs'
+import * as core from '../rules/core/doghiplayer-rules.mjs'
 
 interface Ctx {
     mac?: boolean

@@ -35,6 +35,7 @@ import {
     issueUrl,
     localDraftStore,
     logsFor,
+    hasEmail,
     mailto,
     makeReport,
     messageLength,
@@ -457,10 +458,12 @@ function Window(props: { o: Open }) {
                         </Match>
                         <Match when={step() === 'ways'}>
                             <p class="muted">{kind() === 'feature' ? t('feedback.feature_body_tv') : t('feedback.body_tv')}</p>
-                            <p class="muted small">{t('feedback.email_detail_tv', { email: EMAIL, version: facts.version })}</p>
+                            <Show when={hasEmail()}>
+                                <p class="muted small">{t('feedback.email_detail_tv', { email: EMAIL, version: facts.version })}</p>
+                            </Show>
                         </Match>
                     </Switch>
-                    <Show when={step() === 'editing' || step() === 'queued' || step() === 'refused'}>
+                    <Show when={(step() === 'editing' || step() === 'queued' || step() === 'refused') && (!tv() || hasEmail())}>
                         <Ways facts={facts} kind={kind()} message={draft().message} tv={tv()} />
                     </Show>
                 </div>
@@ -580,12 +583,16 @@ function Ways(props: { facts: Facts; kind: Kind; message: string; tv: boolean })
             <Show when={!props.tv} fallback={<p class="muted small">{t('feedback.email_detail_tv', { email: EMAIL, version: props.facts.version })}</p>}>
                 <div class="fb-ways-row">
                     <a class="link" href={github()} target="_blank" rel="noopener">{t('feedback.open_github')}</a>
-                    <a class="link" href={mailto(props.facts, props.kind, props.message)}>{t('feedback.email')}</a>
+                    <Show when={hasEmail()}>
+                        <a class="link" href={mailto(props.facts, props.kind, props.message)}>{t('feedback.email')}</a>
+                    </Show>
                     <Show when={typeof navigator !== 'undefined' && !!navigator.clipboard?.writeText}>
                         <button class="link" type="button" onClick={() => void copy()}>{t('player.copy_details')}</button>
                     </Show>
                 </div>
-                <p class="muted small">{t('feedback.email_detail', { email: EMAIL })}</p>
+                <Show when={hasEmail()}>
+                    <p class="muted small">{t('feedback.email_detail', { email: EMAIL })}</p>
+                </Show>
                 <Show when={logs && typeof navigator !== 'undefined' && !!navigator.clipboard?.writeText}>
                     <p class="muted small">{t('feedback.logs_size', { size: sizeText(logs!.bytes) })}</p>
                 </Show>

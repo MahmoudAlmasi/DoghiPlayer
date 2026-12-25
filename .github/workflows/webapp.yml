@@ -1,6 +1,6 @@
 name: Web player
 
-# The web player in webapp/ (SolidJS, private/WEBAPP-PLAN.md), which is web.tmplayer.org. Every change builds it and runs the end to end tests in Chromium and WebKit
+# The web player in webapp/ (SolidJS, private/WEBAPP-PLAN.md), which is doghi.somitv.workers.dev. Every change builds it and runs the end to end tests in Chromium and WebKit
 # (the iPhone's engine). Nothing deploys by itself: a deploy is a manual run (Actions, Web player,
 # Run workflow) with "deploy" set to preview or production, and it is the user's call. Cloudflare
 # Pages keeps every earlier deployment, so the earlier build stays one Rollback away.
@@ -228,12 +228,12 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: web-${{ inputs.deploy }}
-      url: ${{ inputs.deploy == 'production' && 'https://web.tmplayer.org' || 'https://solid-preview.tmplayer-webapp.pages.dev' }}
+      url: ${{ inputs.deploy == 'production' && 'https://doghi.somitv.workers.dev' || 'https://solid-preview.doghiplayer-webapp.pages.dev' }}
 
     steps:
       # webapp/functions (the /tmdb poster proxy) ships with the site: wrangler finds it beside
       # the folder it deploys. Its key is the Pages project's secret TMDB_API_KEY, set once with
-      # `wrangler pages secret put TMDB_API_KEY --project-name tmplayer-webapp` (never here).
+      # `wrangler pages secret put TMDB_API_KEY --project-name doghiplayer-webapp` (never here).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # One path per line: on one line they are a single path with a space in it.
@@ -252,7 +252,7 @@ jobs:
         with:
           node-version: 24
 
-      # Project tmplayer-webapp: its main branch is web.tmplayer.org, any other branch a preview
+      # Project doghiplayer-webapp: its main branch is doghi.somitv.workers.dev, any other branch a preview
       # address of its own.
       - name: Deploy to Cloudflare Pages
         working-directory: webapp
@@ -263,7 +263,7 @@ jobs:
           set -o pipefail
           ls -la functions/tmdb
           npx --yes wrangler@4.171.0 pages deploy dist \
-            --project-name=tmplayer-webapp \
+            --project-name=doghiplayer-webapp \
             --branch=${{ inputs.deploy == 'production' && 'main' || 'solid-preview' }} \
             --commit-hash=${{ github.sha }} \
             --commit-message="Web player ${{ github.ref_name }}" | tee "$RUNNER_TEMP/deploy.log"
@@ -272,7 +272,7 @@ jobs:
       # index.html: fail here instead. The proxy answers JSON (503 "no key" without the secret).
       - name: The poster proxy and the TV page answer
         run: |
-          url=$(grep -oE 'https://[0-9a-f]+\.tmplayer-webapp\.pages\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          url=$(grep -oE 'https://[0-9a-f]+\.doghiplayer-webapp\.pages\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
           # A fresh deployment can take a few seconds to answer with its Functions (the first
           # check once ran 0.7 s after the deploy and failed on a good build): try 5 times, 5 s apart.
           for try in 1 2 3 4 5; do

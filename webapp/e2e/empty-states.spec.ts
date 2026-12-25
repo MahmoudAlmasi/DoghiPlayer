@@ -15,8 +15,8 @@ async function seed(page: Page, layout: string | null, added: number[]) {
     await page.evaluate(
         ([layout, added]) =>
             new Promise<void>((resolve, reject) => {
-                if (layout) localStorage.setItem('tmplayer-layout', layout as string)
-                const open = indexedDB.open('tmplayer-app')
+                if (layout) localStorage.setItem('doghiplayer-layout', layout as string)
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {
@@ -142,7 +142,7 @@ for (const f of FORMS) {
                     await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
                 }
 
-                // Pictures for the preview page (design/web-empty-states): the light and the dark of each layout.
+                // Pictures for the preview page: the light and the dark of each layout.
                 if (writeShots()) {
                     for (const scheme of f.layout === 'tv' ? (['dark'] as const) : (['light', 'dark'] as const)) {
                         await page.emulateMedia({ colorScheme: scheme })

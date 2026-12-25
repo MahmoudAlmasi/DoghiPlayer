@@ -1,5 +1,5 @@
 // "Report a problem" and "Request a feature" on the web (WB11, HX64). The web twin of core's
-// Feedback, FeedbackReport and FeedbackSender, and of the inbox's feedback.ts (workers/log-inbox):
+// Feedback, FeedbackReport and FeedbackSender, and of the inbox's feedback.ts:
 // the same fields, caps and wording of the wire (`{"v":1,"id","kind","message","contact","app":{...}}`),
 // so what the page sends is exactly what the Worker accepts, and the same draft id means the same
 // filed report however often it arrives (a double press, a retry, the tab killed part way).
@@ -20,8 +20,10 @@ export const MAX_CONTACT = 120
 export const MAX_JSON = 16 * 1024
 /** How long typing rests before it is kept on the device. */
 export const SAVE_DELAY_MS = 1500
-export const ISSUES = 'https://github.com/dracu-lah/TMPlayer/issues/new'
-export const EMAIL = 'hello@tmplayer.org'
+export const ISSUES = 'https://github.com/MahmoudAlmasi/DoghiPlayer/issues/new'
+/** Where somebody without a GitHub account can write. Blank: the page offers GitHub alone. */
+export const EMAIL: string = ''
+export const hasEmail = (): boolean => EMAIL !== ''
 /** How long the inbox keeps feedback (the Worker's KEEP_DAYS). */
 export const KEEP_DAYS = 30
 /** A GitHub address longer than this is refused by some proxies; the typed words are cut to fit. */
@@ -132,14 +134,14 @@ export interface Report {
     message: string
     contact: string | null
     facts: Facts
-    /** The code of a log report the viewer sent to the inbox just before (`TMP-7K3Q`), or null. Nothing sets it until the web uploads logs (WB28). */
+    /** The code of a log report the viewer sent to the inbox just before (`a report`), or null. Nothing sets it until the web uploads logs (WB28). */
     logs: string | null
     /** How many screenshots go after this report, one request each (0 to 3); the viewer saw them before Send. */
     shots: number
 }
 
 /** The inbox's log report code (workers/log-inbox LOG_CODE); anything else is dropped, as the Worker drops it. */
-const LOG_CODE = /^TMP-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/u
+const LOG_CODE = /^DOG-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/u
 
 /**
  * The report, or null when [problem] says it cannot go or [id] is not one. Nothing typed is ever
@@ -204,12 +206,12 @@ export interface ReviewLines {
     message: string
     /** Null when the viewer gave no way to reply. */
     contact: string | null
-    /** "Web, Safari 17 on iPhone, TMPlayer web, en" (the apps' aboutLine). */
+    /** "Web, Safari 17 on iPhone, DoghiPlayer web, en" (the apps' aboutLine). */
     about: string
 }
 
 export function aboutLine(f: Facts): string {
-    return [f.platform, f.device, f.version.trim() ? `TMPlayer ${f.version}` : '', f.language].filter((s) => s.trim() !== '').join(', ')
+    return [f.platform, f.device, f.version.trim() ? `DoghiPlayer ${f.version}` : '', f.language].filter((s) => s.trim() !== '').join(', ')
 }
 
 export function reviewLines(r: Report): ReviewLines {
@@ -287,8 +289,8 @@ function params(pairs: [string, string][]): string {
 
 /**
  * The new bug report page with the template's fields filled in (`bug_report.yml`: version, device,
- * and what happened when the viewer already wrote it). The platform dropdown has no web option, so
- * it is left to the reporter. Kept under [MAX_URL]: long words are cut at the end.
+ * and what happened when the viewer already wrote it). The platform dropdown is left to the reporter,
+ * who knows whether this is a computer or a television. Kept under [MAX_URL]: long words are cut at the end.
  */
 export function issueUrl(facts: Facts, message = ''): string {
     const head: [string, string][] = [
@@ -313,21 +315,21 @@ function withBody(start: string, head: [string, string][], field: string, messag
     return kept === '' ? base : `${base}&${field}=${encode(kept)}`
 }
 
-/** The "Device or computer" field: the browser, then the language when it is not English. */
+/** The "Device" field: the browser, then the language when it is not English. */
 export function deviceLine(f: Facts): string {
     return !f.language.trim() || f.language.toLowerCase().startsWith('en') ? f.device : `${f.device}, app language ${f.language}`
 }
 
 /** The same facts as an e-mail, for somebody without a GitHub account; the typed words follow when there are some. */
 export function mailto(facts: Facts, kind: Kind, message = ''): string {
-    const subject = kind === 'feature' ? `TMPlayer ${facts.version}: a feature idea` : `TMPlayer ${facts.version}: a problem`
+    const subject = kind === 'feature' ? `DoghiPlayer ${facts.version}: a feature idea` : `DoghiPlayer ${facts.version}: a problem`
     const facing = [
         `Platform: ${facts.platform || 'other'}`,
         `App version: ${facts.version}`,
         `Device: ${facts.device}`,
         `App language: ${facts.language}`,
         '',
-        kind === 'feature' ? 'What I would like TMPlayer to do:' : 'What happened:',
+        kind === 'feature' ? 'What I would like DoghiPlayer to do:' : 'What happened:',
         '',
         '',
     ].join('\n')
@@ -359,7 +361,7 @@ export function logsFor(facts: Facts): Bundle | null {
  */
 export function copyText(facts: Facts, attach = true): string {
     const base = [
-        'TMPlayer web',
+        'DoghiPlayer web',
         `Platform: ${facts.platform || 'other'}`,
         `App version: ${facts.version}`,
         `Device: ${facts.device}`,
@@ -398,7 +400,7 @@ export function feedbackShotUrl(address: string | null | undefined, id: string, 
 export const BUILT_IN_ADDRESS: string = typeof __LOG_UPLOAD_URL__ === 'string' ? __LOG_UPLOAD_URL__ : ''
 
 /** The key that turns the form off on this browser, so Report a problem goes straight to GitHub (also what the tests use). */
-export const OFF_KEY = 'tmplayer-feedback-off'
+export const OFF_KEY = 'doghiplayer-feedback-off'
 
 /** The address the form sends to now, or null: the GitHub and e-mail routes are then all there is. */
 export function inboxUrl(address = BUILT_IN_ADDRESS, storage: Pick<Storage, 'getItem'> | null = safeStorage()): string | null {
@@ -534,7 +536,7 @@ export interface Draft {
     shotsMissed: number
 }
 
-export const DRAFT_KEY = 'tmplayer-feedback'
+export const DRAFT_KEY = 'doghiplayer-feedback'
 /** A stored draft bigger than this is not ours. */
 const MAX_STORED = 64 * 1024
 

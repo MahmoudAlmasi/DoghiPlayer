@@ -26,4 +26,4 @@ Not here, and why:
 
 Reproduce: `scripts/dlna/Containerfile.gmrender` and `scripts/dlna/Containerfile.rygel`. The
 real-renderer check, `scripts/dlna/e2e.sh`, starts both (and the host's own Rygel when installed)
-and runs TMPlayer's client against them; its record goes to `core/build/dlna-e2e/`, not here.
+and runs DoghiPlayer's client against them; its record goes to `core/build/dlna-e2e/`, not here.

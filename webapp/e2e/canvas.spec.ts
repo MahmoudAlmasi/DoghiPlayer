@@ -59,7 +59,7 @@ test.describe('clips chat, no WebCodecs', () => {
             await playsPast(page, 1.2)
             await expect(page.locator('canvas.sw-canvas')).toHaveCount(1)
             await expect(page.locator('video.sw-active')).toHaveCount(1)
-            await expect(page.getByText('This video needs the TMPlayer app')).toHaveCount(0)
+            await expect(page.getByText('This video needs the DoghiPlayer app')).toHaveCount(0)
             expect(await colours(page)).toBeGreaterThan(8)
             const s = (await stats(page))!
             expect(s.running).toBe(true)
@@ -201,13 +201,13 @@ test.describe('clips chat, no WebCodecs', () => {
         await openCard(page, 'Old Clip')
         const url = new URL(page.url())
         await page.goto(`${url.pathname}?canvascap=1000`)
-        await expect(page.getByText('This video needs the TMPlayer app')).toBeVisible()
+        await expect(page.getByText('This video needs the DoghiPlayer app')).toBeVisible()
         await expect(page.locator('canvas.sw-canvas')).toHaveCount(0)
     })
 
     test('Odd Picture Clip still ends at the needs-the-app page', async ({ page }) => {
         await openCard(page, 'Odd Picture Clip')
-        await expect(page.getByText('This video needs the TMPlayer app')).toBeVisible()
+        await expect(page.getByText('This video needs the DoghiPlayer app')).toBeVisible()
         // A picture it cannot draw (RGB555) ends the run: nothing is left showing or playing under the page.
         await expect(page.locator('canvas.sw-canvas:visible')).toHaveCount(0)
         expect((await stats(page))!.sources).toBe(0)
@@ -236,7 +236,7 @@ test.describe('the old formats chat, no WebCodecs', () => {
             await playsPast(page, 1)
             await expect(page.locator('canvas.sw-canvas')).toHaveCount(1)
             expect(await colours(page)).toBeGreaterThan(8)
-            await expect(page.getByText('This video needs the TMPlayer app')).toHaveCount(0)
+            await expect(page.getByText('This video needs the DoghiPlayer app')).toHaveCount(0)
         })
     }
 

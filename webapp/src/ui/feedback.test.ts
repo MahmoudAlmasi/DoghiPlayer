@@ -1,6 +1,6 @@
 // "Report a problem" and "Request a feature" on the web (WB11): the report, its caps, the draft kept
 // on the device, one send per draft id, and the GitHub and e-mail ways round. The report is also
-// checked against the log inbox's own parser (workers/log-inbox/src/feedback.ts), so what the page
+// checked against the log inbox's own parser, so what the page
 // sends is what the Worker accepts. `node --test src/ui/feedback.test.ts`
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -27,10 +27,12 @@ import {
     copyText,
     decodeDraft,
     edited,
+    EMAIL,
     encodeDraft,
     featureUrl,
     feedbackUrl,
     flush,
+    hasEmail,
     inboxUrl,
     issueUrl,
     localDraftStore,
@@ -134,7 +136,7 @@ test('a stored or received report is parsed with garbage in every field', () => 
 test('the confirm step lists exactly what the report holds', () => {
     const r = makeReport(ID, 'feature', 'A sleep timer', '@me', FACTS)!
     const lines = reviewLines(r)
-    assert.deepEqual(lines, { shots: 0, kind: 'feature', message: 'A sleep timer', contact: '@me', about: 'Web, Safari 17 on iPhone, TMPlayer web, en-GB' })
+    assert.deepEqual(lines, { shots: 0, kind: 'feature', message: 'A sleep timer', contact: '@me', about: 'Web, Safari 17 on iPhone, DoghiPlayer web, en-GB' })
     assert.equal(reviewLines(makeReport(ID, 'problem', 'x', null, FACTS)!).contact, null)
     assert.equal(aboutLine({ version: '', platform: '', device: 'd', language: '' }), 'd')
 })
@@ -170,7 +172,7 @@ test('the facts are web, with the language the browser asks for', () => {
 
 test('the issue page carries the template, the version and the browser, and no names', () => {
     const url = new URL(issueUrl(FACTS))
-    assert.equal(url.origin + url.pathname, 'https://github.com/dracu-lah/TMPlayer/issues/new')
+    assert.equal(url.origin + url.pathname, 'https://github.com/MahmoudAlmasi/DoghiPlayer/issues/new')
     assert.equal(url.searchParams.get('template'), 'bug_report.yml')
     assert.equal(url.searchParams.get('version'), 'web')
     assert.equal(url.searchParams.get('device'), 'Safari 17 on iPhone')
@@ -196,18 +198,19 @@ test('typed words go into the issue and the feature request, and a very long tex
 
 test('the e-mail has the same facts and the typed words, and stays short enough for a mail program', () => {
     const url = mailto(FACTS, 'problem', 'It stops')
-    assert.ok(url.startsWith('mailto:hello@tmplayer.org?subject='))
+    assert.ok(url.startsWith(`mailto:${EMAIL}?subject=`))
+    assert.equal(hasEmail(), EMAIL.includes('@'), 'offered only with an address')
     const body = decodeURIComponent(url.split('&body=')[1])
     assert.match(body, /Device: Safari 17 on iPhone/)
     assert.match(body, /What happened:\n\nIt stops$/)
-    assert.match(decodeURIComponent(mailto(FACTS, 'feature').split('&body=')[1]), /What I would like TMPlayer to do:/)
+    assert.match(decodeURIComponent(mailto(FACTS, 'feature').split('&body=')[1]), /What I would like DoghiPlayer to do:/)
     assert.ok(!url.includes('+'), 'spaces are %20, not +')
     assert.ok(mailto(FACTS, 'problem', 'y'.repeat(MAX_MESSAGE)).length <= MAX_MAILTO)
     assert.ok(mailto(FACTS, 'problem', '\u{1F600}'.repeat(2000)).length <= MAX_MAILTO)
 })
 
 test('Copy details holds the facts and nothing typed', () => {
-    assert.equal(copyText(FACTS), 'TMPlayer web\nPlatform: Web\nApp version: web\nDevice: Safari 17 on iPhone\nApp language: en-GB')
+    assert.equal(copyText(FACTS), 'DoghiPlayer web\nPlatform: Web\nApp version: web\nDevice: Safari 17 on iPhone\nApp language: en-GB')
 })
 
 // ---- The inbox address ----
@@ -544,19 +547,19 @@ test('a blank draft takes the kind it is opened for and starts with a fresh id',
 })
 
 test('the logs code (WB18 hook): a TMP code from the inbox rides in the report, anything else is dropped, and the Worker reads it back', () => {
-    const r = makeReport(ID, 'problem', 'It stops.', null, FACTS, 'TMP-7K3Q')!
-    assert.equal(r.logs, 'TMP-7K3Q')
-    assert.match(toJson(r), /"message":"It stops\.","logs":"TMP-7K3Q","app"/)
+    const r = makeReport(ID, 'problem', 'It stops.', null, FACTS, 'DOG-7K3Q')!
+    assert.equal(r.logs, 'DOG-7K3Q')
+    assert.match(toJson(r), /"message":"It stops\.","logs":"DOG-7K3Q","app"/)
     const back = parseReport(toJson(r))
-    assert.equal(back?.logs, 'TMP-7K3Q')
+    assert.equal(back?.logs, 'DOG-7K3Q')
     const worker = parseFeedback(toJson(r))
-    assert.ok(worker.ok && worker.feedback.logs === 'TMP-7K3Q')
-    for (const bad of ['TMP-0I1L', 'tmp-7k3q', 'TMP-7K3Q ', 'FB-7K3Q-M4XP', '', 'TMP-7K3QX', '<script>']) {
+    assert.ok(worker.ok && worker.feedback.logs === 'DOG-7K3Q')
+    for (const bad of ['DOG-0I1L', 'tmp-7k3q', 'DOG-7K3Q ', 'FB-7K3Q-M4XP', '', 'DOG-7K3QX', '<script>']) {
         assert.equal(makeReport(ID, 'problem', 'x', null, FACTS, bad)!.logs, null, bad)
     }
     assert.equal(makeReport(ID, 'problem', 'x', null, FACTS)!.logs, null)
     assert.doesNotMatch(toJson(makeReport(ID, 'problem', 'x', null, FACTS)!), /logs/)
-    assert.equal(parseReport(toJson(r).replace('"logs":"TMP-7K3Q"', '"logs":5'))?.logs, null)
+    assert.equal(parseReport(toJson(r).replace('"logs":"DOG-7K3Q"', '"logs":5'))?.logs, null)
 })
 
 test('Copy details carries the scrubbed logs when the page has any, and only for a problem (attach false leaves them off)', async () => {

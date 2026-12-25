@@ -44,7 +44,7 @@ for (const f of FORMS) {
         test.use({ viewport: { width: f.width, height: f.height }, screen: { width: f.width, height: f.height }, hasTouch: f.phone, isMobile: f.phone })
 
         test('stands 12 px above the bar, centred, at the right width', async ({ page }) => {
-            if (!f.phone) await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'desktop'))
+            if (!f.phone) await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'desktop'))
             await page.goto('/')
             await expect(page.locator('#main-nav .nav-cells')).toBeVisible()
             await show(page, 'success', 'Up to date')
@@ -72,7 +72,7 @@ for (const f of FORMS) {
                 style.textContent = 'html { font-size: 150% !important; }'
                 document.addEventListener('DOMContentLoaded', () => document.head.append(style))
             })
-            if (!f.phone) await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'desktop'))
+            if (!f.phone) await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'desktop'))
             await page.goto('/')
             // The bar first: a toast shown before it is drawn stands at the foot until its next look (twice a second), and
             // a slow runner drew the bar after the toast's 700 ms here (74 px apart, run 45691829607).
@@ -176,7 +176,7 @@ test.describe('the TV', () => {
     test.use({ viewport: { width: 1920, height: 1080 } })
 
     test('inside the safe area, text at least 16 px, not a focus stop', async ({ page }) => {
-        await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'tv'))
+        await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'tv'))
         await page.goto('/')
         await expect(page.locator('.tv-bar')).toBeVisible()
         await show(page, 'success', 'Link copied')
@@ -208,7 +208,7 @@ test.describe('pictures', () => {
                 mkdirSync(DIR, { recursive: true })
                 const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width: f.width, height: f.height }, screen: { width: f.width, height: f.height }, hasTouch: f.phone, isMobile: f.phone, deviceScaleFactor: 2 })
                 const page = await context.newPage()
-                if (!f.phone) await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'desktop'))
+                if (!f.phone) await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'desktop'))
                 await page.goto('/')
                 await expect(page.locator('#main-nav .nav-cells')).toBeVisible()
                 await show(page, kind, TEXT[kind], kind === 'success')

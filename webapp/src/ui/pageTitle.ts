@@ -2,7 +2,7 @@
 // the keyboard and VoiceOver go after a route change (WP-57). Pure, so `node --test` runs it.
 import { createSignal } from 'solid-js'
 
-export const SITE = 'TMPlayer'
+export const SITE = 'DoghiPlayer'
 
 /**
  * The name of the open chat, video or watch page, which only that page knows. A page sets it while it
@@ -55,7 +55,7 @@ export function routeKey(path: string): string | null {
 export const namedByContent = (path: string) => routeKey(path) === null
 
 /**
- * "Chats - TMPlayer", "Lighthouse - TMPlayer". `say` reads a catalog key in the shown language,
+ * "Chats - DoghiPlayer", "Lighthouse - DoghiPlayer". `say` reads a catalog key in the shown language,
  * `name` is the open chat's or video's name, `settingsPage` the catalog key of a Settings page's name.
  * While a profile is locked, or before a name is known, only the site's name stands: never a chat or
  * a video's name over the PIN.

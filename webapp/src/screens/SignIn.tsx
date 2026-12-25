@@ -448,7 +448,7 @@ export function SignIn() {
             {/* The mark and the name beside it, as the apps open sign in (AppLogo). */}
             <div class="signin-brand">
                 <img class="signin-mark" src="/icon.svg" alt="" width="42" height="42" />
-                <span class="signin-word">TMPlayer</span>
+                <span class="signin-word">DoghiPlayer</span>
             </div>
             {/* Telegram ended the session (HX23): why the sign in is back, as in the apps. */}
             <Show when={sessionEnded()}>

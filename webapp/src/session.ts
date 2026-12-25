@@ -69,16 +69,16 @@ whenUnauthorized(() => {
 
 // The history entry the app was opened on is marked, so a page closed there goes Home instead of
 // leaving the site.
-const ENTRY = { tmplayerEntry: true }
+const ENTRY = { doghiplayerEntry: true }
 
 export function markEntry() {
     history.replaceState({ ...history.state, ...ENTRY }, '')
 }
 
 /** A redirect that takes the place of the entry page keeps its mark. */
-export const entryState = () => ((history.state as typeof ENTRY | null)?.tmplayerEntry ? ENTRY : undefined)
+export const entryState = () => ((history.state as typeof ENTRY | null)?.doghiplayerEntry ? ENTRY : undefined)
 
 export function back(navigate: Navigator) {
-    if ((history.state as typeof ENTRY | null)?.tmplayerEntry) navigate('/', { replace: true, state: ENTRY })
+    if ((history.state as typeof ENTRY | null)?.doghiplayerEntry) navigate('/', { replace: true, state: ENTRY })
     else navigate(-1)
 }

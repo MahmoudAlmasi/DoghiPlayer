@@ -3,7 +3,7 @@
 // at both TV sizes, walked with the remote only. Also: the name at once with posters off or no TMDB
 // key, a near black logo lifted off the dark page, very wide and tall logos kept in their box, the
 // placeholder still once the carousel is out of sight, the pages not turning there, and the page
-// quiet when idle. Pictures go to $TMPLAYER_SHOTS when it is set.
+// quiet when idle. Pictures go to $DOGHIPLAYER_SHOTS when it is set.
 import { readFileSync } from 'node:fs'
 import { crc32, deflateSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
@@ -51,8 +51,8 @@ async function tv(page: Page, settings: Record<string, unknown> = {}) {
     await page.evaluate(
         (settings) =>
             new Promise<void>((resolve, reject) => {
-                localStorage.setItem('tmplayer-layout', 'tv')
-                const open = indexedDB.open('tmplayer-app')
+                localStorage.setItem('doghiplayer-layout', 'tv')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {
@@ -99,7 +99,7 @@ async function mockTmdb(page: Page, w: Worker = {}) {
 }
 
 async function shot(page: Page, name: string, size: { width: number }) {
-    const dir = process.env.TMPLAYER_SHOTS
+    const dir = process.env.DOGHIPLAYER_SHOTS
     if (!dir) return
     // The remote's first card scrolls the carousel up under the bar: the picture is of the top of Home.
     await page.evaluate(() => window.scrollTo(0, 0))
@@ -283,7 +283,7 @@ for (const size of [
                 [120, 900],
             ]) {
                 body = png(w, h, [240, 240, 240])
-                await page.evaluate(() => caches.delete('tmplayer-posters').catch(() => {}))
+                await page.evaluate(() => caches.delete('doghiplayer-posters').catch(() => {}))
                 await page.reload()
                 const img = title(page).locator('img.title-logo')
                 await expect(img).toBeVisible()

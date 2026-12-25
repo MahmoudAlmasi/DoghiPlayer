@@ -147,10 +147,10 @@ test.describe('a trailer in the app', () => {
         await expect(sheet(page).getByText("This trailer can't play inside the app")).toBeVisible()
     })
 
-    test('with Play trailers in TMPlayer off the trailer is the link to YouTube and nothing is embedded', async ({ page }) => {
+    test('with Play trailers in DoghiPlayer off the trailer is the link to YouTube and nothing is embedded', async ({ page }) => {
         const google = await fakes(page, 'ready')
         await page.goto('/settings/library')
-        const setting = page.getByRole('switch', { name: /^Play trailers in TMPlayer/ })
+        const setting = page.getByRole('switch', { name: /^Play trailers in DoghiPlayer/ })
         await expect(setting).toBeChecked()
         await setting.click()
         await expect(setting).not.toBeChecked()

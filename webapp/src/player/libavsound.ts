@@ -3,7 +3,7 @@ import { joinSound, SAMPLE_FORMATS } from './libavframes.ts'
 import { startLibav, type LibAV } from './libavload.ts'
 
 /**
- * Sound decoders from FFmpeg (the `tmplayer-sound` libav.js build) for a track mediabunny reads but
+ * Sound decoders from FFmpeg (the `doghiplayer-sound` libav.js build) for a track mediabunny reads but
  * this browser cannot decode: the TVs have no WebCodecs at all, Safari before 26 no audio decoder,
  * and no browser takes MPEG audio Layer I or II as "MP3". Registered with mediabunny only after the
  * browser said no to a codec, so the browser's own decoder stays first; AC-3, E-AC-3 and DTS keep
@@ -17,7 +17,7 @@ const taken = new Set<AudioCodec>()
 const debug = typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
 
 /** How the shared instance starts; node tests hand in their own (libavsound.test.ts). */
-let starter: () => Promise<LibAV> = () => startLibav('tmplayer-sound')
+let starter: () => Promise<LibAV> = () => startLibav('doghiplayer-sound')
 export function setLibavSoundStarter(start: () => Promise<LibAV>) {
     starter = start
 }

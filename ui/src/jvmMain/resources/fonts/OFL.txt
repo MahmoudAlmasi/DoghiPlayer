@@ -1,4 +1,4 @@
-Noto Sans SC, TC, JP and KR (subsets bundled with the TMPlayer desktop app):
+Noto Sans SC, TC, JP and KR (subsets bundled with the DoghiPlayer desktop app):
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
 
 Noto Sans Devanagari: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)

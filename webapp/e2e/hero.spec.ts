@@ -2,7 +2,7 @@
 // buttons on the desktop (pages turn by key, dot, drag and swipe), nor on the phone (2026-12-08), the
 // brand is sized from one token set (32 px mark and 22 px name on the desktop, as BrandSize.Desktop),
 // and the words, score, Play and Details stay inside the frame from 1280x800 to 3840x2160 and at a
-// browser zoom of 150 and 200. Pictures go to $TMPLAYER_SHOTS when it is set.
+// browser zoom of 150 and 200. Pictures go to $DOGHIPLAYER_SHOTS when it is set.
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { fakeCase, noSizeFloor } from './helpers'
@@ -37,7 +37,7 @@ async function mockTmdb(page: Page, logo: string | null) {
 }
 
 async function shot(page: Page, name: string) {
-    const dir = process.env.TMPLAYER_SHOTS
+    const dir = process.env.DOGHIPLAYER_SHOTS
     if (dir) await page.screenshot({ path: `${dir}/web-hero-${name}.png` })
 }
 

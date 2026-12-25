@@ -300,7 +300,7 @@ test.describe('on the TV', () => {
     test.use({ viewport: { width: 1920, height: 1080 } })
     test('the remote reaches Fix, the field takes the keys, Back closes it, and the title shows after Save', async ({ page }, info) => {
         test.skip(info.project.name !== 'chromium', 'the TV layout is one form: run once')
-        await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'tv'))
+        await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'tv'))
         await page.goto('/video/-1001/1')
         await expect(page.locator('html')).toHaveAttribute('data-form', 'tv')
         const before = await titleOf(page)

@@ -1,4 +1,4 @@
-// MSone's Malayalam subtitles through TMPlayer's gateway (subs.tmplayer.org, the API.md of the
+// MSone's Malayalam subtitles through DoghiPlayer's gateway (doghi.somitv.workers.dev/subs, the API.md of the
 // msone-unofficial-api repo): whether the provider is on, a search, and a release's file brought
 // in as a File for readSubtitle(). Everything the gateway answers is outside data: a bad hit is
 // skipped, a bad answer counts as offline, and nothing here throws for it. No page code (no
@@ -10,7 +10,7 @@
 import { createStore, delMany, get, keys as storeKeys, set, type UseStore } from 'idb-keyval'
 import { wipeAllPicks } from './subpicks-db.ts'
 
-export const GATEWAY = 'https://subs.tmplayer.org'
+export const GATEWAY = 'https://doghi.somitv.workers.dev/subs'
 
 /** This build's gateway key, sent on every /msone call (not /health). Empty: MSone is not offered. */
 export const GATEWAY_KEY: string = typeof __MSONE_GATEWAY_KEY__ === 'string' ? __MSONE_GATEWAY_KEY__ : ''
@@ -62,7 +62,7 @@ export type DownloadResult = { ok: true; file: File } | { ok: false; failure: Fa
 
 type Fetch = typeof fetch
 
-const HEALTH_KEY = 'tmplayer-msone-health'
+const HEALTH_KEY = 'doghiplayer-msone-health'
 /** The gateway asks clients to look at most every few hours. */
 const CHECK_EVERY_MS = 6 * 3600_000
 /** Check again, pressed over and over, still asks at most once a minute. */
@@ -479,7 +479,7 @@ const INDEX = 'index'
 
 function idbStore(): KeepStore {
     let db: UseStore | null = null
-    const store = () => (db ??= createStore('tmplayer-msone', 'kv'))
+    const store = () => (db ??= createStore('doghiplayer-msone', 'kv'))
     return {
         get: (key) => get(key, store()),
         set: (key, value) => set(key, value, store()),

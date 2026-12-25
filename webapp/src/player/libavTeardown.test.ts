@@ -309,9 +309,9 @@ test('terminateLibav mid-ff_block_reader_dev_send produces zero unhandled reject
 
 test('truncated AVI (cut.avi) drains through libav.js to EOF with monotonic timestamps including flushed B-frame', async () => {
     const base = fileURLToPath(new URL('../../public/libav', import.meta.url))
-    const mod = await import(`${base}/libav-6.10.9.0-tmplayer.mjs`)
+    const mod = await import(`${base}/libav-6.10.9.0-doghiplayer.mjs`)
     const LibAVFactory = mod.default ?? mod
-    const L: LibAV = await LibAVFactory.LibAV({ noworker: true, base, variant: 'tmplayer' })
+    const L: LibAV = await LibAVFactory.LibAV({ noworker: true, base, variant: 'doghiplayer' })
     await L.av_log_set_level(L.AV_LOG_QUIET)
     try {
         const bytes = new Uint8Array(readFileSync(new URL('../../e2e/media/cut.avi', import.meta.url)))

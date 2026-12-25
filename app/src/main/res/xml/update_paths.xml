@@ -38,7 +38,7 @@
     <cache-path
         name="online_subtitles"
         path="online-subtitles/files/" />
-    <!-- A downloaded video, in TMPlayer's own Downloads folder. -->
+    <!-- A downloaded video, in DoghiPlayer's own Downloads folder. -->
     <files-path
         name="downloads"
         path="downloads/" />

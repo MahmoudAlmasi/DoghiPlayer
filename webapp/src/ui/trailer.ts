@@ -1,5 +1,5 @@
-// The rules of an in-app trailer (private/TRAILERS-PLAN.md): a port of core's TrailerEmbed and
-// TrailerRules (core/src/pureMain/kotlin/com/tmplayer/online), kept apart from the Telegram worker's
+// The rules of an in-app trailer: a port of core's TrailerEmbed and
+// TrailerRules (core/src/pureMain/kotlin/com/doghiplayer/online), kept apart from the Telegram worker's
 // compiled rules (src/rules) because the page itself needs them, and loading that module on the
 // page would weigh on the first load. trailer.test.ts mirrors core's TrailerEmbedTest and
 // TrailerRulesTest cases, so the two cannot drift apart silently. YouTube's own embed

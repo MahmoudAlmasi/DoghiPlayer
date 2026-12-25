@@ -1,10 +1,10 @@
-// web.tmplayer.org on a TV: LG's and Samsung's browsers (Chromium 68 to 79) cannot run the site's
+// doghi.somitv.workers.dev on a TV: LG's and Samsung's browsers (Chromium 68 to 79) cannot run the site's
 // build, so a page load from one is answered with the TV build's page (dist-tv, deployed under
 // /tv/ by the Web player workflow). Its routes are the site's own, so only the page changes. The
 // TV wrappers (webapp/tv) open the site's root. ?tv=1 picks the TV build on any browser and ?tv=0
 // goes back, both kept in a cookie for a year.
 const TV_BROWSER = /Web0S|webOS|Tizen|SMART-TV|SmartTV/i
-const COOKIE = 'tmplayer-tv'
+const COOKIE = 'doghiplayer-tv'
 
 interface Context {
     request: Request

@@ -40,7 +40,7 @@ from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOGS = ROOT / "core/src/commonMain/resources/i18n"
-LANGUAGES = ROOT / "core/src/commonMain/kotlin/com/tmplayer/i18n/Languages.kt"
+LANGUAGES = ROOT / "core/src/commonMain/kotlin/com/doghiplayer/i18n/Languages.kt"
 OUT = ROOT / "ui/src/jvmMain/resources/fonts"
 
 

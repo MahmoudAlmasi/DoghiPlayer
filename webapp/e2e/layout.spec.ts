@@ -115,7 +115,7 @@ test('?tv=1 and ?tv=0 in the address choose TV and Desktop, Settings leaves Layo
 test('a phone always has the phone layout: no choice in Settings, and a choice saved before is passed over', async ({ browser, browserName }) => {
     test.skip(browserName !== 'chromium', 'pointer overrides are Chromium only')
     const context = await browser.newContext({ userAgent: IPHONE, viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
-    await context.addInitScript(() => localStorage.setItem('tmplayer-layout', 'tv'))
+    await context.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'tv'))
     const page = await context.newPage()
     await page.goto('/settings/appearance')
     await expect(page.locator('html')).toHaveAttribute('data-form', 'phone')

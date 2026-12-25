@@ -8,7 +8,7 @@ index cf18f4e77f0d962f0b6079e54a1b95508658e291..7bfe1e1b6037594a2bc9610fab41e1e8
      this.onCodecDescription = null;
 -    this._width = config.width;
 -    this._height = config.height;
-+    // TMPlayer patch: a source 2560 px wide or more is encoded at half its width and height (2x2 average
++    // DoghiPlayer patch: a source 2560 px wide or more is encoded at half its width and height (2x2 average
 +    // while converting): a software H.264 encoder cannot keep up with 4K, and the picture is the player's fallback.
 +    this._srcWidth = config.width;
 +    this._srcHeight = config.height;
@@ -72,7 +72,7 @@ index cf18f4e77f0d962f0b6079e54a1b95508658e291..7bfe1e1b6037594a2bc9610fab41e1e8
 +      let width = options?.width ?? PROBE_WIDTH;
 +      let height = options?.height ?? PROBE_HEIGHT;
 +      if (width >= 2560) {
-+        // TMPlayer patch: the encoder halves a source this wide, so the probe asks about the halved size.
++        // DoghiPlayer patch: the encoder halves a source this wide, so the probe asks about the halved size.
 +        width = Math.floor(width / 4) * 2;
 +        height = Math.floor(height / 4) * 2;
 +      }

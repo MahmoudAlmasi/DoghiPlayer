@@ -11,8 +11,8 @@ async function tv(page: Page) {
     await page.evaluate(
         () =>
             new Promise<void>((resolve, reject) => {
-                localStorage.setItem('tmplayer-layout', 'tv')
-                const open = indexedDB.open('tmplayer-app')
+                localStorage.setItem('doghiplayer-layout', 'tv')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {
@@ -257,7 +257,7 @@ for (const size of [
             // Chats picked (none yet), not All chats: with the switch on every tick is disabled (HX86).
             await fakeCase(context, 'huge', 'picked')
             await page.goto('/__e2e/sizes')
-            await page.evaluate(() => localStorage.setItem('tmplayer-layout', 'tv'))
+            await page.evaluate(() => localStorage.setItem('doghiplayer-layout', 'tv'))
             await page.goto('/added-chats')
             await expect(page.getByText('Has many videos').first()).toBeVisible({ timeout: 20_000 })
             // The remote starts in the search field, as the apps' picker does.
@@ -398,7 +398,7 @@ for (const size of [
             await press(page, 'ArrowDown')
             expect(await focusedText(page)).toBe('tv-menu-row|Settings')
             await press(page, 'ArrowDown')
-            // The compact version (the TMPlayer icon and v1.28.7, or web); OK copies the full details line.
+            // The compact version (the DoghiPlayer icon and v1.28.7, or web); OK copies the full details line.
             expect(await focusedText(page)).toMatch(/^tv-menu-row\|(v\d+\.\d+(\.\d+)?|web)$/)
             // 14 dp text at least, on the 960 x 540 dp layout (--dp is 1 px per dp there).
             const size = await page.evaluate(() => parseFloat(getComputedStyle(document.activeElement as HTMLElement).fontSize) / Math.min(innerWidth / 960, innerHeight / 540))
@@ -639,7 +639,7 @@ for (const size of [
             await press(page, 'Enter')
             await expect.poll(() => focused(page)).toBe('detail-play|')
             await press(page, 'Enter')
-            await expect(page.getByText('This video needs the TMPlayer app')).toBeVisible({ timeout: 30_000 })
+            await expect(page.getByText('This video needs the DoghiPlayer app')).toBeVisible({ timeout: 30_000 })
             expect(await page.evaluate(() => !!document.activeElement?.closest('.pc-status'))).toBe(true)
             await press(page, 'Backspace')
             await expect(page).toHaveURL(/\/video\/-1001\/13/)
@@ -740,7 +740,7 @@ for (const size of [
             await page.evaluate(
                 () =>
                     new Promise<void>((resolve, reject) => {
-                        const open = indexedDB.open('tmplayer-app')
+                        const open = indexedDB.open('doghiplayer-app')
                         open.onerror = () => reject(open.error)
                         open.onsuccess = () => {
                             const tx = open.result.transaction('kv', 'readwrite')
@@ -780,7 +780,7 @@ for (const size of [
             const back = await page.evaluate(
                 () =>
                     new Promise<unknown>((resolve) => {
-                        const open = indexedDB.open('tmplayer-app')
+                        const open = indexedDB.open('doghiplayer-app')
                         open.onsuccess = () => {
                             const get = open.result.transaction('kv').objectStore('kv').get('watched:-1001:1')
                             get.onsuccess = () => (open.result.close(), resolve(get.result))

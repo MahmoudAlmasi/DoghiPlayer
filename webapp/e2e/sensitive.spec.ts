@@ -8,7 +8,7 @@ const card = (page: Page) => page.getByRole('link', { name: /Sensitive Clip/ })
 const focusedName = (page: Page) => page.evaluate(() => document.activeElement?.textContent ?? '')
 
 async function layout(page: Page, form: 'tv' | 'phone') {
-    await page.evaluate((f) => localStorage.setItem('tmplayer-layout', f), form)
+    await page.evaluate((f) => localStorage.setItem('doghiplayer-layout', f), form)
 }
 
 for (const form of ['tv', 'phone'] as const) {

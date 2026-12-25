@@ -10,8 +10,8 @@ async function tv(page: Page) {
     await page.evaluate(
         () =>
             new Promise<void>((resolve, reject) => {
-                localStorage.setItem('tmplayer-layout', 'tv')
-                const open = indexedDB.open('tmplayer-app')
+                localStorage.setItem('doghiplayer-layout', 'tv')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {

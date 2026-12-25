@@ -41,7 +41,7 @@ function placeOf(path: string): string | null {
 }
 
 /**
- * A Samsung TV hands a page its media and colour keys only once asked for each, and the TMPlayer
+ * A Samsung TV hands a page its media and colour keys only once asked for each, and the DoghiPlayer
  * wrapper's own request is lost when it opens this page, so the page asks again. Names Tizen does
  * not know on a given set are skipped, and anywhere else this does nothing.
  */
@@ -192,7 +192,7 @@ export function TvBar() {
                         <TvAccountMenu onClose={() => setMenuOpen(false)} />
                     </Show>
                 </div>
-                <nav class="tv-tabs" aria-label="TMPlayer">
+                <nav class="tv-tabs" aria-label="DoghiPlayer">
                     <For each={TABS}>
                         {(tab) => (
                             <A class="tv-tab" href={tab.href} aria-current={place() === tab.href ? 'page' : undefined}>
@@ -209,7 +209,7 @@ export function TvBar() {
                 <TvFullscreenToggle />
                 <div class="tv-brand" aria-hidden="true">
                     <img src="/icon.svg" alt="" width="40" height="40" />
-                    <span>TMPlayer</span>
+                    <span>DoghiPlayer</span>
                 </div>
             </div>
         </header>

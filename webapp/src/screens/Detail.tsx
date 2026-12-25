@@ -424,7 +424,7 @@ function Page(props: { item: VideoItem; info: WatchInfo | null; infoSettled: boo
                         <Round icon={LeftToRightListBulletIcon} label={t('detail.round_list')} on={inAList()} onClick={() => openListPicker(item)} />
                         {/* Fix this video (the apps' one sheet): the name, the poster match (automatic, a TMDB title the viewer picks, none) and the title report once its inbox exists, kept for every copy and carried by the sync file. */}
                         <Round icon={Edit02Icon} label={t('fix.round')} popup onClick={fix} />
-                        {/* A trailer plays in YouTube's own player in a sheet, which loads only after this press (ui/TrailerSheet.tsx); with Play trailers in TMPlayer off it is a link to YouTube in another tab. A key that is not a YouTube id is never offered. */}
+                        {/* A trailer plays in YouTube's own player in a sheet, which loads only after this press (ui/TrailerSheet.tsx); with Play trailers in DoghiPlayer off it is a link to YouTube in another tab. A key that is not a YouTube id is never offered. */}
                         <Show when={isValidKey(extras()?.trailer) ? extras()!.trailer! : undefined} keyed>
                             {(key) => (
                                 <Show

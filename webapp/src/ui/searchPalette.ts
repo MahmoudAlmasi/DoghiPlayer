@@ -1,4 +1,4 @@
-// The desktop Search's rows (desktop/.../SearchPalette.kt) for the web at the desktop layout: one list the
+// The desktop Search's rows for the web at the desktop layout: one list the
 // arrow keys walk, in sections (recent searches, chats, videos, ways on, Go to). Plain data in, plain data out,
 // so the order, the keys and the filters are tested without a page.
 import type { ChatItem, Tile } from '../tg/types'

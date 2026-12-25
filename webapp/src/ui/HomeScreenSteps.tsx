@@ -4,7 +4,7 @@ import { newInstallSteps } from './inAppBrowser'
 import { t } from '../i18n'
 
 /**
- * How to add TMPlayer to the iPhone's Home Screen, in the words of this iOS (WP-58): iOS 26 moved Share
+ * How to add DoghiPlayer to the iPhone's Home Screen, in the words of this iOS (WP-58): iOS 26 moved Share
  * under the More button and asks whether to Open as Web App; older iPhones have the Share button in the
  * bar. One sentence for the new one, the two steps the older ones had.
  */

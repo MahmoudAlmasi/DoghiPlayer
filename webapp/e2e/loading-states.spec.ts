@@ -19,7 +19,7 @@ async function layout(page: Page, name: string | null) {
     if (!name) return
     await page.addInitScript((value) => {
         try {
-            localStorage.setItem('tmplayer-layout', value)
+            localStorage.setItem('doghiplayer-layout', value)
         } catch {}
     }, name)
 }

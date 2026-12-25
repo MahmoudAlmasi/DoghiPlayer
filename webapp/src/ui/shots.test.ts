@@ -1,6 +1,6 @@
 // Screenshots on a report (T3), the web side: the rules that keep a picture safe (types from the bytes, no
 // EXIF or XMP, 2 MB, three at most), the ladder of tries, the picks, and the sending after the report.
-// The structure walk is also checked against the log inbox's own (workers/log-inbox/src/shots.ts), so what
+// The structure walk is also checked against the log inbox's own, so what
 // the page lets through is what the Worker accepts. `node --test src/ui/shots.test.ts`
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

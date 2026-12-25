@@ -30,7 +30,7 @@ export function isTgLink(link: unknown): link is string {
     }
 }
 
-/** The link with `?t=<seconds>` (TMPlayer opens a link at its time); an existing `t` is replaced, other parts kept, 0 or less takes it off. */
+/** The link with `?t=<seconds>` (DoghiPlayer opens a link at its time); an existing `t` is replaced, other parts kept, 0 or less takes it off. */
 export function withStart(link: string, seconds: number): string {
     if (!isTgLink(link)) return link
     const at = Number.isFinite(seconds) ? Math.min(MAX_START_S, Math.max(0, Math.floor(seconds))) : 0

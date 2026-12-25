@@ -238,7 +238,7 @@ test('the bundle: a header, the parts in order, every line scrubbed, names taken
     log('W', 'tg', 'FLOOD_WAIT 30 for chat 1001234567890')
     noteCrash(new TypeError('x is not a function in Blue Box'))
     const b = buildBundle(facts, { device: ['Engines: native yes, remux yes'], marks: ['Playback trace: 1 moment(s) the viewer marked as stuttering, oldest first.'] }, ['Extra Name'], new Date('2026-11-20T03:10:00Z'))
-    assert.match(b.text, /^TMPlayer logs\nApp version: web\nPlatform: Web\nDevice: Safari 17 on iPhone\nApp language: en\nSaved: 2026-11-20 03:10\n/u)
+    assert.match(b.text, /^DoghiPlayer logs\nApp version: web\nPlatform: Web\nDevice: Safari 17 on iPhone\nApp language: en\nSaved: 2026-11-20 03:10\n/u)
     const at = (s: string) => b.text.indexOf(s)
     assert.ok(at('== Earlier run ==') < at('== Device ==') && at('== Device ==') < at('== Moments marked') && at('== Moments marked') < at('== Page log'))
     assert.doesNotMatch(b.text, /Blue Box|Kerala|9876543210|1001234567890|\.mkv|S01E02/u)
@@ -341,8 +341,8 @@ test('size text', () => {
 })
 
 test('the upload hook reads the inbox answer and nothing else, and sends only a bundle', async () => {
-    assert.equal(reportCode(201, '{"code":"TMP-7K3Q","keepDays":30}'), 'TMP-7K3Q')
-    for (const [s, b] of [[200, '{"code":"TMP-7K3Q"}'], [201, '{"code":"TMP-0I1L"}'], [201, 'nope'], [201, null], [500, '{"code":"TMP-7K3Q"}']] as const) assert.equal(reportCode(s, b), null)
+    assert.equal(reportCode(201, '{"code":"DOG-7K3Q","keepDays":30}'), 'DOG-7K3Q')
+    for (const [s, b] of [[200, '{"code":"DOG-7K3Q"}'], [201, '{"code":"DOG-0I1L"}'], [201, 'nope'], [201, null], [500, '{"code":"DOG-7K3Q"}']] as const) assert.equal(reportCode(s, b), null)
     assert.equal(reportUrl('https://logs.example.org/v1/feedback'), 'https://logs.example.org/v1/report')
     assert.equal(reportUrl('https://logs.example.org/v1/report'), 'https://logs.example.org/v1/report')
     assert.equal(reportUrl('https://logs.example.org'), 'https://logs.example.org/v1/report')
@@ -350,13 +350,13 @@ test('the upload hook reads the inbox answer and nothing else, and sends only a 
     let sent: { url: string; init: RequestInit } | null = null
     const ok = (async (url: string, init: RequestInit) => {
         sent = { url, init }
-        return new Response('{"code":"TMP-7K3Q"}', { status: 201 })
+        return new Response('{"code":"DOG-7K3Q"}', { status: 201 })
     }) as unknown as typeof fetch
-    assert.equal(await uploadLogs('TMPlayer logs\nx', 'https://x.org/v1/report', ok), 'TMP-7K3Q')
+    assert.equal(await uploadLogs('DoghiPlayer logs\nx', 'https://x.org/v1/report', ok), 'DOG-7K3Q')
     assert.equal((sent as { init: RequestInit } | null)?.init.credentials, 'omit')
     sent = null
     assert.equal(await uploadLogs('anything else', 'https://x.org/v1/report', ok), null)
     assert.equal(sent, null, 'not a bundle: nothing leaves')
-    assert.equal(await uploadLogs('TMPlayer logs\n' + 'x'.repeat(2_100_000), 'https://x.org/v1/report', ok), null)
-    assert.equal(await uploadLogs('TMPlayer logs\n', 'https://x.org/v1/report', (async () => { throw new TypeError('offline') }) as unknown as typeof fetch), null)
+    assert.equal(await uploadLogs('DoghiPlayer logs\n' + 'x'.repeat(2_100_000), 'https://x.org/v1/report', ok), null)
+    assert.equal(await uploadLogs('DoghiPlayer logs\n', 'https://x.org/v1/report', (async () => { throw new TypeError('offline') }) as unknown as typeof fetch), null)
 })

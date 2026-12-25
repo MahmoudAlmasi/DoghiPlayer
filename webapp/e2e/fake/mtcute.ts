@@ -62,12 +62,12 @@ export class User {
 
 /**
  * The session, in an IndexedDB database named after the storage the worker was given, as mtcute's
- * own is (`tmplayer`, `tmplayer-<folder>` for another profile), so the page's sign out and delete
+ * own is (`doghiplayer`, `doghiplayer-<folder>` for another profile), so the page's sign out and delete
  * act on it the same way. The browser's own storage with nothing kept is signed in as account 1
  * (unless `signedout`); another profile's starts signed out. `qr:N` (read live) signs the QR code
  * in as account N.
  */
-let storageName = 'tmplayer'
+let storageName = 'doghiplayer'
 type FakeSession = { id: number } | { out: true } | { corrupt: true }
 function sessionDb(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
@@ -96,7 +96,7 @@ async function signedInAs(): Promise<number | null> {
     if (s && 'corrupt' in s) throw new Error('the stored session cannot be read')
     if (s && 'out' in s) return null
     if (s) return s.id
-    return storageName === 'tmplayer' && !flags.has('signedout') ? 1 : null
+    return storageName === 'doghiplayer' && !flags.has('signedout') ? 1 : null
 }
 export class SentCode {}
 export class WebCryptoProvider {

@@ -13,7 +13,7 @@ test.describe('an iPhone tab', () => {
         await page.goto('/')
         const card = page.locator('.safari-clears')
         await expect(card.getByRole('heading', { name: 'Safari clears this site after 7 days unused' })).toBeVisible()
-        await expect(card).toContainText('Add TMPlayer to the Home Screen')
+        await expect(card).toContainText('Add DoghiPlayer to the Home Screen')
         await expect(card.getByRole('button', { name: 'Keep your places in Saved Messages' })).toBeVisible()
         await card.getByRole('button', { name: 'Not now' }).click()
         await expect(card).toHaveCount(0)
@@ -33,16 +33,16 @@ test.describe('an iPhone tab', () => {
 test.describe('Back up and Restore', () => {
     test.use({ viewport: { width: 1280, height: 800 } })
 
-    test('a backup is a tmplayer-backup file; restoring it again changes nothing, and garbage is refused', async ({ page }, info) => {
+    test('a backup is a doghiplayer-backup file; restoring it again changes nothing, and garbage is refused', async ({ page }, info) => {
         await page.goto('/settings/storage')
         const downloading = page.waitForEvent('download')
         await page.getByRole('button', { name: 'Back up' }).click()
         const file = await downloading
-        expect(file.suggestedFilename()).toMatch(/^tmplayer-backup-\d{4}-\d{2}-\d{2}\.json$/)
+        expect(file.suggestedFilename()).toMatch(/^doghiplayer-backup-\d{4}-\d{2}-\d{2}\.json$/)
         const path = info.outputPath('backup.json')
         await file.saveAs(path)
         const json = JSON.parse(readFileSync(path, 'utf8'))
-        expect(json.format).toBe('tmplayer-backup')
+        expect(json.format).toBe('doghiplayer-backup')
         expect([1, 2]).toContain(json.version)
         expect(JSON.stringify(json)).not.toMatch(/auth_key|authKey|session|token/i)
 
@@ -51,15 +51,15 @@ test.describe('Back up and Restore', () => {
         await expect(page.locator('.toast')).toHaveText('This device already has everything in the backup.')
 
         await pick.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') })
-        await expect(page.locator('.toast')).toHaveText('That file is not a TMPlayer backup.')
-        await pick.setInputFiles({ name: 'y.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'tmplayer-backup', version: 9 })) })
-        await expect(page.locator('.toast')).toHaveText('This backup comes from a newer TMPlayer. Update TMPlayer, then restore it again.')
+        await expect(page.locator('.toast')).toHaveText('That file is not a DoghiPlayer backup.')
+        await pick.setInputFiles({ name: 'y.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'doghiplayer-backup', version: 9 })) })
+        await expect(page.locator('.toast')).toHaveText('This backup comes from a newer DoghiPlayer. Update DoghiPlayer, then restore it again.')
     })
 
     test('a backup with a favourite and a place restores after the question, and not before', async ({ page }) => {
         await page.goto('/settings/storage')
         const backup = {
-            format: 'tmplayer-backup',
+            format: 'doghiplayer-backup',
             version: 1,
             createdAt: Date.now(),
             app: '1.9.0',

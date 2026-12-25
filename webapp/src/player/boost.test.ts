@@ -17,12 +17,12 @@ test('the compressor\'s own makeup gain is the spec\'s: about 1.2175 for a thres
 })
 
 test('only a same origin or blob source is routed, never one a browser would play silent', () => {
-    const origin = 'https://web.tmplayer.org'
-    assert.equal(routableSource('blob:https://web.tmplayer.org/abc', origin), true)
+    const origin = 'https://doghi.somitv.workers.dev'
+    assert.equal(routableSource('blob:https://doghi.somitv.workers.dev/abc', origin), true)
     assert.equal(routableSource('/stream/abc', origin), true)
-    assert.equal(routableSource('https://web.tmplayer.org/stream/abc', origin), true)
+    assert.equal(routableSource('https://doghi.somitv.workers.dev/stream/abc', origin), true)
     assert.equal(routableSource('https://cdn.example.com/a.mp4', origin), false)
-    assert.equal(routableSource('http://web.tmplayer.org/a.mp4', origin), false)
+    assert.equal(routableSource('http://doghi.somitv.workers.dev/a.mp4', origin), false)
     assert.equal(routableSource('', origin), true)
     assert.equal(routableSource('https://[bad', origin), false)
 })

@@ -16,7 +16,7 @@ export function writeShots(): boolean {
 
 /** The folder for `relFromDesign` (for example `web-gaps/WB8`), created, without a trailing slash. */
 export function shotsDir(relFromDesign: string): string {
-    const dir = writeShots() ? join(DESIGN, relFromDesign) : join(tmpdir(), 'tmplayer-shots', relFromDesign)
+    const dir = writeShots() ? join(DESIGN, relFromDesign) : join(tmpdir(), 'doghiplayer-shots', relFromDesign)
     mkdirSync(dir, { recursive: true })
     return dir
 }

@@ -7,7 +7,7 @@
 
 writes
 
-- ui/src/shared/kotlin/com/tmplayer/ui/icons/TmIcons.kt, every glyph the Compose screens draw on
+- ui/src/shared/kotlin/com/doghiplayer/ui/icons/DoghiIcons.kt, every glyph the Compose screens draw on
   phone, TV and desktop, as lazily built ImageVectors;
 - the player's and the notifications' ic_*.xml under app/src/main/res/drawable, which the View
   based player controls and the Notification API need as resources;
@@ -39,7 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KOTLIN = ROOT / "ui/src/shared/kotlin/com/tmplayer/ui/icons/TmIcons.kt"
+KOTLIN = ROOT / "ui/src/shared/kotlin/com/doghiplayer/ui/icons/DoghiIcons.kt"
 DRAWABLES_DIR = ROOT / "app/src/main/res/drawable"
 TABLE = ROOT / "docs/design/icons.md"
 
@@ -51,7 +51,7 @@ DRAWABLE_STROKE = 1.75
 
 @dataclass
 class Icon:
-    name: str  # the TmIcons property
+    name: str  # the DoghiIcons property
     source: str  # the Hugeicons name, without the "Icon" suffix the package adds
     doc: str  # what it stands for in the app
     replaces: str = ""  # what it took over from, for the table
@@ -74,19 +74,19 @@ ICONS: list[tuple[str, list[Icon]]] = [
         Icon("MoreVert", "MoreVertical", "More actions.", "Material MoreVert, PlayerIcons.MoreVert"),
         Icon("Home", "Home03", "Home.", "Material Home"),
         Icon("Search", "Search01", "Search.", "Material Search"),
-        Icon("SearchRemove", "SearchRemove", "A search that found nothing.", "TmIcons.Search"),
+        Icon("SearchRemove", "SearchRemove", "A search that found nothing.", "DoghiIcons.Search"),
         Icon("FilterHorizontal", "FilterHorizontal", "The search's filters.", ""),
         Icon("ArrowUpLeft", "ArrowUpLeft01", "Put a suggestion into the search field to go on typing.", "", mirror=True),
         Icon("Settings", "Settings01", "Settings.", "Material Settings"),
         Icon("Refresh", "Refresh", "Refresh, try again, start over.", "Material Refresh"),
-        Icon("History", "History", "Recent searches and watch history.", "TmIcons.History"),
-        Icon("Clock", "Clock01", "Recent.", "TmIcons.Clock"),
-        Icon("Download", "Download04", "Downloads, what is held on this device.", "TmIcons.Download"),
-        Icon("Folder", "Folder01", "A Telegram chat folder.", "TmIcons.Folder"),
+        Icon("History", "History", "Recent searches and watch history.", "DoghiIcons.History"),
+        Icon("Clock", "Clock01", "Recent.", "DoghiIcons.Clock"),
+        Icon("Download", "Download04", "Downloads, what is held on this device.", "DoghiIcons.Download"),
+        Icon("Folder", "Folder01", "A Telegram chat folder.", "DoghiIcons.Folder"),
         Icon("FolderOpen", "FolderOpen", "A chat folder with nothing in it yet.", ""),
-        Icon("Grid", "GridView", "The grid arrangement.", "TmIcons.Grid"),
+        Icon("Grid", "GridView", "The grid arrangement.", "DoghiIcons.Grid"),
         Icon("List", "LeftToRightListBullet", "The list arrangement.", "Material List", mirror=True),
-        Icon("Sort", "SortingAZ02", "The chat list sorted by name.", "TmIcons.Sort"),
+        Icon("Sort", "SortingAZ02", "The chat list sorted by name.", "DoghiIcons.Sort"),
         Icon("OpenExternal", "LinkSquare02", "Open in another app.", "Material ExitToApp"),
         Icon("SignOut", "Logout05", "Sign out.", "Material ExitToApp", mirror=True),
     ]),
@@ -98,40 +98,40 @@ ICONS: list[tuple[str, list[Icon]]] = [
     ]),
     ("Actions and states", [
         Icon("Add", "Add01", "Add.", "Material Add"),
-        Icon("Remove", "MinusSign", "Take one away, on a stepper.", "TmIcons.Remove"),
+        Icon("Remove", "MinusSign", "Take one away, on a stepper.", "DoghiIcons.Remove"),
         Icon("Check", "Tick02", "Done, chosen.", "Material Check, PlayerIcons.Check"),
         Icon("CheckCircle", "CheckmarkCircle02", "Selected, downloaded, all clear.", "Material CheckCircle"),
-        Icon("Checklist", "CheckList", "Pick several at once.", "TmIcons.Checklist"),
+        Icon("Checklist", "CheckList", "Pick several at once.", "DoghiIcons.Checklist"),
         Icon("Delete", "Delete02", "Delete, remove.", "Material Delete"),
         Icon("Edit", "PencilEdit02", "Rename, edit.", "Material Edit, PlayerIcons.Edit"),
         Icon("Info", "InformationCircle", "Details, about.", "Material Info"),
-        Icon("Help", "HelpCircle", "The walkthrough, how this works.", "TmIcons.Help"),
+        Icon("Help", "HelpCircle", "The walkthrough, how this works.", "DoghiIcons.Help"),
         Icon("Warning", "Alert02", "Something needs attention.", "Material Warning"),
         Icon("Lock", "SquareLock02", "Locked, private, the PIN.", "Material Lock"),
         Icon("LockOpen", "SquareUnlock02", "Unlock the locked player, as the phone's pill draws it."),
         Icon("Star", "Star", "A favourite that is set.", "Material Star", solid=True),
-        Icon("StarOutline", "Star", "Favourites, a favourite that is not set.", "TmIcons.StarOutline"),
+        Icon("StarOutline", "Star", "Favourites, a favourite that is not set.", "DoghiIcons.StarOutline"),
         Icon("Favorite", "Favourite", "Support the project.", "Material Favorite"),
-        Icon("Bookmark", "Bookmark02", "Saved Messages, bookmarks.", "TmIcons.Bookmark"),
-        Icon("Pin", "Pin", "A pinned chat.", "TmIcons.Pin"),
-        Icon("Share", "Share08", "Share.", "TmIcons.Share"),
+        Icon("Bookmark", "Bookmark02", "Saved Messages, bookmarks.", "DoghiIcons.Bookmark"),
+        Icon("Pin", "Pin", "A pinned chat.", "DoghiIcons.Pin"),
+        Icon("Share", "Share08", "Share.", "DoghiIcons.Share"),
         Icon("Send", "Sent", "Send.", "Material Send", mirror=True),
-        Icon("Archive", "Archive03", "Archived chats.", "TmIcons.Archive"),
-        Icon("Bell", "Notification01", "Notifications on.", "TmIcons.Bell"),
-        Icon("BellOff", "NotificationOff01", "Notifications off.", "TmIcons.BellOff"),
-        Icon("Unread", "MessageNotification01", "Unread chats.", "TmIcons.Dot"),
-        Icon("Backspace", "Eraser01", "Delete the last digit on the PIN pad.", "TmIcons.Backspace", mirror=True),
-        Icon("VisibilityOff", "ViewOffSlash", "Controls out of sight.", "TmIcons.VisibilityOff"),
+        Icon("Archive", "Archive03", "Archived chats.", "DoghiIcons.Archive"),
+        Icon("Bell", "Notification01", "Notifications on.", "DoghiIcons.Bell"),
+        Icon("BellOff", "NotificationOff01", "Notifications off.", "DoghiIcons.BellOff"),
+        Icon("Unread", "MessageNotification01", "Unread chats.", "DoghiIcons.Dot"),
+        Icon("Backspace", "Eraser01", "Delete the last digit on the PIN pad.", "DoghiIcons.Backspace", mirror=True),
+        Icon("VisibilityOff", "ViewOffSlash", "Controls out of sight.", "DoghiIcons.VisibilityOff"),
     ]),
     ("People and chats", [
-        Icon("Chats", "Message01", "The Chats section, every chat.", "TmIcons.List"),
+        Icon("Chats", "Message01", "The Chats section, every chat.", "DoghiIcons.List"),
         Icon("ChatsMany", "MessageMultiple01", "No chats to show.", ""),
         Icon("ChatsDone", "MessageDone01", "Nothing unread: up to date.", ""),
         Icon("Account", "UserCircle", "An account.", "Material AccountCircle"),
         Icon("Person", "User", "A person.", "Material Person"),
-        Icon("Group", "UserGroup", "A group.", "TmIcons.Group"),
+        Icon("Group", "UserGroup", "A group.", "DoghiIcons.Group"),
         Icon("PersonAdd", "UserAdd01", "Choose chats: a person with a plus.", ""),
-        Icon("Channel", "Megaphone02", "A broadcast channel.", "TmIcons.Channel"),
+        Icon("Channel", "Megaphone02", "A broadcast channel.", "DoghiIcons.Channel"),
         Icon("Phone", "SmartPhone01", "A phone.", "Material Phone"),
         Icon("Email", "Mail01", "Email.", "Material Email"),
         Icon("QrCode", "QrCode", "Sign in by scanning a code; the QR step's glyph."),
@@ -143,35 +143,35 @@ ICONS: list[tuple[str, list[Icon]]] = [
         Icon("Sun", "Sun03", "The intro's theme toggle, in the dark theme (to light)."),
     ]),
     ("Settings", [
-        Icon("Language", "Globe02", "The language setting.", "TmIcons.Language"),
-        Icon("TextSize", "TextFont", "The interface size.", "TmIcons.TextSize"),
-        Icon("Theme", "Moon02", "The theme.", "TmIcons.Theme"),
-        Icon("Palette", "PaintBoard", "Wallpaper colours.", "TmIcons.Palette"),
-        Icon("Image", "Image01", "Posters, thumbnails.", "TmIcons.Image"),
-        Icon("Frames", "Album02", "Preview frames over the scrub bar.", "TmIcons.Frames"),
+        Icon("Language", "Globe02", "The language setting.", "DoghiIcons.Language"),
+        Icon("TextSize", "TextFont", "The interface size.", "DoghiIcons.TextSize"),
+        Icon("Theme", "Moon02", "The theme.", "DoghiIcons.Theme"),
+        Icon("Palette", "PaintBoard", "Wallpaper colours.", "DoghiIcons.Palette"),
+        Icon("Image", "Image01", "Posters, thumbnails.", "DoghiIcons.Image"),
+        Icon("Frames", "Album02", "Preview frames over the scrub bar.", "DoghiIcons.Frames"),
         Icon("Chip", "Cpu", "The video decoder and the player engine under Playback.", ""),
         Icon("Layers", "Layers01", "Play in the chat's order (Playback).", ""),
         Icon("Sync", "ArrowDataTransferHorizontal", "Tunneled playback, the video's direct path (Playback).", ""),
-        Icon("Logs", "File01", "Save logs.", "TmIcons.Logs"),
-        Icon("Bug", "Bug01", "Report a problem.", "TmIcons.Bug"),
-        Icon("Gavel", "Legal01", "Lawful use.", "TmIcons.Gavel"),
-        Icon("Vibration", "Vibrate", "Haptics.", "TmIcons.Vibration"),
-        Icon("Wifi", "Wifi01", "Downloads over Wi-Fi only.", "TmIcons.Wifi"),
-        Icon("WifiOff", "WifiOff02", "Offline.", "TmIcons.WifiOff"),
-        Icon("Mic", "Mic01", "Voice search.", "TmIcons.Mic"),
-        Icon("Remote", "RemoteControl", "The remote's keys.", "TmIcons.Remote"),
+        Icon("Logs", "File01", "Save logs.", "DoghiIcons.Logs"),
+        Icon("Bug", "Bug01", "Report a problem.", "DoghiIcons.Bug"),
+        Icon("Gavel", "Legal01", "Lawful use.", "DoghiIcons.Gavel"),
+        Icon("Vibration", "Vibrate", "Haptics.", "DoghiIcons.Vibration"),
+        Icon("Wifi", "Wifi01", "Downloads over Wi-Fi only.", "DoghiIcons.Wifi"),
+        Icon("WifiOff", "WifiOff02", "Offline.", "DoghiIcons.WifiOff"),
+        Icon("Mic", "Mic01", "Voice search.", "DoghiIcons.Mic"),
+        Icon("Remote", "RemoteControl", "The remote's keys.", "DoghiIcons.Remote"),
     ]),
     ("Player", [
         Icon("Play", "Play", "Play.", "Material PlayArrow, PlayerIcons.Play"),
-        Icon("Pause", "Pause", "Pause.", "TmIcons.Pause, PlayerIcons.Pause"),
+        Icon("Pause", "Pause", "Pause.", "DoghiIcons.Pause, PlayerIcons.Pause"),
         Icon("PlaySolid", "Play", "The player's big centre play, and play badges on artwork.", "PlayerIcons.Play", solid=True),
         Icon("PauseSolid", "Pause", "The player's big centre pause.", "PlayerIcons.Pause", solid=True),
         Icon("PlayCircle", "PlayCircle", "Continue watching with nothing started yet.", ""),
         Icon("VideoOff", "VideoOff", "A chat or a topic with no videos to play.", ""),
         Icon("SkipNext", "Next", "Next episode.", "PlayerIcons.SkipNext"),
         Icon("SkipPrevious", "Previous", "Previous episode.", "PlayerIcons.SkipPrevious"),
-        Icon("Repeat", "Repeat", "A-B repeat.", "TmIcons.Repeat"),
-        Icon("Episodes", "ListVideo", "The season's episodes.", "TmIcons.Episodes"),
+        Icon("Repeat", "Repeat", "A-B repeat.", "DoghiIcons.Repeat"),
+        Icon("Episodes", "ListVideo", "The season's episodes.", "DoghiIcons.Episodes"),
         Icon("Subtitles", "Subtitle", "Subtitles.", "PlayerIcons.Subtitles"),
         Icon("Audio", "Headphones", "Audio track.", "PlayerIcons.Audio"),
         Icon("VolumeUp", "VolumeHigh", "Volume.", "PlayerIcons.VolumeUp"),
@@ -199,7 +199,7 @@ ICONS: list[tuple[str, list[Icon]]] = [
 
 @dataclass
 class Twin:
-    outline: str  # the TmIcons property it is the selected state of
+    outline: str  # the DoghiIcons property it is the selected state of
     source: str  # the same Hugeicon the outline is drawn from
     cut: dict[int, str]  # shape index to how it is knocked out: "s" its stroke, "f" its inside, "sf" both
     body: list[int] | None = None  # the shapes filled in; every shape not cut when None
@@ -364,7 +364,7 @@ def kotlin(package: Path, version: str) -> str:
         "// Hugeicons, MIT licence, copyright (c) 2025 Hugeicons; see THIRD_PARTY_NOTICES.md.",
         "// Do not edit by hand: change the script's list and run it again.",
         "",
-        "package com.tmplayer.ui.icons",
+        "package com.doghiplayer.ui.icons",
         "",
         "import androidx.compose.ui.graphics.Color",
         "import androidx.compose.ui.graphics.PathFillType",
@@ -378,7 +378,7 @@ def kotlin(package: Path, version: str) -> str:
         "/**",
         " * A selected glyph made from an outline: [body] is the outline's shapes filled in, and [cut], when",
         " * there is one, is the inner detail to knock out of it, so a door or a speech bubble's lines show",
-        " * through in whatever is behind the icon. `SelectableIcon` draws the two; see [TmIcons.selectedOf].",
+        " * through in whatever is behind the icon. `SelectableIcon` draws the two; see [DoghiIcons.selectedOf].",
         " */",
         "class FilledIcon(val body: ImageVector, val cut: ImageVector?)",
         "",
@@ -390,7 +390,7 @@ def kotlin(package: Path, version: str) -> str:
         " * call site asks for is the one that lands. The list, and which Hugeicon each one is, lives in",
         " * scripts/hugeicons-to-kotlin.py and docs/design/icons.md.",
         " */",
-        "object TmIcons {",
+        "object DoghiIcons {",
     ]
     for area, icons in ICONS:
         out.append("")
@@ -548,7 +548,7 @@ def table(version: str) -> str:
         f"`@hugeicons/core-free-icons` {version} (MIT, Stroke Rounded style). The app logo, the launcher",
         "icon, brand marks and flags are not icons in this sense and are not part of it.",
         "",
-        "`scripts/hugeicons-to-kotlin.py` writes `TmIcons` (Compose, shared by phone, TV and desktop),",
+        "`scripts/hugeicons-to-kotlin.py` writes `DoghiIcons` (Compose, shared by phone, TV and desktop),",
         "the Android vector drawables the View based player controls and the notifications use, and",
         "this page. To change or add an icon, edit the lists in the script and run it again against the",
         "npm package; the script's docstring says how to fetch it without running anything from it.",
@@ -566,9 +566,9 @@ def table(version: str) -> str:
         "the inner detail (a door, a speech bubble's lines, the gear's hub) cut out of the fill so it",
         "shows through in the background. They are listed under Selected twins below.",
         "",
-        "## Compose: `com.tmplayer.ui.icons.TmIcons`",
+        "## Compose: `com.doghiplayer.ui.icons.DoghiIcons`",
         "",
-        "| TmIcons | Hugeicons | Mirrored | Replaces | Stands for |",
+        "| DoghiIcons | Hugeicons | Mirrored | Replaces | Stands for |",
         "| --- | --- | --- | --- | --- |",
     ]
     for _, icons in ICONS:
@@ -577,7 +577,7 @@ def table(version: str) -> str:
             out.append(f"| `{i.name}` | {src} | {'yes' if i.mirror else ''} | {i.replaces} | {i.doc} |")
     out += [
         "",
-        "## Selected twins: `TmIcons.selectedOf`",
+        "## Selected twins: `DoghiIcons.selectedOf`",
         "",
         "| Outline | Hugeicons | Cut out of the fill |",
         "| --- | --- | --- |",

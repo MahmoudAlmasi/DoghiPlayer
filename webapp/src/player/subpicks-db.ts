@@ -6,7 +6,7 @@
 import { createStore, delMany, get, keys as storeKeys, set, type UseStore } from 'idb-keyval'
 import type { KeepStore } from './msone.ts'
 
-export const PICKS_DB = 'tmplayer-subpicks'
+export const PICKS_DB = 'doghiplayer-subpicks'
 /** The database of the profile this page runs (HX88): the adopted profile's is PICKS_DB, set once at start (main.tsx). */
 let picksDb = PICKS_DB
 export function usePicksDatabase(name: string) {
@@ -19,7 +19,7 @@ const STORE_MS = 2000
 let storeMs = STORE_MS
 /** A wipe is given longer: it matters more than a pick does. */
 const WIPE_MS = 10_000
-const LOCK = 'tmplayer-subpicks'
+const LOCK = 'doghiplayer-subpicks'
 
 function idbStore(): KeepStore {
     let db: UseStore | null = null

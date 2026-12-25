@@ -5,7 +5,7 @@ import type { Tile, VideoItem } from '../tg/types.ts'
 import { noRows, ROW_MAX, selectEndRows } from './endRows.ts'
 
 // The rule is core's EndScreenRows; this file reads its source so the number cannot drift.
-const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/tmplayer/data/EndScreenRows.kt', import.meta.url), 'utf8')
+const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/doghiplayer/data/EndScreenRows.kt', import.meta.url), 'utf8')
 
 const video = (chatId: number, messageId: number): VideoItem => ({ chatId, messageId, title: `v${messageId}`, name: `v${messageId}` }) as VideoItem
 const tile = (v: VideoItem, kind: Tile['kind'] = 'file', title = v.title): Tile => ({ key: `${v.chatId}:${v.messageId}`, kind, title, item: v }) as Tile

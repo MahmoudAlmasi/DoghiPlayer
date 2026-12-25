@@ -1,4 +1,4 @@
-// Host test for the decoders TMPlayer's patch adds to the media3ext AAR (tm3): opens a clip, builds
+// Host test for the decoders DoghiPlayer's patch adds to the media3ext AAR (doghi3): opens a clip, builds
 // the decoder the way the AAR's JNI glue does (ffaudio.cpp, ffvideo.cpp: the container's extra data
 // copied with zeroed padding, the sample rate, channels, block size, bit rate, bits per coded
 // sample and picture size handed over by ffcodecparams.h, error concealment off, one packet per
@@ -113,10 +113,10 @@ int main(int argc, char **argv) {
     if (avformat_find_stream_info(format, nullptr) < 0) return Fail(name, "no stream info");
     int stream = -1;
     for (unsigned i = 0; i < format->nb_streams; i++) {
-        // TM_ANYSTREAM: the first stream of the decoder's kind, whatever codec the container names
+        // DOGHI_ANYSTREAM: the first stream of the decoder's kind, whatever codec the container names
         // (a real H.263+ file is labelled H.263, so h263p only sees it this way).
         if (format->streams[i]->codecpar->codec_id == codec->id ||
-            (getenv("TM_ANYSTREAM") && format->streams[i]->codecpar->codec_type == codec->type)) {
+            (getenv("DOGHI_ANYSTREAM") && format->streams[i]->codecpar->codec_type == codec->type)) {
             stream = static_cast<int>(i);
             break;
         }
@@ -154,7 +154,7 @@ int main(int argc, char **argv) {
 
     Hasher hasher;
     long long units = 0;
-    FILE *dump = getenv("TM_DUMP") ? fopen(getenv("TM_DUMP"), "wb") : nullptr;
+    FILE *dump = getenv("DOGHI_DUMP") ? fopen(getenv("DOGHI_DUMP"), "wb") : nullptr;
     SwrContext *swr = nullptr;
     std::vector<uint8_t> pcm;
     AVFrame *frame = av_frame_alloc();

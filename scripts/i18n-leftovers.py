@@ -43,7 +43,7 @@ SKIP_LINE = re.compile(
 
 # Literal shapes that are never UI text, and why.
 SKIP_TEXT = [
-    (r"^TMPlayer$|^TMPlayer[-/ ]|^Telegram$|^FFmpeg$|^TDLib$", "the product's own name and its parts, never translated"),
+    (r"^DoghiPlayer$|^DoghiPlayer[-/ ]|^Telegram$|^FFmpeg$|^TDLib$", "the product's own name and its parts, never translated"),
     (r"^(User-Agent|Accept|SHA-\d+|IconUri|DisplayName|IOKit|Bypass|Hidden)$", "HTTP headers, digests, registry and OS names"),
     (r"[<>]|&\w+;|^\\?\$|\[Windows\.|\\\$|^' ->|Software\\\\", "PowerShell and toast XML sent to Windows"),
     (r"^(d MMM|d MMM yyyy|yyyy-MM-dd|HH:mm|S%02dE%02d)$", "date and episode patterns, filled in per locale"),

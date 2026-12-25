@@ -1,4 +1,4 @@
-# Cloudflare Pages headers for web.tmplayer.org. The page and the worker are looked at again on every
+# Cloudflare Pages headers for doghi.somitv.workers.dev. The page and the worker are looked at again on every
 # visit (a release is a new sw.js, src/install.ts); built files carry their content's hash in the name.
 #
 # Framing (audit L7, 2026-12-07): the page keeps a signed-in Telegram session, so no other site may
@@ -24,7 +24,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # The TV build's files carry their hash too. libav's carry the library's version in the name
-# (libav-6.10.9.0-tmplayer.*), so a new build is a new name.
+# (libav-6.10.9.0-doghiplayer.*), so a new build is a new name.
 /tv/assets/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

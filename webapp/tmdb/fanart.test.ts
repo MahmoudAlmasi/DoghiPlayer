@@ -85,7 +85,7 @@ test('createFanart caches 30 days at the edge, shares entries across languages, 
         },
         now: () => t,
         sleep: async (ms) => void (t += ms),
-        mark: 'X-TMPlayer-Route',
+        mark: 'X-DoghiPlayer-Route',
     })
 
     // Unconfigured secret: graceful 200 { url: null, configured: false }, short cache, zero upstream calls.

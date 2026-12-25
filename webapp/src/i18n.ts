@@ -16,9 +16,9 @@ type Dict = typeof english
 type Args = Record<string, string | number>
 
 /** The viewer's choice: a shipped tag, or absent to follow the browser. */
-export const LANGUAGE_KEY = 'tmplayer-language'
+export const LANGUAGE_KEY = 'doghiplayer-language'
 /** The language last shown, for index.html to set <html lang dir> before the first paint. */
-const SHOWN_KEY = 'tmplayer-language-shown'
+const SHOWN_KEY = 'doghiplayer-language-shown'
 /** A catalog that has not come in by then counts as failed. */
 const LOAD_TIMEOUT_MS = 15_000
 

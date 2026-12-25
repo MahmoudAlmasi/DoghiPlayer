@@ -8,11 +8,11 @@ const VERSION = 'dev'
 const SHELL = []
 const MAX_ANSWER = 2 * 1024 * 1024
 const READ_TIMEOUT = 30_000
-const CACHE = `tmplayer-shell-${VERSION}`
+const CACHE = `doghiplayer-shell-${VERSION}`
 
 // The web app this one replaced at the same address (web/, Kotlin and tdweb) left its own worker,
 // caches and storage. Its worker answers /stream/ another way, so this one takes over at once.
-const OLD_APP_CACHES = ['tm-shell-v1', 'tm-runtime-v1']
+const OLD_APP_CACHES = ['doghi-shell-v1', 'doghi-runtime-v1']
 
 self.addEventListener('install', (event) => {
     if (VERSION === 'dev') {
@@ -35,7 +35,7 @@ self.addEventListener('activate', (event) => {
     event.waitUntil(
         (async () => {
             // Older versions' files go; the thumbnails' cache (src/store.ts) stays.
-            for (const name of await caches.keys()) if (name.startsWith('tmplayer-shell-') && name !== CACHE) await caches.delete(name)
+            for (const name of await caches.keys()) if (name.startsWith('doghiplayer-shell-') && name !== CACHE) await caches.delete(name)
             if (await oldAppWasHere()) await clearOldApp().catch((e) => console.warn('[sw] old app', e))
             await self.clients.claim()
         })(),
@@ -89,7 +89,7 @@ async function oldAppWasHere() {
 
 /**
  * What the old web app kept: its caches, TDLib's database (an old sign in, of no use to this app),
- * tdweb's compiled module cache, its finished small files and its video parts. The "tmplayer"
+ * tdweb's compiled module cache, its finished small files and its video parts. The "doghiplayer"
  * database is mtcute's now too, so only the old app's store in it is emptied. Its tm.* settings in
  * localStorage, a few KB a worker cannot reach, stay.
  */
@@ -100,8 +100,8 @@ async function clearOldApp() {
             const request = indexedDB.deleteDatabase(name)
             request.onsuccess = request.onerror = request.onblocked = () => resolve()
         })
-    for (const name of ['/tmplayer/dbfs', 'wasm-cache']) if (!known || known.has(name)) await gone(name)
-    if (!known || known.has('tmplayer')) await emptyOldFiles()
+    for (const name of ['/doghiplayer/dbfs', 'wasm-cache']) if (!known || known.has(name)) await gone(name)
+    if (!known || known.has('doghiplayer')) await emptyOldFiles()
     try {
         await (await navigator.storage.getDirectory()).removeEntry('tdweb-files', { recursive: true })
     } catch {
@@ -113,7 +113,7 @@ async function clearOldApp() {
 /** Empties tdweb's "keyvaluepairs" store, when there is one, and closes at once so mtcute can upgrade the database. */
 function emptyOldFiles() {
     return new Promise((resolve) => {
-        const request = indexedDB.open('tmplayer')
+        const request = indexedDB.open('doghiplayer')
         request.onerror = () => resolve()
         request.onsuccess = () => {
             const db = request.result

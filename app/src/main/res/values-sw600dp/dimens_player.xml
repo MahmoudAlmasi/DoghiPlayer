@@ -6,7 +6,7 @@
   own sizes back.
 -->
 <resources>
-    <!-- The glass transport, play 1.4 times a jump (design/player-glass); every one of these, as values-land would win otherwise. -->
+    <!-- The glass transport, play 1.4 times a jump; every one of these, as values-land would win otherwise. -->
     <dimen name="player_play_size">100dp</dimen>
     <dimen name="player_play_icon">70dp</dimen>
     <dimen name="player_play_spinner">80dp</dimen>

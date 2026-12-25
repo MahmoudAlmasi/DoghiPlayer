@@ -1,5 +1,5 @@
 // The chat's count and length line ("3,904 videos, 120h 05m"), the same words and rules as the
-// apps' ChatTotals (core/src/pureMain/kotlin/com/tmplayer/data/ChatTotals.kt): the videos that
+// apps' ChatTotals (core/src/pureMain/kotlin/com/doghiplayer/data/ChatTotals.kt): the videos that
 // pass the size limits, "N of M" when the limits hide some, "N+ videos so far" and "at least" while
 // the chat is still being read, the count alone when no video states a length. Change both sides
 // together; chatTotals.test.ts holds the table of the Kotlin test.

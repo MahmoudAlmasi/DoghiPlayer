@@ -379,7 +379,7 @@ function NotFound() {
     )
 }
 
-/** Another tab of TMPlayer holds the Telegram session; this one takes it on "Use it here", or once that tab closes. */
+/** Another tab of DoghiPlayer holds the Telegram session; this one takes it on "Use it here", or once that tab closes. */
 function OtherTab() {
     return (
         <div class="other-tab" role="alertdialog" aria-labelledby="other-tab-title">
@@ -396,7 +396,7 @@ function OtherTab() {
 function Boot() {
     return (
         <div class="boot">
-            <div class="loader" role="progressbar" aria-label="TMPlayer" />
+            <div class="loader" role="progressbar" aria-label="DoghiPlayer" />
         </div>
     )
 }

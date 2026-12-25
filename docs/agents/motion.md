@@ -1,7 +1,7 @@
 # Motion, skeletons and layout tokens
 
-The single copy of the rules for how TMPlayer moves, waits and lines up (UX polish run, 2026-12-06).
-Code: `ui/src/shared/kotlin/com/tmplayer/ui/theme/` (`Motion.kt`, `Tokens.kt`,
+The single copy of the rules for how DoghiPlayer moves, waits and lines up (UX polish run, 2026-12-06).
+Code: `ui/src/shared/kotlin/com/doghiplayer/ui/theme/` (`Motion.kt`, `Tokens.kt`,
 `Tone.kt`, `Palette.kt`), `ui/.../components/Skeleton.kt` and `SkeletonShapes.kt`; the web app has the
 same figures as CSS custom properties at the top of `webapp/src/styles.css`. Pictures of the skeletons
 per form factor: `design/ux-system/index.html`.
@@ -63,7 +63,7 @@ the `focusScale` modifier were deleted; the television's focus scale is the `foc
 | What | Feel | Where |
 | --- | --- | --- |
 | `Modifier.pressScale(interactions, depth)` | sinks to `depth` over `Motion.Fast` 100 ms, comes back on `Micro.release()` (critically damped, no bounce); the ripple stays | pills (filled, tonal, outlined buttons) `Micro.PillPressScale` 0.97, round icon buttons `Micro.PressScale` 0.92. Phone, tablet, desktop; nothing on a TV (`LocalFocusStyle.tv`) and nothing when `rememberMotionAllowed()` is false |
-| `PressButton`, `PressTonalButton`, `PressOutlinedButton`, `PressIconButton` | Material's own button with `pressScale` on its interaction source; same parameters as Material's | every native button: `TmButton`, `TmSecondaryButton`, the desktop's dialogs, rows and icon buttons. Use these, never a bare Material `Button`, `OutlinedButton`, `FilledTonalButton` or `IconButton` |
+| `PressButton`, `PressTonalButton`, `PressOutlinedButton`, `PressIconButton` | Material's own button with `pressScale` on its interaction source; same parameters as Material's | every native button: `DoghiButton`, `DoghiSecondaryButton`, the desktop's dialogs, rows and icon buttons. Use these, never a bare Material `Button`, `OutlinedButton`, `FilledTonalButton` or `IconButton` |
 | `Modifier.riseIn(index, enabled)` | a block fades in and rises 12 dp over 200 ms, 40 ms per index (most 6) | a page's blocks on first composition; nothing with less motion or on a TV |
 | `Modifier.jumpTarget(target)` (`JumpTarget.kt`) | the row a Settings search or an "Also in" link landed on wears a 2 dp accent ring for 1.5 s (`FoundRing`), the last 200 ms fading; with Reduce motion it stays full and goes at once. The web's `.set-found` | phone, tablet, desktop; none on a TV, whose focus ring already marks the row |
 
@@ -88,7 +88,7 @@ the real thing's size at phone, TV (every cover size) and desktop, fonts 1, 1.3 
 
 ## Layout tokens (`Tokens.kt`, `Palette.kt`, `Tone.kt`)
 
-- **Shapes:** `Corner` 4 / 8 / 12 / 16 / 28 dp (no sixth radius); `TmShape.Small`... `TmShape.Poster`
+- **Shapes:** `Corner` 4 / 8 / 12 / 16 / 28 dp (no sixth radius); `DoghiShape.Small`... `DoghiShape.Poster`
   (12 dp, the same as Medium).
 - **Spacing:** `Space.X1`... `Space.X12`, a 4 dp grid.
 - **Gutters:** `Gutter.of(width, tv)`: compact (under 600 dp) 16, medium (600 to 839) 24, expanded
@@ -97,9 +97,9 @@ the real thing's size at phone, TV (every cover size) and desktop, fonts 1, 1.3 
 - **Icons:** `IconSize.Small` 16, `Medium` 20, `Standard` 24, `Large` 32 (TV), `Hero` 48.
 - **Tonal surfaces:** `Tone.surfaceLowest < surface < surfaceMid < surfaceHigh < surfaceHighest`, all
   from the Material scheme, so light, dark, pure black and Material You (wallpaper colours on
-  Android 12+, the brand `TmSchemes` below that or when the viewer prefers it) all work. Lift with a
+  Android 12+, the brand `DoghiSchemes` below that or when the viewer prefers it) all work. Lift with a
   tone or a border, not a shadow. State layers: `Tone.pressOverlay` (10 %), `Tone.hoverOverlay` (8 %).
-- **Brand colours stay.** Never change `TmSchemes` or the accents the user chose.
+- **Brand colours stay.** Never change `DoghiSchemes` or the accents the user chose.
 
 ## Web (`webapp/src/styles.css`)
 
@@ -115,7 +115,7 @@ never a keyword (`ease`, `ease-out`), never an overshoot. Looping spinners and s
 `prefers-reduced-motion: reduce` (unless Settings says Full) or `html[data-motion="reduce"]` the
 durations become 0 and `.skeleton` stops sweeping. The bar highlight slides 300 ms on the standard
 curve. The home carousel has no arrow buttons on any form (HX65). Logical properties only
-(`margin-inline`, `padding-block`, `inset-inline-start`) so RTL mirrors. The site (tmplayer.org) has its own layer
+(`margin-inline`, `padding-block`, `inset-inline-start`) so RTL mirrors. The site (github.com/MahmoudAlmasi/DoghiPlayer) has its own layer
 (below). The native toast fades (`ToastLayout.EnterMs` / `ExitMs`, 150 / 100 ms) match the web's
 `--dur-150` / `--dur-fast`: one set of durations, change them together.
 

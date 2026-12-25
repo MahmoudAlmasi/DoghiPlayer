@@ -353,7 +353,7 @@ function takeOver(video: HTMLVideoElement, player: MoviPlayer, events: EngineEve
         },
         // Volume boost (boost.ts): movi's own gain takes 0 to 2, and its stable audio is a limiter. The level the
         // controls set times the boost, held to movi's 2, so the boost rises with the volume and never jumps.
-        tmBoost: {
+        doghiBoost: {
             configurable: true,
             writable: true,
             value: (next: number) => {

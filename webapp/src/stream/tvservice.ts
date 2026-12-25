@@ -1,4 +1,4 @@
-// The page side of the webOS loopback bridge (tv/webos/service/org.tmplayer.tv.service, private/TV-DIRECT-PLAN.md R4).
+// The page side of the webOS loopback bridge (tv/webos/service/com.doghiplayer.tv.service, private/TV-DIRECT-PLAN.md R4).
 // The .ipk wrapper starts a JS service and opens this page with `#tvsvc=<port>.<token>`. The TV's own player
 // asks http://127.0.0.1:<port>/stream/<key> for a range; the service holds that request and this page, long-polling
 // it, answers with the bytes read through the file (the same read the Service Worker path uses). No import of the

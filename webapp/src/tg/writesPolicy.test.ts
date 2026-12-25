@@ -1,8 +1,8 @@
 // `node --test src/tg/writesPolicy.test.ts` (pnpm test:tg): the web player's Telegram writes policy (user, 2026-12-05).
-// The same rule as the apps' TelegramWritesPolicyTest in core: TMPlayer does not manipulate the viewer's Telegram. It never
+// The same rule as the apps' TelegramWritesPolicyTest in core: DoghiPlayer does not manipulate the viewer's Telegram. It never
 // sends, forwards, joins, leaves, reports, marks read or changes chats, and writes only the short list below. A new write
 // call, to mtcute's client or as a raw TL method, fails here until somebody lists it on purpose, and then the privacy page
-// (site/src/pages/privacy/index.astro, "What TMPlayer does to your Telegram") and docs/agents/telegram-terms.md name it.
+// and docs/agents/telegram-terms.md name it.
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
@@ -131,8 +131,8 @@ test('only the listed files call mtcute methods that write, and every call is kn
     assert.deepEqual(
         problems,
         [],
-        'A Telegram call that is not listed. If it only reads, add it to CLIENT_READS; if it writes, TMPlayer must not do it ' +
-            'beyond the allow list (privacy page, "What TMPlayer does to your Telegram"). Add it to CLIENT_WRITES only on purpose.',
+        'A Telegram call that is not listed. If it only reads, add it to CLIENT_READS; if it writes, DoghiPlayer must not do it ' +
+            'beyond the allow list (privacy page, "What DoghiPlayer does to your Telegram"). Add it to CLIENT_WRITES only on purpose.',
     )
 })
 

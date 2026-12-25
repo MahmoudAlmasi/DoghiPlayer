@@ -8,8 +8,8 @@ import { test } from 'node:test'
 import { MAX_FAILS, bridgeAsked, parseFragment, startTvService, stopTvService, tvServiceUp, tvServiceUrl } from '../../src/stream/tvservice.ts'
 
 const require = createRequire(import.meta.url)
-const { createBridge } = require(path.join(import.meta.dirname, '..', 'webos', 'service', 'org.tmplayer.tv.service', 'bridge.js'))
-const ORIGIN = 'https://web.tmplayer.org'
+const { createBridge } = require(path.join(import.meta.dirname, '..', 'webos', 'service', 'com.doghiplayer.tv.service', 'bridge.js'))
+const ORIGIN = 'https://doghi.somitv.workers.dev'
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** fetch as a browser sends it from the page: with the page's Origin. */

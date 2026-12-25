@@ -6,7 +6,7 @@ import { PAGE_HUES, pageHueOf } from './tileHues.ts'
 import { ratio } from './contrast.test.ts'
 
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8')
-const kt = readFileSync(new URL('../../../ui/src/shared/kotlin/com/tmplayer/ui/theme/TileHues.kt', import.meta.url), 'utf8')
+const kt = readFileSync(new URL('../../../ui/src/shared/kotlin/com/doghiplayer/ui/theme/TileHues.kt', import.meta.url), 'utf8')
 
 test('every fill matches TileHues.kt', () => {
     const fills = [...kt.matchAll(/^\s+(\w+)\(Color\(0xFF([0-9A-F]{6})\)\)/gm)]

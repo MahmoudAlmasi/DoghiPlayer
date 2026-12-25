@@ -13,7 +13,7 @@ const LABEL = 'Malayalam · MSone'
 async function gateway(page: Page) {
     const seen = { downloads: 0, delayMs: 0 }
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, OPTIONS' }
-    await page.route('https://subs.tmplayer.org/**', async (route) => {
+    await page.route('https://doghi.somitv.workers.dev/subs/**', async (route) => {
         const url = new URL(route.request().url())
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
         if (url.pathname === '/health') return route.fulfill({ json: { ok: true, providers: { msone: { state: 'on', message: null } } }, headers: cors })
@@ -104,7 +104,7 @@ const kept = (page: Page) =>
     page.evaluate(
         () =>
             new Promise<number>((resolve) => {
-                const open = indexedDB.open('tmplayer-subpicks')
+                const open = indexedDB.open('doghiplayer-subpicks')
                 open.onerror = () => resolve(-1)
                 open.onsuccess = () => {
                     const names = Array.from(open.result.objectStoreNames)
@@ -121,7 +121,7 @@ test('a picked MSone subtitle is back on reopening with no download, and Off is 
     await pickFromMsone(page)
     expect(seen.downloads).toBe(1)
     await expect.poll(async () => (await tracks(page))[0].cues).toBeGreaterThan(0)
-    const dir = process.env.TMPLAYER_SHOTS
+    const dir = process.env.DOGHIPLAYER_SHOTS
     if (dir) await page.screenshot({ path: `${dir}/web-wb2-picked-${info.project.name}.png` })
     // Reopened: the same track, laid by itself from its own copy.
     await reopen(page)
@@ -152,15 +152,15 @@ test('a file of the viewer\'s own ends the pick; a gone copy and cache download 
     // Picked again, then both kept files are gone (the pick's copy and MSone's cache): one download brings it back.
     await pickFromMsone(page)
     const first = seen.downloads
-    await emptyDb(page, 'tmplayer-subpicks', 'copy|')
-    await emptyDb(page, 'tmplayer-msone')
+    await emptyDb(page, 'doghiplayer-subpicks', 'copy|')
+    await emptyDb(page, 'doghiplayer-msone')
     await reopen(page)
     await expect.poll(() => showing(page)).toEqual([LABEL])
     expect(seen.downloads).toBe(first + 1)
     // Gone again, on a data saver: nothing is downloaded unasked and nothing is said; the viewer picks again.
     await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true }))
-    await emptyDb(page, 'tmplayer-subpicks', 'copy|')
-    await emptyDb(page, 'tmplayer-msone')
+    await emptyDb(page, 'doghiplayer-subpicks', 'copy|')
+    await emptyDb(page, 'doghiplayer-msone')
     const before = seen.downloads
     await reopen(page)
     await page.waitForTimeout(1200)
@@ -184,8 +184,8 @@ test('Off chosen while the download is still coming stands: nothing is laid over
     const seen = await gateway(page)
     await lighthouse(page)
     await pickFromMsone(page)
-    await emptyDb(page, 'tmplayer-subpicks', 'copy|')
-    await emptyDb(page, 'tmplayer-msone')
+    await emptyDb(page, 'doghiplayer-subpicks', 'copy|')
+    await emptyDb(page, 'doghiplayer-msone')
     seen.delayMs = 4000
     const before = seen.downloads
     await reopen(page)

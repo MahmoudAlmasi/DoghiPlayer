@@ -50,7 +50,7 @@ async function inForm(page: Page, form: Form) {
     if (form.layout === 'phone') return
     await page.addInitScript((layout) => {
         try {
-            localStorage.setItem('tmplayer-layout', layout)
+            localStorage.setItem('doghiplayer-layout', layout)
         } catch {}
     }, form.layout)
 }
@@ -237,7 +237,7 @@ for (const form of FORMS) {
             await fakeCase(context, 'huge', 'countflood', 'picked')
             await page.goto('/added-chats')
             await expect(page.locator('.chat-tick').first()).toBeVisible({ timeout: 20_000 })
-            await expect(page.getByText(/asked TMPlayer to slow down/)).toBeVisible({ timeout: 20_000 })
+            await expect(page.getByText(/asked DoghiPlayer to slow down/)).toBeVisible({ timeout: 20_000 })
             await page.waitForTimeout(1000)
             const first = countCalls(await workerCalls(page), 'searchMessages')
             await page.waitForTimeout(4000)
@@ -277,7 +277,7 @@ for (const form of FORMS) {
             const stored = await page.evaluate(async () => {
                 const count = async (name: string) => (await caches.keys()).includes(name) ? (await (await caches.open(name)).keys()).length : 0
                 const heap = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0
-                return { thumbs: await count('tmplayer-thumbs'), posters: await count('tmplayer-posters'), heap }
+                return { thumbs: await count('doghiplayer-thumbs'), posters: await count('doghiplayer-posters'), heap }
             })
             note({ type: 'caches', description: JSON.stringify(stored) })
             expect(stored.thumbs).toBeLessThanOrEqual(THUMB_CAP)

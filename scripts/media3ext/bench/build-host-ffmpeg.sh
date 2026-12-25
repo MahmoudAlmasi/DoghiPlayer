@@ -35,7 +35,7 @@ fi
 
 # The decoder list of the patched setup.sh, read from the patch itself so the two cannot drift
 # (the list runs over several lines, from `+ENABLED_DECODERS="` to the line that ends in `"`).
-decoders=$(awk '/^\+ENABLED_DECODERS="/{f=1} f{print} f && /"$/{exit}' "$root/scripts/media3ext/tmplayer-decoders.patch" \
+decoders=$(awk '/^\+ENABLED_DECODERS="/{f=1} f{print} f && /"$/{exit}' "$root/scripts/media3ext/doghiplayer-decoders.patch" \
   | sed 's/^+//; s/^ENABLED_DECODERS="//; s/"$//')
 [ -n "$decoders" ] || { echo "no decoder list in the patch" >&2; exit 1; }
 opts=""

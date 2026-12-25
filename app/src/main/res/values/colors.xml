@@ -24,7 +24,7 @@
     <color name="player_tonal_button">#8C101014</color>
 
     <!--
-      The player's glass (design/player-glass): VideoGlass in ui's Surfaces.kt, the one copy of the
+      The player's glass: VideoGlass in ui's Surfaces.kt, the one copy of the
       figures (PlayerGlassTest holds these equal to it). The sheets' and the floating bar's glass:
       the dark scheme's surfaceContainerLow at Frost.FILL_ALPHA (86 per cent), and the dark
       scheme's outlineVariant for the hairline round every piece (none on a television, as a

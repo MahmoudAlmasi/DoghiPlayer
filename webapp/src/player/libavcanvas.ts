@@ -280,7 +280,7 @@ export class CanvasEngine implements Engine {
     private underrunTotal = 0
     private heavyCodec: string
     private volume = 1
-    /** Volume boost, 1 (off) to 2: a multiplier on the gain, set through the element's `tmBoost`. */
+    /** Volume boost, 1 (off) to 2: a multiplier on the gain, set through the element's `doghiBoost`. */
     private boost = 1
     private limiter: ReturnType<typeof limiterBetween> | null = null
     private muted = false
@@ -487,7 +487,7 @@ export class CanvasEngine implements Engine {
                     if (r > 0) defaultRate = r
                 },
             },
-            tmBoost: {
+            doghiBoost: {
                 configurable: true,
                 writable: true,
                 value: (level: number) => {

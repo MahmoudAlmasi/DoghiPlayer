@@ -1,22 +1,22 @@
-# TMPlayer on LG and Samsung TVs
+# DoghiPlayer on LG and Samsung TVs
 
 Two thin "hosted" wrappers around the TV build of the web player. Each package holds only a tiny
 `index.html` (plain ES5, runs on Chromium 68) that checks the address answers and then opens it.
-If it does not answer, the screen shows "Cannot reach TMPlayer" with Try again (OK retries, Back
+If it does not answer, the screen shows "Cannot reach DoghiPlayer" with Try again (OK retries, Back
 closes the app). The words come from `core/src/commonMain/resources/i18n/en.json` at package time.
 
 | Folder | What |
 | --- | --- |
 | `shell/index.html` | The template, filled in by `package.sh` |
 | `webos/` | `appinfo.json` and the 80 and 130 px icons for LG webOS |
-| `webos/service/` | LG's JS service `org.tmplayer.tv.service`: a 127.0.0.1 stream bridge (ES5 for Node 8, no dependencies), packed into the `.ipk` next to the app; `pnpm test:tv` tests it |
+| `webos/service/` | LG's JS service `com.doghiplayer.tv.service`: a 127.0.0.1 stream bridge (ES5 for Node 8, no dependencies), packed into the `.ipk` next to the app; `pnpm test:tv` tests it |
 | `tizen/` | `config.xml` and the 512 px icon for Samsung Tizen (5.5 and later) |
-| `package.sh` | Builds `out/TMPlayer-tv.ipk` and `out/TMPlayer-tv.wgt` |
+| `package.sh` | Builds `out/DoghiPlayer-tv.ipk` and `out/DoghiPlayer-tv.wgt` |
 
 ## 1. Build the packages
 
-Each release carries both, made for `https://web.tmplayer.org/` (`TMPlayer-<version>-lg-webos.ipk`
-and `TMPlayer-<version>-samsung-tizen.wgt`). The site answers a TV's browser with the TV build,
+Each release carries both, made for `https://doghi.somitv.workers.dev/` (`DoghiPlayer-<version>-lg-webos.ipk`
+and `DoghiPlayer-<version>-samsung-tizen.wgt`). The site answers a TV's browser with the TV build,
 deployed under `/tv/` (`webapp/functions/_middleware.ts`); `?tv=1` shows it on any browser, `?tv=0`
 goes back.
 
@@ -39,13 +39,13 @@ Worker and without `crypto.subtle` (the two-step password goes through `@noble/h
 Then, in `webapp/tv/`:
 
 ```sh
-./package.sh                                   # https://web.tmplayer.org/
+./package.sh                                   # https://doghi.somitv.workers.dev/
 ./package.sh http://10.27.27.27:8092/          # this computer, for a build not yet deployed
 ```
 
 The address is written into the package, so a new IP means a new package. `ares-package` is fetched
 with `npx` into the npm cache, nothing is installed globally. Output goes to `webapp/tv/out/`
-(ignored by git): `TMPlayer-tv.ipk` (LG), `TMPlayer-tv.wgt` (Samsung, unsigned), and `out/tizen/`
+(ignored by git): `DoghiPlayer-tv.ipk` (LG), `DoghiPlayer-tv.wgt` (Samsung, unsigned), and `out/tizen/`
 (the Samsung files as a folder, which is what you sign).
 
 The TV and this computer must be on the same network. Test from the TV's browser first if unsure:
@@ -71,11 +71,11 @@ ares() { local c="$1"; shift; npx --yes --package @webos-tools/cli "ares-$c" "$@
 ares setup-device --add tv --info "{'host':'TV_IP','port':'9922','username':'prisoner'}"
 ares novacom --device tv --getkey              # asks for the passphrase from the TV screen
 ares device-info --device tv                   # should print the TV's model
-ares install --device tv webapp/tv/out/TMPlayer-tv.ipk
-ares launch --device tv org.tmplayer.tv
+ares install --device tv webapp/tv/out/DoghiPlayer-tv.ipk
+ares launch --device tv com.doghiplayer.tv
 ```
 
-TMPlayer now sits in the TV's app list. To remove it: `ares install --device tv --remove org.tmplayer.tv`.
+DoghiPlayer now sits in the TV's app list. To remove it: `ares install --device tv --remove com.doghiplayer.tv`.
 
 **Renewing.** Developer Mode turns itself off after a while (the Developer Mode app shows the time
 left). Open the app and press **Extend Session** before it runs out, or the apps stop launching.
@@ -119,24 +119,24 @@ Tizen Studio's Certificate Manager anyway. Apps2Samsung is a Windows tool and is
    open `~/tizen-studio/ide/TizenStudio.sh`, **Tools, Certificate Manager**, **+**, choose
    **Samsung**, **TV**, make a new author certificate, sign in with a Samsung account when asked,
    pick the distributor privilege (Public), paste the TV's DUID, and finish. The profile is saved as,
-   say, `TMPlayerTV`. A Samsung account is free; the certificate is valid for about a year, and a
+   say, `DoghiPlayerTV`. A Samsung account is free; the certificate is valid for about a year, and a
    new TV means a new certificate (add its DUID).
 5. Sign and install. Signing from the staging folder is the supported way (the `.wgt` file from
    `package.sh` is the same files, unsigned, for anyone who prefers to sign it some other way):
    ```sh
    cd webapp/tv
-   tizen package -t wgt -s TMPlayerTV -o out/signed -- out/tizen
-   tizen install -n out/signed/TMPlayer.wgt -t TV_IP:26101
-   tizen run -p TMPlayerTV.TMPlayer -t TV_IP:26101
+   tizen package -t wgt -s DoghiPlayerTV -o out/signed -- out/tizen
+   tizen install -n out/signed/DoghiPlayer.wgt -t TV_IP:26101
+   tizen run -p DoghiPlayerTV.DoghiPlayer -t TV_IP:26101
    ```
    Check the exact file name in `out/signed/`. An `install failed[118, -12]` or "Invalid certificate
    chain" means the certificate does not hold this TV's DUID; make it again with the right one.
    `install failed[118, -11]`, "Author certificate not match", means a copy signed with another
-   certificate is already there: `tizen uninstall -p TMPlayerTV -t TV_IP:26101`, then install again.
-6. TMPlayer appears under **Apps, Downloaded**. Developer mode and the host IP only matter while
+   certificate is already there: `tizen uninstall -p DoghiPlayerTV -t TV_IP:26101`, then install again.
+6. DoghiPlayer appears under **Apps, Downloaded**. Developer mode and the host IP only matter while
    installing; the app keeps working after the TV restarts. Turn Developer mode off again if you like.
 
-**Debugging on Samsung:** `sdb -s TV_IP:26101 shell 0 debug TMPlayerTV.TMPlayer` prints a port; open
+**Debugging on Samsung:** `sdb -s TV_IP:26101 shell 0 debug DoghiPlayerTV.DoghiPlayer` prints a port; open
 `http://TV_IP:PORT` in Chromium to get the TV page's dev tools.
 
 ## Notes

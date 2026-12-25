@@ -65,7 +65,7 @@ while IFS=$'\t' read -r name path prepare decoders demux; do
     case $kind in *'!') expect_missing=1; kind=${kind%!} ;; esac
     any=""
     case $kind in V) kind=v; any=1 ;; A) kind=a; any=1 ;; esac
-    ours=$(env ${any:+TM_ANYSTREAM=1} timeout 300 "$work/codectest" "$file" "$decoder" 2>&1 | tail -1)
+    ours=$(env ${any:+DOGHI_ANYSTREAM=1} timeout 300 "$work/codectest" "$file" "$decoder" 2>&1 | tail -1)
     if [ "$expect_missing" = 1 ]; then
       if [[ "$ours" == *"no such decoder"* ]]; then echo "ok   $decoder: not in this build, as expected"; passed=$((passed + 1)); else echo "FAIL $decoder: expected no decoder: $ours"; failed=$((failed + 1)); fi
       continue
@@ -83,7 +83,7 @@ while IFS=$'\t' read -r name path prepare decoders demux; do
       echo "DIFF $decoder: ours $md5, reference ${theirs:-none}"; failed=$((failed + 1)); continue
     fi
     for seed in 1 2 3 4; do
-      env ${any:+TM_ANYSTREAM=1} timeout 120 "$work/codectest" "$file" "$decoder" 2 garbage "$seed" >/dev/null 2>&1
+      env ${any:+DOGHI_ANYSTREAM=1} timeout 120 "$work/codectest" "$file" "$decoder" 2 garbage "$seed" >/dev/null 2>&1
       code=$?
       if [ "$code" -ne 0 ]; then echo "CRASH $decoder: damaged packets, seed $seed, exit code $code"; failed=$((failed + 1)); break; fi
     done

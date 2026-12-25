@@ -149,16 +149,16 @@ test.describe('on a phone', () => {
         const sheet = page.getByRole('dialog', { name: /^What's new in \d+\.\d+\.\d+/ })
         await expect(sheet).toBeVisible()
         await expect.poll(() => sheet.locator('li').count()).toBeGreaterThanOrEqual(5)
-        await expect(sheet.getByRole('link', { name: 'Full changelog' })).toHaveAttribute('href', /^https:\/\/tmplayer\.org\/changelog/)
+        await expect(sheet.getByRole('link', { name: 'Full changelog' })).toHaveAttribute('href', /^https:\/\/doghiplayer\.org\/changelog/)
         await shot(page, info, 'phone-whats-new')
         await page.keyboard.press('Escape')
         await expect(sheet).toBeHidden()
         await expect(row).toBeFocused()
-        await expect(page.getByRole('link', { name: /^Changelog/ })).toHaveAttribute('href', /tmplayer\.org\/changelog/)
+        await expect(page.getByRole('link', { name: /^Changelog/ })).toHaveAttribute('href', /doghiplayer\.org\/changelog/)
     })
 
     test('German words are found by German words, long ones wrap, and nothing is pushed sideways', async ({ page }, info) => {
-        await setting(page, 'tmplayer-language', 'de')
+        await setting(page, 'doghiplayer-language', 'de')
         await page.goto('/settings')
         await expect(page.getByRole('searchbox', { name: de.settings.search })).toBeVisible()
         await page.getByRole('searchbox', { name: de.settings.search }).fill(de.settings.theme)
@@ -168,7 +168,7 @@ test.describe('on a phone', () => {
     })
 
     test('Arabic reads right to left, and a huge font still fits', async ({ page }, info) => {
-        await setting(page, 'tmplayer-language', 'ar')
+        await setting(page, 'doghiplayer-language', 'ar')
         await page.goto('/settings')
         await page.getByRole('searchbox', { name: ar.settings.search }).fill(ar.settings.theme)
         await expect(results(page).first()).toBeVisible()
@@ -240,7 +240,7 @@ test.describe('on a TV', () => {
     test.use(IN.tv)
 
     test('there is no box, a rail of pages, a way to a row by its address, and What is new', async ({ page }, info) => {
-        await setting(page, 'tmplayer-layout', 'tv')
+        await setting(page, 'doghiplayer-layout', 'tv')
         await page.goto('/settings#posters')
         await expect(page.locator('html')).toHaveAttribute('data-form', 'tv')
         await expect(page.getByRole('searchbox')).toHaveCount(0)

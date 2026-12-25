@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The languages Android 13 and later offer for TMPlayer under Settings, Apps, Language. The same
+  The languages Android 13 and later offer for DoghiPlayer under Settings, Apps, Language. The same
   list as Languages.all in :core; LocalesConfigTest keeps the two in step. A choice made there
   reaches the app through LocaleManager and becomes the in-app setting (see AppLocales).
 -->

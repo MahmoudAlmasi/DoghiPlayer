@@ -45,7 +45,7 @@ test('on the TV the gate opens with the remote in the search field', async ({ pa
     test.skip(browserName !== 'chromium', 'the TV walk runs in Chromium')
     await fakeCase(context, 'unanswered')
     await page.goto('/__e2e/sizes')
-    await page.evaluate(() => localStorage.setItem('tmplayer-layout', 'tv'))
+    await page.evaluate(() => localStorage.setItem('doghiplayer-layout', 'tv'))
     await page.goto('/')
     await expect(page).toHaveURL(/\/added-chats\?setup=1/)
     await expect.poll(() => page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.type)).toBe('search')

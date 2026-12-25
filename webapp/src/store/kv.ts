@@ -10,7 +10,7 @@ import { ownsKey, scopedKey, viewKey } from '../ui/accountBook'
 
 export const db: UseStore | null = (() => {
     try {
-        return createStore('tmplayer-app', 'kv')
+        return createStore('doghiplayer-app', 'kv')
     } catch {
         return null
     }
@@ -39,7 +39,7 @@ export const stored = <T>(op: (db: UseStore) => Promise<T>): Promise<T> => repla
 // A write to IndexedDB finishes some milliseconds later, and a reload or a closing tab in that time
 // loses it. So each write is also noted at once in localStorage (which is synchronous), struck off
 // when IndexedDB has it, and anything still noted at the next start is written first.
-export const JOURNAL = 'tmplayer-pending'
+export const JOURNAL = 'doghiplayer-pending'
 export const seqs = new Map<string, number>()
 let seq = 0
 export function noted(change: (notes: Record<string, Note>) => void) {

@@ -1,47 +1,35 @@
-# Working on TMPlayer
+# Working on DoghiPlayer
 
 The rules for anyone, person or coding agent, changing this repository. Agents read this file
-directly (Codex, Cursor, Copilot, Windsurf) or import it (`CLAUDE.md`, `GEMINI.md`), so it is the
-only copy: edit it here, never in those. Folders have their own rules (see below).
+directly or import it (`CLAUDE.md`), so it is the only copy: edit it here, never in those. Folders
+have their own: [core](core/AGENTS.md), [ui](ui/AGENTS.md), [app](app/AGENTS.md),
+[webapp](webapp/AGENTS.md). Open the one for the folder you edit.
 
-Topic index (build, release, CI, iOS, architecture, stores, site, screenshots, branches, multi-account, TV keys, motion, engineering and more): [docs/agents/index.md](docs/agents/index.md). Read the row that matches the task.
+## What is where
 
-## Token budget, publishing and plans
-
-Publishing and token rules: [docs/agents/publishing.md](docs/agents/publishing.md); the global `~/.claude/CLAUDE.md` wins. Plans: a Progress row is at most 2 lines; finished tasks move to `private/plans/archive/<plan>-done.md`; a worker brief gives the plan path and the task's line range only.
+| Folder | What |
+| --- | --- |
+| `app/` | The Android app: one APK for Android TV, Google TV, Fire TV, phones and tablets |
+| `core/` | Everything that is not a screen: Telegram (TDLib), settings, downloads, updates, messages. Its pure half also builds for the browser |
+| `ui/` | Compose pieces and screens that are not the television's |
+| `webapp/` | The web player, which LG and Samsung televisions run in their browser |
+| `docs/` | How to build and release, send a message to the televisions, install on each make |
 
 ## Rules for building and fixing
 
-Before a feature or a fix, read [docs/agents/engineering-rules.md](docs/agents/engineering-rules.md):
-look first, shared parts first, TV is a platform, plan every platform and edge case, handle every
-input from outside as untrusted, every async job has a handler, every parser has a garbage test.
+- Look first: grep for the row, the component or the rule before writing another.
+- TV is a platform: every change needs its path under a remote, and a test of it.
+- Everything from outside is untrusted: a name, a caption, a JSON answer. Every parser has a test
+  with garbage in it, every background job a handler.
+- New words for people go into `core/src/commonMain/resources/i18n/en.json`, keys sorted.
 
 ## Release notes are mandatory
 
-No `v*` tag, test versions included, without release notes: an annotated tag made with
-`git tag -a vX.Y.Z -F notes.txt`, whose message is `release: X.Y.Z`, a blank line, then one `- ` line
-per change people will notice, in plain English. The GitHub release, the Telegram announcement, the
-site's changelog and the update popup all print that list and have no other source. A stable release
-also needs `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`. Run
-`scripts/check-release-notes.py --file notes.txt` first, and once published check that the GitHub
-page and the Telegram post show the list. Format: [docs/RELEASING.md](docs/RELEASING.md).
-
-## Where the code lives
-
-Each folder with its own rules has an `AGENTS.md`: [core](core/AGENTS.md), [ui](ui/AGENTS.md),
-[app](app/AGENTS.md), [desktop](desktop/AGENTS.md), [webapp](webapp/AGENTS.md),
-[workers](workers/AGENTS.md), [site](site/AGENTS.md). Open the one for the folder you edit; skip the rest.
+The window that offers a new version lists what is in `.github/doghi-release-notes.txt`: one `- ` line
+for each change people will notice, in plain words. Write it before starting the release
+([docs/release.md](docs/release.md)); `scripts/check-release-notes.py` refuses an empty one.
 
 ## Writing
 
-No em dashes or en dashes, anywhere: comments, KDoc, commit messages, UI strings, site copy. Write
-the sentence with a colon, a comma or a full stop instead. Before committing:
-
-```sh
-grep -rInP '\x{2014}|\x{2013}' --exclude-dir=.git --exclude-dir=build --exclude-dir=.gradle --exclude-dir=node_modules .
-```
-
-Public copy (posts, store text, release notes, the site) describes TMPlayer as a player for the
-videos already in your own Telegram chats: "video", not "film" or "movie", no real titles, never
-"uploader", "movie channel" or "watch any movie", and posts link tmplayer.org/legal (2026-10-15, so
-nothing reads like a piracy tool).
+No em dashes or en dashes, anywhere: comments, commit messages, texts in the app. Write the sentence
+with a colon, a comma or a full stop instead (`.github/workflows/style.yml` checks).

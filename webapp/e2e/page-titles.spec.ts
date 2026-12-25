@@ -1,4 +1,4 @@
-// WP-57: every route names the tab ("Chats - TMPlayer", the chat's or video's own name on its page),
+// WP-57: every route names the tab ("Chats - DoghiPlayer", the chat's or video's own name on its page),
 // focus goes to the new page's heading after a navigation, and the keyboard has a way to the bar.
 import { expect, test } from '@playwright/test'
 import { noSizeFloor, openClips } from './helpers'
@@ -6,19 +6,19 @@ import { noSizeFloor, openClips } from './helpers'
 test('each route sets the tab title; a chat takes its own name', async ({ page }) => {
     await noSizeFloor(page)
     await page.goto('/')
-    await expect(page).toHaveTitle('Home - TMPlayer')
+    await expect(page).toHaveTitle('Home - DoghiPlayer')
     await page.goto('/chats')
-    await expect(page).toHaveTitle('Chats - TMPlayer')
+    await expect(page).toHaveTitle('Chats - DoghiPlayer')
     await page.goto('/search')
-    await expect(page).toHaveTitle('Search - TMPlayer')
+    await expect(page).toHaveTitle('Search - DoghiPlayer')
     await page.goto('/settings')
-    await expect(page).toHaveTitle('Settings - TMPlayer')
+    await expect(page).toHaveTitle('Settings - DoghiPlayer')
     await page.goto('/settings/storage')
-    await expect(page).toHaveTitle(/ - TMPlayer$/)
+    await expect(page).toHaveTitle(/ - DoghiPlayer$/)
     await openClips(page)
-    await expect(page).toHaveTitle('Test Clips - TMPlayer')
+    await expect(page).toHaveTitle('Test Clips - DoghiPlayer')
     await page.goBack()
-    await expect(page).toHaveTitle('Chats - TMPlayer')
+    await expect(page).toHaveTitle('Chats - DoghiPlayer')
 })
 
 test('a video page and the player are titled with the video', async ({ page }) => {
@@ -26,8 +26,8 @@ test('a video page and the player are titled with the video', async ({ page }) =
     await openClips(page)
     await page.locator('.card').first().click()
     await expect(page).toHaveURL(/\/video\//)
-    await expect(page).toHaveTitle(/^.+ - TMPlayer$/)
-    expect(await page.title()).not.toBe('Chats - TMPlayer')
+    await expect(page).toHaveTitle(/^.+ - DoghiPlayer$/)
+    expect(await page.title()).not.toBe('Chats - DoghiPlayer')
 })
 
 test('after a navigation focus is on the new page heading, not left on the bar', async ({ page }) => {

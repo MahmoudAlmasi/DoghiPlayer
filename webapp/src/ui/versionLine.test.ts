@@ -14,13 +14,13 @@ test('the web facts are "web", the build with its day, and the browser as a repo
 })
 
 test('the copy text is the app, the version, the build and the device, on one line', () => {
-    assert.equal(copyText(webVersionFacts('a1b2c3d', '2026-11-24', SAFARI, false)), 'TMPlayer web (a1b2c3d, 2026-11-24) Safari 17 on iPhone')
+    assert.equal(copyText(webVersionFacts('a1b2c3d', '2026-11-24', SAFARI, false)), 'DoghiPlayer web (a1b2c3d, 2026-11-24) Safari 17 on iPhone')
 })
 
 test('each part is cut and no line break survives', () => {
     const text = copyText({ version: 'v'.repeat(1000), build: 'b\n'.repeat(100), device: 'd\r\n'.repeat(500) })
     assert.ok(!/[\r\n]/u.test(text))
-    const m = /^TMPlayer (.*) \((.*)\) (.*)$/u.exec(text)
+    const m = /^DoghiPlayer (.*) \((.*)\) (.*)$/u.exec(text)
     assert.ok(m)
     assert.ok(m[1].length <= VERSION_MAX)
     assert.ok(m[2].length <= BUILD_MAX)
@@ -37,7 +37,7 @@ test('a fake account never reaches the text', () => {
 
 test('wrong types are made safe, not thrown on', () => {
     const text = copyText({ version: undefined as unknown as string, build: 7 as unknown as string, device: null as unknown as string })
-    assert.equal(text, 'TMPlayer  ()')
+    assert.equal(text, 'DoghiPlayer  ()')
 })
 
 test('the state follows the service worker: a waiting version wins, then a look in progress, then a finished one, else nothing', () => {

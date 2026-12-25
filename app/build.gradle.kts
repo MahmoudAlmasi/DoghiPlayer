@@ -23,13 +23,13 @@ val keystoreProps = Properties().apply {
 // per-ABI APKs exist beside it. Overridable from the command line for a one-off build for hardware
 // this project does not otherwise ship for:
 //
-//     ./gradlew :app:assembleRelease -PtmAbis=x86_64
+//     ./gradlew :app:assembleRelease -PdoghiAbis=x86_64
 //
 // It is a property rather than a longer default list on purpose. Adding an architecture here adds
 // it to the universal APK as well, and that file is what nearly everyone downloads: x86_64 alone
 // put 29 MB onto every transfer for emulators and a handful of Chromebooks, which is what made it
 // worth removing in the first place.
-val releaseAbis: List<String> = (findProperty("tmAbis") as String?)
+val releaseAbis: List<String> = (findProperty("doghiAbis") as String?)
     ?.split(",")
     ?.map { it.trim() }
     ?.filter { it.isNotEmpty() }
@@ -37,7 +37,7 @@ val releaseAbis: List<String> = (findProperty("tmAbis") as String?)
 
 // The build F-Droid makes from source, switched on by its recipe:
 //
-//     ./gradlew :app:assembleRelease -PtmFdroid=true
+//     ./gradlew :app:assembleRelease -PdoghiFdroid=true
 //
 // F-Droid installs and updates the app itself, so in that build the app never asks GitHub for a
 // newer release, draws nothing about one (BuildConfig.UPDATE_CHECK, read into Updates.enabled),
@@ -46,15 +46,11 @@ val releaseAbis: List<String> = (findProperty("tmAbis") as String?)
 // that speaks to it (src/cast) is swapped for a stand-in that offers nothing (src/nocast), and
 // the overlay takes the framework's options provider back out of the manifest.
 // Off, which is every other build, nothing changes.
-val fdroidBuild: Boolean = (findProperty("tmFdroid") as String?)?.trim()?.toBoolean() ?: false
+val fdroidBuild: Boolean = (findProperty("doghiFdroid") as String?)?.trim()?.toBoolean() ?: false
 
 // The build for Google Play, switched on by its own recipe:
 //
-//     ./gradlew :app:bundleRelease -PtmPlay=true
-//
-// Play does not allow donation links or payment prompts that bypass its billing
-// (docs/distribution/play.md), so that build has no support surface at all (-PtmSupport, below) and
-// no build sells anything: no Play Billing library, no BILLING permission.
+//     ./gradlew :app:bundleRelease -PdoghiPlay=true
 //
 // Play also bans an app updating itself any other way than through Play, and
 // REQUEST_INSTALL_PACKAGES without a declared core use. So in this build UPDATE_CHECK is false (no
@@ -62,86 +58,82 @@ val fdroidBuild: Boolean = (findProperty("tmFdroid") as String?)?.trim()?.toBool
 // permission (src/play/AndroidManifest.xml), and the update dot, pill and dialog are driven by
 // the Play Store's own updates (no in-app update prompt, no Play update library). Off, which is
 // every other build, nothing changes.
-val playBuild: Boolean = (findProperty("tmPlay") as String?)?.trim()?.toBoolean() ?: false
+val playBuild: Boolean = (findProperty("doghiPlay") as String?)?.trim()?.toBoolean() ?: false
 
-// The support surfaces (the first-run card, the Settings and About rows, the sponsor sheet and cards,
-// the player end card and the reminder notification), one switch for every build:
+// The surfaces that ask for money (the first-run card, the Settings and About rows, the sheet, the
+// player's end card and the reminder notification), one switch for every build:
 //
-//     ./gradlew :app:assembleRelease -PtmSupport=off
+//     ./gradlew :app:assembleRelease -PdoghiSupport=on
 //
-// Default: off in the Play build, on in every other. `-PtmPlay=true -PtmSupport=on` fails the build,
-// because Play rejects external donation links. It is read into BuildConfig.SUPPORT_ENABLED.
-val supportEnabled: Boolean = when (val flag = (findProperty("tmSupport") as String?)?.trim()?.lowercase()) {
-    null, "" -> !playBuild
+// Off, and with no account behind any of them (About.UPI_ID and its neighbours). It is read into
+// BuildConfig.SUPPORT_ENABLED. Google Play rejects donation links outside its billing.
+val supportEnabled: Boolean = when (val flag = (findProperty("doghiSupport") as String?)?.trim()?.lowercase()) {
+    null, "", "off" -> false
     "on" -> true
-    "off" -> false
-    else -> throw GradleException("-PtmSupport must be on or off, not '$flag'")
+    else -> throw GradleException("-PdoghiSupport must be on or off, not '$flag'")
 }
 
-// -PdoghiSmoke=true, beside -PtmBrand=doghi: see src/doghiSmoke.
+// What Home is. "catalog", which every build people get has: the films of one channel from their own
+// catalog (src/catalog), and no other chat anywhere in the app. "chats" is the chat browser the
+// catalog stands in front of (src/chats puts nothing in its place): its screens are shared with the
+// catalog's pages and are tested through it (.github/workflows/android-check.yml).
+//
+//     ./gradlew :app:testDebugUnitTest -PdoghiHome=chats
+val catalogHome: Boolean = when (val home = (findProperty("doghiHome") as String?)?.trim()?.lowercase()) {
+    null, "", "catalog" -> true
+    "chats" -> false
+    else -> throw GradleException("-PdoghiHome must be catalog or chats, not '$home'")
+}
+
+// -PdoghiSmoke=true: the pages in a window of their own without a sign in, for the emulator run of the
+// release workflow alone (src/smoke, scripts/doghi-smoke.sh).
 val doghiSmoke: Boolean = (findProperty("doghiSmoke") as String?)?.trim()?.toBoolean() ?: false
-
-// The DoghiPlayer build, a renamed fork, switched on by its workflow (build-doghi-apk.yml):
-//
-//     ./gradlew :app:assembleRelease -PtmBrand=doghi
-//
-// It takes its name, icon, TV banner and splash from src/doghi/res, puts its name into the UI text (Brand
-// in :core) and asks its own repository for releases (UpdateFeed), never TMPlayer's, which are
-// another app with another id and key.
-// Off, which is every other build, nothing changes.
-val doghiBuild: Boolean = when (val brand = (findProperty("tmBrand") as String?)?.trim()?.lowercase()) {
-    null, "" -> false
-    "doghi" -> true
-    else -> throw GradleException("-PtmBrand must be doghi, not '$brand'")
-}
 
 // libVLC as a second engine (PR2), with the system player and mpv beside it: off in every build
 // since 2026-12-12 (user: "remove vlc from next releases"), so the player offers only Auto, HW and
 // SW and no build carries libVLC's 20 to 24 MB per architecture. The code stays and still compiles
 // both ways; a build with the other engines is asked for:
 //
-//     ./gradlew :app:assembleDebug -PtmVlc=true
+//     ./gradlew :app:assembleDebug -PdoghiVlc=true
 //
 // It is a prebuilt native binary, which F-Droid does not take, so the F-Droid build never has it
 // whatever is passed. Off, the VLC code is a stand-in that offers nothing (src/novlc), Settings
-// shows no VLC and the player no other engine. See docs/distribution/libvlc-spike.md.
-val vlcBuild: Boolean = !fdroidBuild && ((findProperty("tmVlc") as String?)?.trim()?.toBoolean() ?: false)
+// shows no VLC and the player no other engine.
+val vlcBuild: Boolean = !fdroidBuild && ((findProperty("doghiVlc") as String?)?.trim()?.toBoolean() ?: false)
 
 if (playBuild && supportEnabled) throw GradleException(
-    "-PtmPlay=true with -PtmSupport=on is not allowed: Google Play rejects donation links and payment " +
-        "prompts outside its billing (docs/distribution/play.md). Drop -PtmSupport=on, or build another store's file.",
+    "-PdoghiPlay=true with -PdoghiSupport=on is not allowed: Google Play rejects donation links and payment " +
+        "prompts outside its billing. Drop -PdoghiSupport=on, or build another store's file.",
 )
-if (playBuild && fdroidBuild) throw GradleException("-PtmPlay and -PtmFdroid are different stores: pass one")
+if (playBuild && fdroidBuild) throw GradleException("-PdoghiPlay and -PdoghiFdroid are different stores: pass one")
 
-// versionCode from the version name, under the release numbering (docs/RELEASING.md, and
-// ReleaseVersion.androidCode in :core, which an app test holds this to): major*1000000 +
+// versionCode from the version name (the same numbering as ReleaseVersion.androidCode in :core,
+// which an app test holds this to): major*1000000 +
 // minor*10000 + patch*100 + stage, where a test version x.y.z-beta.N is stage N, the release 99
-// and any other suffix (-dev, -hx2) 0. 1.28.2-beta.1 is 1280201 and 1.28.2 is 1280299, above
-// every code of the old scheme (12801 for 1.28.1). The release workflow passes the same number
-// from scripts/release-version.py.
+// and any other suffix (-dev, -hx2) 0. 1.28.2-beta.1 is 1280201 and 1.28.2 is 1280299.
 fun releaseVersionCode(name: String): Int {
     val clean = name.trim().removePrefix("v").substringBefore('+')
     val fields = clean.substringBefore('-').split('.').map { it.toIntOrNull() }
-    if (fields.size != 3 || fields.any { it == null }) throw GradleException("tmVersionName $name is not x.y.z or x.y.z-suffix")
+    if (fields.size != 3 || fields.any { it == null }) throw GradleException("doghiVersionName $name is not x.y.z or x.y.z-suffix")
     val (major, minor, patch) = fields.map { it!! }
     val suffix = clean.substringAfter('-', "")
     val stage = when {
         suffix.isEmpty() -> 99
         else -> Regex("""beta\.(\d+)""").matchEntire(suffix)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 1..98 } ?: 0
     }
-    if (major < 1 || minor > 99 || patch > 99) throw GradleException("tmVersionName $name does not fit the versionCode scheme")
+    if (major < 1 || minor > 99 || patch > 99) throw GradleException("doghiVersionName $name does not fit the versionCode scheme")
     val code = major.toLong() * 1_000_000 + minor * 10_000L + patch * 100L + stage
-    if (code > 2_100_000_000L) throw GradleException("tmVersionName $name passes Google Play's versionCode ceiling")
+    if (code > 2_100_000_000L) throw GradleException("doghiVersionName $name passes Google Play's versionCode ceiling")
     return code.toInt()
 }
 
-// The version name and code of a build without -PtmVersionName: a development build of what
+// The version name and code of a build without -PdoghiVersionName: a development build of what
 // comes after the newest release or test version tag in HEAD's history, one code above it so it
 // installs over either. v1.29.2 gives 1.29.3-dev (1290300, the release being 1290299); a newer
 // v1.29.3-beta.1 (1290301) gives 1.29.3-dev at 1290302. A name written here by hand fell behind
 // the tags: main said 1.28.1 after 1.29.2 was out, so its update window offered 1.29.2 to newer
 // code and said "You have 1.28.1". With no tags to read (a shallow CI checkout, a source archive,
-// no git) it is 1.0.0-dev, like the desktop's: below every release, so nothing takes it for one.
+// no git) it is 1.0.0-dev: below every release, so nothing takes it for one.
 fun devVersion(): Pair<String, Int> {
     val tags = runCatching {
         providers.exec {
@@ -164,14 +156,13 @@ fun devVersion(): Pair<String, Int> {
 }
 
 // The FFmpeg extension. scripts/build-media3ext.sh builds nextlib-media3ext from its pinned
-// source with TMPlayer's extra decoders (MPEG-4 Part 2, DivX 3, VC-1, Motion JPEG, and in tm3 the old
-// and exotic video, extra audio, PCM and ADPCM ones listed in docs/BUILDING.md), the light video
-// mode for weak devices (HX2c) and, in tm4, the container reader of FfmpegExtractor into this
+// source with DoghiPlayer's extra decoders (MPEG-4 Part 2, DivX 3, VC-1, Motion JPEG, and in doghi3 the old
+// and exotic video, extra audio, PCM and ADPCM ones it lists), the light video
+// mode for weak devices (HX2c) and, in doghi4, the container reader of FfmpegExtractor into this
 // AAR; without it the build takes the same nextlib from Maven Central, which lacks all of them
-// and says so. A release (and F-Droid's recipe)
-// passes -PtmRequireMedia3ext=true, which fails the build instead of shipping without them.
-val media3extAar = rootProject.file("build/media3ext/nextlib-media3ext-${libs.versions.nextlib.get()}-tm4.aar")
-val requireMedia3ext: Boolean = (findProperty("tmRequireMedia3ext") as String?)?.trim()?.toBoolean() ?: false
+// and says so. A release passes -PdoghiRequireMedia3ext=true, which fails the build instead of shipping without them.
+val media3extAar = rootProject.file("build/media3ext/nextlib-media3ext-${libs.versions.nextlib.get()}-doghi4.aar")
+val requireMedia3ext: Boolean = (findProperty("doghiRequireMedia3ext") as String?)?.trim()?.toBoolean() ?: false
 if (!media3extAar.isFile) {
     if (requireMedia3ext) {
         throw GradleException("${media3extAar.name} is missing: run scripts/build-media3ext.sh first")
@@ -180,7 +171,7 @@ if (!media3extAar.isFile) {
 }
 
 android {
-    namespace = "com.tmplayer"
+    namespace = "com.doghiplayer"
     // 37 because tdl-coroutines 14+ refuses to be compiled against anything older. targetSdk is
     // separate: 36, which Google Play has required for new apps and updates since 2026-08-31.
     compileSdk = 37
@@ -194,12 +185,9 @@ android {
     }
 
     defaultConfig {
-        // com.tmplayer is the id of every GitHub, Obtainium, F-Droid and sideloaded install, and an
-        // update must keep it (the in-app updater and Android both refuse another id). It is taken on
-        // Google Play, so the Play build (-PtmPlay=true) is org.tmplayer. -PtmApplicationId=<id>
-        // overrides both.
-        applicationId = (findProperty("tmApplicationId") as String?)?.trim()?.takeIf { it.isNotEmpty() }
-            ?: if (playBuild) "org.tmplayer" else "com.tmplayer"
+        // Every install has this id, and an update must keep it: the in-app updater and Android both
+        // refuse another one. -PdoghiApplicationId=<id> overrides it for a build that sits beside it.
+        applicationId = (findProperty("doghiApplicationId") as String?)?.trim()?.takeIf { it.isNotEmpty() } ?: "com.doghiplayer.tv"
         // Android 6. The floor is the highest minSdk among the libraries (TDLib's tdl-coroutines,
         // Media3, nextlib, Compose, AndroidX and the Cast framework all declare 23), so older TVs
         // such as the Fire TV Stick 4K on Fire OS 6 (Android 7.1) and the Android 6 and 7 boxes
@@ -216,10 +204,10 @@ android {
         // upgrade of the wrong one; nothing here goes to a store. For sideloading, equal codes are
         // what lets somebody who took the universal file swap to the arm64 one without Android
         // refusing it as a downgrade, which an offset scheme would cause in one direction.
-        val (tmVersionName, defaultCode) = (findProperty("tmVersionName") as String?)
+        val (doghiVersionName, defaultCode) = (findProperty("doghiVersionName") as String?)
             ?.let { it to releaseVersionCode(it) } ?: devVersion()
-        versionCode = (findProperty("tmVersionCode") as String?)?.toInt() ?: defaultCode
-        versionName = tmVersionName
+        versionCode = (findProperty("doghiVersionCode") as String?)?.toInt() ?: defaultCode
+        versionName = doghiVersionName
 
         // Telegram API credentials. Bring your own via local.properties (see README)
         buildConfigField("int", "TG_API_ID", localProps.getProperty("TG_API_ID") ?: "0")
@@ -235,7 +223,7 @@ android {
             ?: ""
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
 
-        // Where "Send to developer" posts a report (workers/log-inbox, deployed by the maintainer).
+        // Where "Send to developer" posts a report.
         // Empty is the normal case: the button is not drawn, and a fork or a CI build carries no
         // address of mine. Set LOG_UPLOAD_URL in local.properties or in the environment.
         val logUploadUrl = localProps.getProperty("LOG_UPLOAD_URL")
@@ -250,7 +238,7 @@ android {
             ?: System.getenv("OPENSUBTITLES_API_KEY")
             ?: ""
         buildConfigField("String", "OPENSUBTITLES_API_KEY", "\"$openSubtitlesKey\"")
-        // The key for TMPlayer's subtitle gateway (subs.tmplayer.org), which finds MSone's Malayalam
+        // The key for DoghiPlayer's subtitle gateway (doghi.somitv.workers.dev/subs), which finds MSone's Malayalam
         // subtitles. Optional: a build without it does not offer MSone. Set MSONE_GATEWAY_KEY in
         // local.properties or the environment; CI takes it from the repository secret.
         val msoneKey = localProps.getProperty("MSONE_GATEWAY_KEY")
@@ -264,30 +252,30 @@ android {
             ?: System.getenv("TMDB_API_KEY")
             ?: ""
         buildConfigField("String", "TMDB_API_KEY", "\"$tmdbKey\"")
-        // The web proxy that asks OMDb for IMDb's, Rotten Tomatoes' and Metacritic's scores on a
-        // detail page; the OMDb key lives on the server, never in the app. Set OMDB_PROXY_URL in
-        // local.properties or the environment to point at another one; a blank value turns the
-        // scores off (the page shows the provider's own score alone, or the viewer's own key's).
+        // A server that asks OMDb for IMDb's, Rotten Tomatoes' and Metacritic's scores on a detail
+        // page, so the OMDb key lives there and never in the app (webapp/tmdb is one). Set
+        // OMDB_PROXY_URL in local.properties or the environment; without one the page shows the
+        // provider's own score alone, or the viewer's own key's.
         val omdbProxyUrl = localProps.getProperty("OMDB_PROXY_URL")
             ?: System.getenv("OMDB_PROXY_URL")
-            ?: "https://web.tmplayer.org/tmdb/omdb"
+            ?: ""
         buildConfigField("String", "OMDB_PROXY_URL", "\"${omdbProxyUrl.trim()}\"")
 
         // The update check and the APK install that follows it, off in the F-Droid build (see
         // fdroidBuild above): F-Droid is what updates that build. Off in the Play build too (see
         // playBuild above): Play updates that one on its own.
         buildConfigField("boolean", "UPDATE_CHECK", "${!fdroidBuild && !playBuild}")
-        buildConfigField("String", "BRAND_NAME", if (doghiBuild) "\"DoghiPlayer\"" else "\"TMPlayer\"")
-        buildConfigField(
-            "String",
-            "BRAND_SOURCE",
-            if (doghiBuild) "\"https://github.com/MahmoudAlmasi/DoghiPlayer\"" else "\"https://github.com/dracu-lah/TMPlayer\"",
-        )
+        // A server of the build's own in front of TMDB, TVmaze and AniList (webapp/tmdb is one), for a
+        // network that blocks them. Optional: without META_ROUTE_URL they are asked directly.
+        val metaRouteUrl = localProps.getProperty("META_ROUTE_URL")
+            ?: System.getenv("META_ROUTE_URL")
+            ?: ""
+        buildConfigField("String", "META_ROUTE_URL", "\"${metaRouteUrl.trim()}\"")
         // True in the Play build only (it carries the reviewer demo); no in-app update library.
         buildConfigField("boolean", "STORE_UPDATES", "$playBuild")
 
         // The support surfaces and the reminder notification (SupportReminder.asking, .links, .notify):
-        // -PtmSupport, off by default in the Play build (see supportEnabled above).
+        // -PdoghiSupport, off by default in the Play build (see supportEnabled above).
         buildConfigField("boolean", "SUPPORT_ENABLED", "$supportEnabled")
 
         // libVLC is in this build (see vlcBuild above); whether it loads on the device is
@@ -329,9 +317,9 @@ android {
             isEnable = gradle.startParameter.taskNames.any { it.contains("Release") && !it.contains("bundle", ignoreCase = true) }
             reset()
             include(*releaseAbis.toTypedArray())
-            // DoghiPlayer is handed out as one file for televisions and one for phones and tablets: with its
-            // speech engine both architectures in one APK would be the size this split is there to avoid.
-            isUniversalApk = !doghiBuild
+            // One file for every Android television, phone and tablet, which is what people are sent, and
+            // one for each architecture, about half its size, which is what the app updates itself with.
+            isUniversalApk = true
         }
     }
 
@@ -376,21 +364,20 @@ android {
             // reference environment still runs one. Only the file the public downloads is cut.
             //
             // See releaseAbis above for the list itself and how to override it for a one-off.
-            // DoghiPlayer has no universal APK, and AGP takes no filter beside splits then: they name the same list.
-            if (!doghiBuild) ndk.abiFilters += releaseAbis
+            ndk.abiFilters += releaseAbis
 
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // DoghiPlayer without a key of its own is still installable, signed as a debug build is.
-            signingConfig = signingConfigs.findByName("release") ?: if (doghiBuild) signingConfigs.getByName("debug") else null
+            // Without the release key it is still installable, signed as a debug build is.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         // A preview build for testers in the community group: the release build (minified,
         // signed, the same speed) under its own package, so it installs beside the real app and
         // leaves it, its sign in and its downloads alone. No updater, since the only thing it could
         // offer is the release it is ahead of, and no crash reports, since its traces would land
         // among the release's with no mapping uploaded for them.
-        // `./gradlew :app:assemblePreview -PtmRequireMedia3ext=true -PtmVersionName=<next release>`
+        // `./gradlew :app:assemblePreview -PdoghiRequireMedia3ext=true -PdoghiVersionName=<next release>`
         create("preview") {
             initWith(getByName("release"))
             applicationIdSuffix = ".test"
@@ -411,11 +398,10 @@ android {
 
     // The F-Droid build's manifest overlay, which removes the install permission. On the release
     // source set because a release is all F-Droid builds; debug and promo keep main's manifest.
-    // The promo fixture's demo library, plain Kotlin that the desktop's promo render test compiles
-    // too, so every platform's screenshots show the same chats and titles. The Play build already
+    // The promo fixture's demo library, plain Kotlin. The Play build already
     // has it in main (the reviewer demo below), and one class twice in a variant does not compile.
     // The demo's shared screens (CP35) are lifted out of the promo shell, which draws them too.
-    if (!playBuild) sourceSets.getByName("promo").kotlin.directories += listOf("src/promo/shared", "src/demo/java/com/tmplayer/demo/shell")
+    if (!playBuild) sourceSets.getByName("promo").kotlin.directories += listOf("src/promo/shared", "src/demo/java/com/doghiplayer/demo/shell")
     // The reviewer demo (CP35): Google Play only. The Play build compiles the library, the demo's
     // activities and service and their pictures into main; its manifest is merged into every Play
     // variant (androidComponents below). Every other build ships none of it: its debug build has
@@ -431,7 +417,7 @@ android {
     // The large-account model the UI's scale tests use, for the debug-only fake chat source on the
     // picker (`--ez fakechats true`). Debug alone: a release carries none of it.
     sourceSets.getByName("debug").kotlin.directories += "../ui/src/synthetic/kotlin"
-    // The names dump (`com.tmplayer.DUMP_NAMES`, docs/BUILDING.md): debug and preview only, each
+    // The names dump (`com.doghiplayer.DUMP_NAMES`): debug and preview only, each
     // declaring its receiver in its own manifest, so a release compiles none of it.
     sourceSets.getByName("debug").kotlin.directories += "src/dev/java"
     sourceSets.getByName("preview").kotlin.directories += "src/dev/java"
@@ -445,22 +431,16 @@ android {
     sourceSets.getByName("preview").res.directories += "src/preview/label"
     sourceSets.getByName("promo").res.directories += if (project.hasProperty("promoShots")) "src/promo/shots-label" else "src/promo/label"
 
-    if (doghiBuild) {
-        sourceSets.getByName("debug").res.directories += "src/doghi/res"
-        sourceSets.getByName("release").res.directories += "src/doghi/res"
-        sourceSets.getByName("main").res.directories += "src/doghi/mark"
-        sourceSets.getByName("main").assets.directories += "src/doghi/assets"
-        // The catalog in a window of its own, without a sign in, for the emulator run of the workflow alone.
-        if (doghiSmoke) sourceSets.getByName("main").kotlin.directories += "src/doghiSmoke/java"
-        // Only the architectures a phone, tablet or TV has.
-        if (!splits.abi.isEnable) buildTypes.getByName("debug").ndk.abiFilters += releaseAbis
-        // Pictures of the catalog's pages, which read the live catalog: asked for by name alone.
-        if (providers.gradleProperty("doghiPictures").orNull == "true") {
-            sourceSets.getByName("test").kotlin.directories += "src/testDoghi/java"
-        }
+    sourceSets.getByName("main").kotlin.directories += if (catalogHome) "src/catalog/java" else "src/chats/java"
+    if (catalogHome) sourceSets.getByName("main").assets.directories += "src/catalog/assets"
+    // The catalog in a window of its own, without a sign in, for the emulator run of the workflow alone.
+    if (doghiSmoke) sourceSets.getByName("main").kotlin.directories += "src/smoke/java"
+    // Only the architectures a phone, tablet or TV has.
+    if (!splits.abi.isEnable) buildTypes.getByName("debug").ndk.abiFilters += releaseAbis
+    // Pictures of the catalog's pages, which read the live catalog: asked for by name alone.
+    if (providers.gradleProperty("doghiPictures").orNull == "true") {
+        sourceSets.getByName("test").kotlin.directories += "src/testLive/java"
     }
-    // The mark the app draws of itself: the dog in the DoghiPlayer build, nothing of its own elsewhere.
-    sourceSets.getByName("main").kotlin.directories += if (doghiBuild) "src/doghi/java" else "src/nodoghi/java"
     if (fdroidBuild) {
         sourceSets.getByName("release").manifest.srcFile("src/fdroid/AndroidManifest.xml")
     }
@@ -524,39 +504,38 @@ android {
                 }
                 // The tv-ux-review checklist as a machine suite (WP-16) walks every TV screen and
                 // takes minutes, so it runs only with -Ptvux=true: once in every batch gate, never in
-                // the pre-push hook. Only its TvUx classes: the rest of com.tmplayer.tvux runs as usual.
-                if (providers.gradleProperty("tvux").orNull != "true") it.exclude("com/tmplayer/tvux/TvUx*")
+                // the pre-push hook. Only its TvUx classes: the rest of com.doghiplayer.tvux runs as usual.
+                if (providers.gradleProperty("tvux").orNull != "true") it.exclude("com/doghiplayer/tvux/TvUx*")
                 // Picture generators (review, site and store pictures; they write files and assert at
                 // most that a file exists) run only with -Pshots=true: the nightly and the batch gate
                 // before a release, never the pre-push hook or a pull request. Test prune, 2026-12-07.
                 if (providers.gradleProperty("shots").orNull != "true") {
                     listOf(
-                        "com/tmplayer/ui/audit/PhoneAudit*",
-                        "com/tmplayer/player/PlayerControlsShotsRenderTest*",
-                        "com/tmplayer/demo/DemoShell*Shots*",
-                        "com/tmplayer/ui/browse/SearchReview*Shots*",
-                        "com/tmplayer/ui/onboarding/Onboarding*Shots*",
-                        "com/tmplayer/ui/auth/QrPaneShots*",
-                        "com/tmplayer/ui/settings/SupportCardsRenderTest*",
-                        "com/tmplayer/ui/settings/AppearanceRenderTest*",
-                        "com/tmplayer/ui/settings/SettingsRootRenderTest*",
-                        "com/tmplayer/ui/settings/ProfileHeaderRenderTest*",
-                        "com/tmplayer/ui/browse/TileGridRenderTest*",
-                        "com/tmplayer/ui/downloads/StorageChartRenderTest*",
-                        "com/tmplayer/ui/settings/CoffeeDialogRenderTest*",
-                        "com/tmplayer/ui/browse/TvFocusPicturesTest*",
-                        "com/tmplayer/ui/connect/ConnectHelpRenderTest*",
-                        "com/tmplayer/ui/settings/SyncChannelRenderTest*",
-                        "com/tmplayer/ui/settings/DownloadLocationRenderTest*",
-                        "com/tmplayer/ui/settings/DevicesRenderTest*",
-                        "com/tmplayer/ui/browse/MoreVideosRenderTest*",
-                        "com/tmplayer/ui/browse/SearchUx*Shots*",
-                        "com/tmplayer/ui/components/FastScrollerRenderDarkTest*",
-                        "com/tmplayer/ui/components/FastScrollerRenderLightTest*",
-                        "com/tmplayer/player/PlayerMoreRenderTest*",
-                        "com/tmplayer/ui/components/BrandLoaderRenderTest*",
-                        "com/tmplayer/ui/components/EmptyAndFillRenderTest*",
-                        "com/tmplayer/ui/auth/IntroScreenShots*",
+                        "com/doghiplayer/ui/audit/PhoneAudit*",
+                        "com/doghiplayer/player/PlayerControlsShotsRenderTest*",
+                        "com/doghiplayer/demo/DemoShell*Shots*",
+                        "com/doghiplayer/ui/browse/SearchReview*Shots*",
+                        "com/doghiplayer/ui/onboarding/Onboarding*Shots*",
+                        "com/doghiplayer/ui/auth/QrPaneShots*",
+                        "com/doghiplayer/ui/settings/SupportCardsRenderTest*",
+                        "com/doghiplayer/ui/settings/AppearanceRenderTest*",
+                        "com/doghiplayer/ui/settings/SettingsRootRenderTest*",
+                        "com/doghiplayer/ui/settings/ProfileHeaderRenderTest*",
+                        "com/doghiplayer/ui/browse/TileGridRenderTest*",
+                        "com/doghiplayer/ui/downloads/StorageChartRenderTest*",
+                        "com/doghiplayer/ui/settings/CoffeeDialogRenderTest*",
+                        "com/doghiplayer/ui/browse/TvFocusPicturesTest*",
+                        "com/doghiplayer/ui/connect/ConnectHelpRenderTest*",
+                        "com/doghiplayer/ui/settings/SyncChannelRenderTest*",
+                        "com/doghiplayer/ui/settings/DownloadLocationRenderTest*",
+                        "com/doghiplayer/ui/settings/DevicesRenderTest*",
+                        "com/doghiplayer/ui/browse/MoreVideosRenderTest*",
+                        "com/doghiplayer/ui/browse/SearchUx*Shots*",
+                        "com/doghiplayer/ui/components/FastScrollerRenderDarkTest*",
+                        "com/doghiplayer/ui/components/FastScrollerRenderLightTest*",
+                        "com/doghiplayer/player/PlayerMoreRenderTest*",
+                        "com/doghiplayer/ui/components/BrandLoaderRenderTest*",
+                        "com/doghiplayer/ui/components/EmptyAndFillRenderTest*",
                     ).forEach { pattern -> it.exclude(pattern) }
                 }
                 // Exit value 134 (SIGABRT) from a test JVM is not a shutdown fault: it is the native
@@ -577,10 +556,10 @@ kotlin {
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     // TDLib, the repositories, settings, the download queue and the streaming window: everything
-    // that is not Android's, shared with the desktop app. It brings tdl-coroutines, coroutines and
+    // that is not Android's. It brings tdl-coroutines, coroutines and
     // DataStore's preferences core with it.
     implementation(project(":core"))
-    // The Compose pieces shared with the desktop: palette and Material 3 theme, icons, skeletons,
+    // The Compose pieces that are not the television's: palette and Material 3 theme, icons, skeletons,
     // thumbnails, the QR code, back handling and the device form. Built against the same BOM.
     implementation(project(":ui"))
 
@@ -602,10 +581,10 @@ dependencies {
     implementation(libs.tdl.coroutines)
     implementation(libs.zxing.core)
 
-    // DoghiPlayer reads Persian subtitles aloud on the device (doghi/PersianVoice.kt): the speech
-    // engine, from the project's own release (settings.gradle.kts), and a bzip2 reader for its
-    // voices. 1.13 on purpose: 2.0 no longer turns Persian text into sounds by itself.
-    if (doghiBuild) {
+    // Persian subtitles read aloud on the device (catalog/PersianVoice.kt): the speech engine, from
+    // the project's own release (settings.gradle.kts), and a bzip2 reader for its voices. 1.13 on
+    // purpose: 2.0 no longer turns Persian text into sounds by itself.
+    if (catalogHome) {
         implementation("com.k2fsa.github:sherpa-onnx-static-link-onnxruntime:1.13.8@aar")
         implementation(libs.commons.compress)
     }
@@ -646,7 +625,7 @@ dependencies {
         implementation(libs.androidx.mediarouter)
     }
 
-    // libVLC (PR2), only with -PtmVlc=true: see vlcBuild. Looked up by name, as the Cast library
+    // libVLC (PR2), only with -PdoghiVlc=true: see vlcBuild. Looked up by name, as the Cast library
     // is, so a recipe that deletes its catalog line still has a script that compiles.
     if (vlcBuild) {
         val catalog = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -660,7 +639,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
-    // The speech detector's model on the build machine, for the film test in src/testDoghi alone.
+    // The speech detector's model on the build machine, for the film test in src/testLive alone.
     if (providers.gradleProperty("doghiPictures").orNull == "true") testImplementation(libs.onnxruntime)
     testImplementation(libs.androidx.test.core)
     // Focus and D-pad tests of the app's own screens, run under Robolectric (HX57).
@@ -725,7 +704,7 @@ androidComponents {
     } else {
         onVariants { variant -> variant.sources.manifests.addStaticManifestFile("src/noplay/AndroidManifest.xml") }
     }
-    if (doghiSmoke) onVariants { variant -> variant.sources.manifests.addStaticManifestFile("src/doghiSmoke/AndroidManifest.xml") }
+    if (doghiSmoke) onVariants { variant -> variant.sources.manifests.addStaticManifestFile("src/smoke/AndroidManifest.xml") }
     onVariants { variant ->
         // Only the builds that have a baseline profile compiled and an updater to install with.
         if (variant.buildType != "release" && variant.buildType != "preview") return@onVariants
@@ -749,7 +728,7 @@ composeCompiler {
 // included, uploads nothing and needs no account. No SDK is added (the app picks its own, core
 // only), no code is instrumented, and the plugin sends no telemetry of its own.
 sentry {
-    org.set(System.getenv("SENTRY_ORG") ?: "nevil-i0")
+    org.set(System.getenv("SENTRY_ORG") ?: "")
     // The project is the DSN's last path segment, its numeric id, which sentry-cli takes as well
     // as a slug, so nothing but the DSN has to be configured.
     val dsn = localProps.getProperty("SENTRY_DSN") ?: System.getenv("SENTRY_DSN") ?: ""

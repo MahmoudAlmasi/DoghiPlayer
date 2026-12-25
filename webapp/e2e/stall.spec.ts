@@ -21,8 +21,8 @@ async function prepare(page: Page, layout: string | null) {
     await page.evaluate(
         (layout) =>
             new Promise<void>((resolve, reject) => {
-                if (layout) localStorage.setItem('tmplayer-layout', layout)
-                const open = indexedDB.open('tmplayer-app')
+                if (layout) localStorage.setItem('doghiplayer-layout', layout)
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {
@@ -125,7 +125,7 @@ for (const form of FORMS) {
             await page.clock.runFor(5_000)
             await expect(banner(page)).toBeVisible()
             await expect(banner(page)).toContainText("Can't reach Telegram right now")
-            await expect(banner(page)).toContainText("Telegram isn't answering yet. TMPlayer keeps trying by itself.")
+            await expect(banner(page)).toContainText("Telegram isn't answering yet. DoghiPlayer keeps trying by itself.")
             await shot(page, `${form.name}-banner`)
             // The line comes back for a blink: the banner stays, and when it drops again there is no second 20 s.
             await fakeCase(context)

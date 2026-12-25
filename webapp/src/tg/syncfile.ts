@@ -5,10 +5,10 @@
 import type { Message, TelegramClient } from '@mtcute/web'
 
 /** The caption the file is found by; a hashtag, so Telegram's search finds it at once (ResumeSync.FILE_TAG). */
-export const FILE_TAG = '#TMPlayerSyncFile'
-/** What an older TMPlayer's text message starts with; found only to be deleted with the file. */
-const LEGACY_TAG = '#TMPlayerSync'
-const STEM = 'tmplayer-sync'
+export const FILE_TAG = '#DoghiPlayerSyncFile'
+/** What an older DoghiPlayer's text message starts with; found only to be deleted with the file. */
+const LEGACY_TAG = '#DoghiPlayerSync'
+const STEM = 'doghiplayer-sync'
 const SEARCH_LIMIT = 10
 const HISTORY_LIMIT = 30
 /** A file larger than this, packed or unpacked, is not read at all (SyncDocuments.MAX_READ_BYTES). */
@@ -101,7 +101,7 @@ export async function deleteMessages(tg: TelegramClient, ids: number[]): Promise
     if (ids.length) await tg.deleteMessagesById(SELF, ids, { revoke: true })
 }
 
-/** The sync file, every copy, and an older TMPlayer's text message deleted: "Turn off and delete the sync file". True when none is left. */
+/** The sync file, every copy, and an older DoghiPlayer's text message deleted: "Turn off and delete the sync file". True when none is left. */
 export async function deleteEverything(tg: TelegramClient, known: number): Promise<boolean> {
     const ids = new Set((await findFiles(tg, known)).map((m) => m.id))
     const legacy = await tg.searchMessages({ chatId: SELF, query: LEGACY_TAG, limit: SEARCH_LIMIT }).catch(() => [] as Message[])

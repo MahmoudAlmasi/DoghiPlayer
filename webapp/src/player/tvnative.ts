@@ -24,7 +24,7 @@ export function tvPlaysNatively(mime: string, container: boolean): boolean {
     return codecs.length > 0 && codecs.every((c) => TV_CODECS.test(c))
 }
 
-const MISSES_KEY = 'tmplayer-tv-native-misses'
+const MISSES_KEY = 'doghiplayer-tv-native-misses'
 /** Misses before the TV's player is not tried again on this TV. */
 export const MAX_MISSES = 2
 

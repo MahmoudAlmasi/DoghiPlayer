@@ -32,13 +32,13 @@ test("the apps' hash agrees name for name", () => {
         'فیلم‌ها': 0,
         '10bitclub': 5,
         'Zeyrox Movies Official': 7,
-        Nevil: 7,
+        Mahmoud: 6,
         '🎬🎬': 3,
         A: 0,
         B: 3,
         C: 7,
         'Films & Shows': 0,
-        TMPlayer: 1,
+        DoghiPlayer: 3,
         日本語のチャット: 0,
     }
     for (const [name, index] of Object.entries(expected)) assert.equal(pairIndexOf(name), index, name)

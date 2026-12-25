@@ -2,7 +2,7 @@
 
 One table says what each remote key means in each TV context, so two screens never claim the same
 key. Written by WP-69 of the UX plan; the test is
-`app/src/test/java/com/tmplayer/tvux/TvKeyOwnershipTest.kt`.
+`app/src/test/java/com/doghiplayer/tvux/TvKeyOwnershipTest.kt`.
 
 Read it before binding a key on Android TV or Fire TV (web TV keys follow in `webapp/src/tv/remote.ts`
 where they apply). A new binding, or a key that changes meaning, edits its row here and its test in

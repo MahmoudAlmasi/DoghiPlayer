@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import * as core from '../rules/core/tmplayer-rules.mjs'
+import * as core from '../rules/core/doghiplayer-rules.mjs'
 import type { Rules } from '../rules'
 import { MOVED, OLD_PAGES, coreForm, mergeHits, ownHits, pageFor, PAGE_IDS, PAGE_TITLES, QUERY_MAX, ROWS, rowFor, shownRows, words, type RowContext } from './settingsMap.ts'
 
@@ -139,7 +139,7 @@ test('what is new is the apps sheet: a version, an address and lines', () => {
 // WP-78: the order and the names of core's SettingsGroup.
 test('the pages are in the apps\' order and have the apps\' names', () => {
     assert.deepEqual([...PAGE_IDS], ['account', 'playback', 'subtitles', 'storage', 'appearance', 'home', 'help', 'about'])
-    const core = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/tmplayer/data/SettingsMap.kt', import.meta.url), 'utf8')
+    const core = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/doghiplayer/data/SettingsMap.kt', import.meta.url), 'utf8')
     const titles = [...core.matchAll(/^    \w+\("([a-z_.]+)", "[a-z_.]+"(?:, \w+)?\),?;?$/gm)].map((m) => m[1]!)
     // The groups core lists (a sub page and Notifications have no web page); the web's pages follow in the same order.
     const web = PAGE_IDS.map((id) => PAGE_TITLES[id])

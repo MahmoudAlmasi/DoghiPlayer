@@ -70,7 +70,7 @@ test('every call the apps make passes, with the server key added and the answer 
 test('the client key, headers and unknown parameters never reach TMDB', async () => {
     const m = mock(() => j({ results: [] }))
     const r = await ask(m.handle, '/tmdb/raw/3/search/movie?query=Clap&api_key=client-key&session_id=abc&page=9&language=en-US', {
-        headers: { Cookie: 'tg=secret', 'User-Agent': 'TMPlayer/1.2.3 (Pixel 7; Android 14)', Authorization: 'Bearer client-token', 'X-Forwarded-For': '10.0.0.1', Referer: 'app://x' },
+        headers: { Cookie: 'tg=secret', 'User-Agent': 'DoghiPlayer/1.2.3 (Pixel 7; Android 14)', Authorization: 'Bearer client-token', 'X-Forwarded-For': '10.0.0.1', Referer: 'app://x' },
     })
     assert.equal(r.status, 200)
     const call = m.calls[0]
@@ -81,7 +81,7 @@ test('the client key, headers and unknown parameters never reach TMDB', async ()
     assert.equal(call.headers.get('authorization'), null)
     assert.equal(call.headers.get('x-forwarded-for'), null)
     assert.equal(call.headers.get('referer'), null)
-    assert.equal(call.headers.get('user-agent'), 'TMPlayer-route')
+    assert.equal(call.headers.get('user-agent'), 'DoghiPlayer-route')
 })
 
 test('a v4 token goes as a bearer header, never in the address', async () => {

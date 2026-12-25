@@ -1,5 +1,5 @@
 <!--
-  A glass card holding a group of the player's round buttons (design/player-glass): the bottom
+  A glass card holding a group of the player's round buttons: the bottom
   row's subtitles, audio, speed and the rest, and the phone's top actions beside the close button.
   The glass fill and hairline of VideoGlass in a pill; the buttons inside keep their own seat
   (bg_control_button: nothing at rest, a white circle under focus).

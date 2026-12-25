@@ -1,4 +1,4 @@
-// The chats picker (HX27): which of the viewer's chats TMPlayer shows videos from. Nothing changes
+// The chats picker (HX27): which of the viewer's chats DoghiPlayer shows videos from. Nothing changes
 // in Telegram either way; Done always writes a choice, even an empty one, because an empty choice
 // is a real answer and not a reason to fall back to every chat (store.ts setAddedChats). The rows,
 // their bands and what Select all means are core's ChatPicking rules (ui/picking.ts); the archive

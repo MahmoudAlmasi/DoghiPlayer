@@ -550,7 +550,7 @@ export function Chrome(props: { ctl: Ctl; children?: JSX.Element }) {
     }
 
     // ---- times -------------------------------------------------------------------------------
-    const REMAINING = 'tmplayer-remaining'
+    const REMAINING = 'doghiplayer-remaining'
     const [remaining, setRemaining] = createSignal((() => {
         try {
             return localStorage.getItem(REMAINING) === '1'

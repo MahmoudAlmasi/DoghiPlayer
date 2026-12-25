@@ -42,7 +42,7 @@ test('a menu closed by Escape leaves no entry behind: Back leaves the page', asy
     const { url } = await menuOnFirstCard(page)
     await page.keyboard.press('Escape')
     await expect(page.locator('dialog[open]')).toHaveCount(0)
-    await expect.poll(() => page.evaluate(() => (history.state as Record<string, unknown> | null)?.tmModal ?? null)).toBeNull()
+    await expect.poll(() => page.evaluate(() => (history.state as Record<string, unknown> | null)?.doghiModal ?? null)).toBeNull()
     expect(page.url()).toBe(url)
     await page.goBack()
     await expect(page).toHaveURL(/\/chats/)

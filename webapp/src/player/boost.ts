@@ -5,7 +5,7 @@
 //  - the page's `<video>` (native, MSE repack, libav.js re-encode): the element is routed into a
 //    graph once, gain then limiter then the speakers (applyBoost below);
 //  - the canvas engines (movi.ts, libavcanvas.ts), whose sound is their own Web Audio: they define
-//    `tmBoost` on the element and apply the level on their own gain (the level is kept here, so an
+//    `doghiBoost` on the element and apply the level on their own gain (the level is kept here, so an
 //    engine that starts later opens at it).
 // Night mode and Even out volume (WP-33, the apps' two switches) ride in the same graph: the element's
 // sound goes through a lift and a compressor for Night mode, then a slow gain that follows the track's
@@ -117,7 +117,7 @@ let even = false
 
 /** What a canvas engine defines on the element to take the level on its own gain. */
 export interface BoostHook {
-    tmBoost?: (level: number) => void
+    doghiBoost?: (level: number) => void
 }
 
 /** Same origin or a blob: a cross origin element source without CORS would play silent, so it is not routed. */
@@ -282,7 +282,7 @@ export interface AudioAsk {
 }
 
 /** Whether this element's sound is the page's own (not a canvas engine's): only there Night mode and Even out volume reach it. */
-export const extrasHere = (video: HTMLMediaElement) => typeof (video as HTMLMediaElement & BoostHook).tmBoost !== 'function'
+export const extrasHere = (video: HTMLMediaElement) => typeof (video as HTMLMediaElement & BoostHook).doghiBoost !== 'function'
 
 /** Stops the poll of the track's level. */
 function stopPoll(graph: Graph) {
@@ -343,7 +343,7 @@ export async function applyAudio(video: HTMLVideoElement, ask: AudioAsk): Promis
     if (ask.night !== undefined) night = ask.night
     if (ask.even !== undefined) even = ask.even
     video.dataset.boost = String(level)
-    const hook = (video as HTMLVideoElement & BoostHook).tmBoost
+    const hook = (video as HTMLVideoElement & BoostHook).doghiBoost
     if (typeof hook === 'function') {
         hook(level)
         const graph = graphs.get(video)
@@ -355,7 +355,7 @@ export async function applyAudio(video: HTMLVideoElement, ask: AudioAsk): Promis
     const graph = await graphFor(video)
     if (!graph) return !wanted
     // The engine may have changed while the context was waking.
-    const now = (video as HTMLVideoElement & BoostHook).tmBoost
+    const now = (video as HTMLVideoElement & BoostHook).doghiBoost
     if (typeof now === 'function') return applyAudio(video, {})
     // Which path carries it, for the end to end tests and the playback details.
     video.dataset.boostPath = 'element'

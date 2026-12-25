@@ -1,4 +1,4 @@
-// UX audit captures (docs/ux-audit.md): the web app over the fake Telegram at 390, 768 and 1280
+// UX audit captures: the web app over the fake Telegram at 390, 768 and 1280
 // wide, in system Chromium (headless). Start the test server first:
 //   E2E_PORT=8197 pnpm exec vite --config e2e/vite.e2e.ts --port 8197
 // then: node e2e/shots.mjs <out dir> [port]
@@ -35,12 +35,12 @@ for (const form of forms) {
         isMobile: form.touch,
         deviceScaleFactor: 1,
     })
-    if (!form.touch) await context.addInitScript(() => localStorage.setItem('tmplayer-layout', 'desktop'))
+    if (!form.touch) await context.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'desktop'))
     const page = await context.newPage()
     // Every list shows the test files, which are under the default 50 MB floor.
     await page.goto(base + '/__e2e/sizes')
     await page.evaluate(() => new Promise((resolve) => {
-        const open = indexedDB.open('tmplayer-app')
+        const open = indexedDB.open('doghiplayer-app')
         open.onupgradeneeded = () => open.result.createObjectStore('kv')
         open.onsuccess = () => {
             const tx = open.result.transaction('kv', 'readwrite')

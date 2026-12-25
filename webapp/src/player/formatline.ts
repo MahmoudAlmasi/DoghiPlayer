@@ -144,7 +144,7 @@ export function formatLine(f: FormatFacts | null | undefined): string {
  * browser. No title, chat or file name.
  */
 export function copyDetails(line: string, support: string[], dc: number | undefined, browser: string): string {
-    const rows = ['TMPlayer web']
+    const rows = ['DoghiPlayer web']
     const shown = clean(line, MAX_PART * 8)
     if (shown) rows.push(`Format: ${shown}`)
     for (const s of support.slice(0, 8)) {

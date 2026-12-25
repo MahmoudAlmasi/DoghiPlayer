@@ -36,7 +36,7 @@ import {
 
 const DAY = 86_400_000
 const T0 = 1_800_000_000_000
-const UPI = 'upi://pay?pa=a@b&pn=TMPlayer&cu=INR&tn=TMPlayer%20support'
+const UPI = 'upi://pay?pa=a@b&pn=DoghiPlayer&cu=INR&tn=DoghiPlayer%20support'
 
 /** A device that has been used for `days`, with `watches` finished videos. */
 const used = (days: number, watches = 0, extra: Partial<SponsorState> = {}): { s: SponsorState; now: number } => ({
@@ -46,7 +46,7 @@ const used = (days: number, watches = 0, extra: Partial<SponsorState> = {}): { s
 
 // ---- the numbers match core's SponsorPrompt.kt ------------------------------------------------
 
-const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/tmplayer/data/SponsorPrompt.kt', import.meta.url), 'utf8')
+const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/doghiplayer/data/SponsorPrompt.kt', import.meta.url), 'utf8')
 
 test('the notches, the ladder and the thresholds are the Kotlin ones', () => {
     const list = (name: string) => {
@@ -227,7 +227,7 @@ test('UPI amounts: two decimals, nothing at 0 or off a notch', () => {
 })
 
 test('the UPI link carries am and cu once, whatever the base had', () => {
-    assert.equal(upiLink(UPI, 99), 'upi://pay?pa=a@b&pn=TMPlayer&tn=TMPlayer%20support&am=99.00&cu=INR')
+    assert.equal(upiLink(UPI, 99), 'upi://pay?pa=a@b&pn=DoghiPlayer&tn=DoghiPlayer%20support&am=99.00&cu=INR')
     assert.equal(upiLink('upi://pay?pa=a@b&am=5.00&cu=USD', 199), 'upi://pay?pa=a@b&am=199.00&cu=INR')
     assert.equal(upiLink(UPI, 0), UPI)
     assert.equal(upiLink(UPI, 12), UPI)
@@ -268,7 +268,7 @@ test('a state survives its own text', () => {
 
 test('the record uses the apps\' key names', () => {
     const keys = Object.keys(JSON.parse(textOf(EMPTY_STATE)))
-    for (const k of keys) assert.match(kotlin + readFileSync(new URL('../../../core/src/commonMain/kotlin/com/tmplayer/data/SettingsStore.kt', import.meta.url), 'utf8'), new RegExp(`"${k}"`), k)
+    for (const k of keys) assert.match(kotlin + readFileSync(new URL('../../../core/src/commonMain/kotlin/com/doghiplayer/data/SettingsStore.kt', import.meta.url), 'utf8'), new RegExp(`"${k}"`), k)
 })
 
 test('places encode like Kotlin and drop unknown, short and non number parts', () => {

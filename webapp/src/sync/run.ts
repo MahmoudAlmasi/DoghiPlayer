@@ -4,7 +4,7 @@
 // with two fake devices; index.ts hands it the real ones.
 //
 // Opt in and nothing before: with the switch off a sync does nothing at all, it neither reads nor
-// writes Saved Messages. A file this build cannot read, or that a newer TMPlayer wrote, is left
+// writes Saved Messages. A file this build cannot read, or that a newer DoghiPlayer wrote, is left
 // alone and this device's lists are kept. More than one copy (two devices started at once) is read
 // and merged in, but only the apps put it right: they merge what the web does not read (the named
 // lists) before one message is left.
@@ -82,7 +82,7 @@ export interface Deps {
 
 /** A file sent within this long and not shown yet is waited for, never sent twice (ResumeSync.RESEND_GUARD_MS). */
 export const RESEND_GUARD_MS = 15 * 60 * 1000
-const FILE_TAG = '#TMPlayerSyncFile'
+const FILE_TAG = '#DoghiPlayerSyncFile'
 
 /** What one run is asked to do. */
 export interface RunOptions {

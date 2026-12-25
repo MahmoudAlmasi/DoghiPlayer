@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { ANNOUNCE_MS, GATE_MS, HOLD_EVERY, HOLD_LARGE_FROM, HOLD_MEDIUM_FROM, SeekStepper, holdCapMs, holdStepMs } from './seekStepper.ts'
 
 // The rule is core's RemoteQuirks.holdStepMs; this file reads its source so the two cannot drift.
-const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/tmplayer/data/FireOs.kt', import.meta.url), 'utf8')
+const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/doghiplayer/data/FireOs.kt', import.meta.url), 'utf8')
 const constant = (name: string) => Number(new RegExp(`const val ${name} = (\\d+)`).exec(kotlin)?.[1])
 
 test('the ramp constants are core\'s', () => {
@@ -39,7 +39,7 @@ test('holdStepMs gives the numbers core\'s FireOsTest pins', () => {
     assert.equal(holdStepMs(100, base, -1), base * 6)
     assert.equal(holdStepMs(101, base, two), 0)
     // The values FireOsTest pins are in the Kotlin test file too.
-    const test = readFileSync(new URL('../../../core/src/jvmTest/kotlin/com/tmplayer/data/FireOsTest.kt', import.meta.url), 'utf8')
+    const test = readFileSync(new URL('../../../core/src/jvmTest/kotlin/com/doghiplayer/data/FireOsTest.kt', import.meta.url), 'utf8')
     for (const line of ['assertEquals(30_000L, RemoteQuirks.holdStepMs(40, base, twoHours))', 'assertEquals(36_000L, RemoteQuirks.holdStepMs(100, base, twoHours))', 'assertEquals(60_000L, RemoteQuirks.holdStepMs(100, base, tenHours))']) assert.ok(test.includes(line), line)
 })
 

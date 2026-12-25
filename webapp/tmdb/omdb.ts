@@ -222,7 +222,7 @@ export function createOmdb(deps: OmdbDeps) {
 
         let verdict: OmdbVerdict
         try {
-            const response = await deps.fetch(new Request(`https://www.omdbapi.com/?i=${id}&apikey=${encodeURIComponent(key)}`, { headers: { Accept: 'application/json', 'User-Agent': 'TMPlayer-web-proxy' } }))
+            const response = await deps.fetch(new Request(`https://www.omdbapi.com/?i=${id}&apikey=${encodeURIComponent(key)}`, { headers: { Accept: 'application/json', 'User-Agent': 'DoghiPlayer-web-proxy' } }))
             const body = await readCapped(response, MAX_BODY)
             if (body === null) return failure('bad upstream', 502)
             let parsed: unknown = null

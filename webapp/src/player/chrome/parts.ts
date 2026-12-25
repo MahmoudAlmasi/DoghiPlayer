@@ -5,7 +5,7 @@ import { t } from '../../i18n'
 import { ratioPath, shapeRatio, type Shape } from '../shape'
 // Constants, icons and small pure helpers of the player controls (Chrome.tsx and the parts drawn beside it).
 
-/** TmIcons.PlaySolid and PauseSolid: Hugeicons Play and Pause, filled. */
+/** DoghiIcons.PlaySolid and PauseSolid: Hugeicons Play and Pause, filled. */
 const PLAY_PATH =
     'M20.1406 12.846C19.7871 14.189 18.1167 15.138 14.7757 17.0361C11.546 18.8709 9.9312 19.7884 8.6298 19.4196C8.0918 19.2671 7.6016 18.9776 7.2062 18.5787C6.25 17.6139 6.25 15.7426 6.25 12C6.25 8.2574 6.25 6.3861 7.2062 5.42132C7.6016 5.02245 8.0918 4.73288 8.6298 4.58042C9.9312 4.21165 11.546 5.12907 14.7757 6.96393C18.1167 8.86197 19.7871 9.811 20.1406 11.154C20.2865 11.7084 20.2865 12.2916 20.1406 12.846Z'
 export const PlaySolid: IconData = [['path', { d: PLAY_PATH, fill: 'currentColor' }]]
@@ -71,6 +71,6 @@ export const speedLabel = (rate: number) => t('format.speed_factor', { speed: St
 
 /** A file name the three systems all take: no path or reserved characters, not too long. */
 export function shotName(title: string, at: number): string {
-    const name = title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'TMPlayer'
+    const name = title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'DoghiPlayer'
     return `${name} ${clock(at).replace(/:/g, '.')}.png`
 }

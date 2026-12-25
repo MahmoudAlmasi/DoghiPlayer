@@ -1,4 +1,4 @@
-// Which chats TMPlayer shows videos from: the chats picker with the archive (HX27, HX32), over the fake Telegram.
+// Which chats DoghiPlayer shows videos from: the chats picker with the archive (HX27, HX32), over the fake Telegram.
 import { expect, test } from '@playwright/test'
 import { fakeCase } from './helpers'
 

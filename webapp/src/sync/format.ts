@@ -2,7 +2,7 @@
 // devices keeps in the viewer's own Saved Messages, read and written by the apps and the web the
 // same way. Pure: no Telegram, no stores (local.ts reads and writes those; run.ts does the work).
 //
-// The format is the apps' (FORMAT "tmplayer-sync", versions 1 to 3, gzipped JSON, the same record
+// The format is the apps' (FORMAT "doghiplayer-sync", versions 1 to 3, gzipped JSON, the same record
 // fields, the same caps and removals): a file this module writes is read by the apps and the other
 // way round (format.test.ts holds a file made by core's SyncDocuments to read, and the file this
 // module writes for core's test to read). The merge is core's: the newest wins for each entry, a
@@ -16,7 +16,7 @@
 // Message ids: the apps (TDLib) write a server message's id shifted left by 20 bits; the web
 // (MTProto) has the plain id. `tdlibMessageId` and `webMessageId` are the one place that is told.
 
-export const FORMAT = 'tmplayer-sync'
+export const FORMAT = 'doghiplayer-sync'
 /** Raised whenever a file this build writes could not be read by an older one (SyncDocuments.VERSION). */
 export const VERSION = 3
 export const LISTLESS_VERSION = 1

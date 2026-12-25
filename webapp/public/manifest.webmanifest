@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "TMPlayer",
-  "short_name": "TMPlayer",
+  "name": "DoghiPlayer",
+  "short_name": "DoghiPlayer",
   "description": "A player for the videos already in your own Telegram chats. Unofficial, not affiliated with Telegram.",
   "start_url": "/",
   "scope": "/",

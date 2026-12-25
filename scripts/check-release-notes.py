@@ -2,7 +2,7 @@
 """Refuses a release tag without release notes.
 
 The tag's message is the only source of the notes on the GitHub release, the Telegram post, the
-site's changelog and the update popup (docs/RELEASING.md). v1.29.11 was tagged with nothing but its
+site's changelog and the update popup. v1.29.11 was tagged with nothing but its
 own name, so all four went out empty. The pre-push hook runs this before a v* tag leaves the
 machine, and release.yml runs it before anything is built.
 

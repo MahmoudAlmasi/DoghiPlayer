@@ -7,7 +7,7 @@
 // at the bottom wires them to `HTMLDialogElement.showModal`, `history` and `popstate`.
 
 /** The flag a modal's history entry carries in `history.state`. */
-export const FLAG = 'tmModal'
+export const FLAG = 'doghiModal'
 
 export interface HistoryLike {
     readonly state: unknown

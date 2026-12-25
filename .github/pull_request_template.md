@@ -2,6 +2,6 @@
 
 ## How it was tested
 
-- [ ] Platforms tried (phone, TV, Windows, Linux, macOS):
+- [ ] Tried on (Android TV, Fire TV, LG, Samsung, phone):
 - [ ] `./gradlew test` passes
-- [ ] No em or en dashes added (see CONTRIBUTING.md)
+- [ ] No em or en dashes added

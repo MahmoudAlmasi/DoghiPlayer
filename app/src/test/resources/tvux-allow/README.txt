@@ -1,4 +1,4 @@
-# Known failures of the tv-ux-review machine suite (WP-16, com.tmplayer.tvux.TvUx*).
+# Known failures of the tv-ux-review machine suite (WP-16, com.doghiplayer.tvux.TvUx*).
 #
 # One file per package (WP-03.txt, WP-04.txt, ...), so two packages in one batch never write the
 # same list. Each line is
@@ -10,4 +10,4 @@
 # as stale. Each TV package deletes its own lines as it fixes them: every file is empty by device
 # checkpoint 4. The suite writes each screen's findings, as lines, to app/build/tvux/<screen>.txt.
 #
-# Run: ./gradlew :app:testDebugUnitTest -Ptvux=true --tests 'com.tmplayer.tvux.*'
+# Run: ./gradlew :app:testDebugUnitTest -Ptvux=true --tests 'com.doghiplayer.tvux.*'

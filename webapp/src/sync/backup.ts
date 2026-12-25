@@ -1,4 +1,4 @@
-// The backup file (core's Backups, "tmplayer-backup", versions 1 and 2) as the web writes and reads
+// The backup file (core's Backups, "doghiplayer-backup", versions 1 and 2) as the web writes and reads
 // it: favourites, resume points, watched videos, Watch later, bookmarks and the named lists, in the
 // apps' own field names and message ids, so a file made here restores on Android, desktop and iOS and
 // the other way round. The apps' settings (Android preference names) are not read and the web writes
@@ -7,7 +7,7 @@
 // The web reads and writes this file through the sync document (format.ts) it already keeps in step
 // with core, so one record means the same thing in both. A file is read like the apps read one: a
 // record that does not read is skipped on its own and the rest restores; a file that is not a
-// backup, or comes from a newer TMPlayer, is refused with a reason.
+// backup, or comes from a newer DoghiPlayer, is refused with a reason.
 import {
     MAX_BOOKMARKS,
     MAX_FAVOURITES,
@@ -22,7 +22,7 @@ import {
 import { toFile } from './listsFile.ts'
 import type { ListsDoc } from '../ui/lists.ts'
 
-export const BACKUP_FORMAT = 'tmplayer-backup'
+export const BACKUP_FORMAT = 'doghiplayer-backup'
 /** Raised whenever a file this build writes could not be read by an older one (Backups.VERSION). */
 export const BACKUP_VERSION = 2
 export const LISTLESS_VERSION = 1
@@ -69,7 +69,7 @@ const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart
 export async function accountTagOf(id: number, salt?: string): Promise<string> {
     if (!Number.isFinite(id) || id === 0) return ''
     const s = salt ?? hex(crypto.getRandomValues(new Uint8Array(8)))
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`tmplayer-backup:${s}:${id}`)))
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`doghiplayer-backup:${s}:${id}`)))
     return `${s}:${hex(digest.slice(0, 2))}`
 }
 
@@ -107,11 +107,11 @@ export function toBackupJson(p: BackupParts, o: BackupOut): Json {
 
 export const backupText = (p: BackupParts, o: BackupOut) => JSON.stringify(toBackupJson(p, o), null, 2)
 
-/** `tmplayer-backup-2026-11-24.json`: the date of the device's own clock. */
+/** `doghiplayer-backup-2026-11-24.json`: the date of the device's own clock. */
 export function backupFileName(now: number): string {
     const d = new Date(now)
     const two = (n: number) => String(n).padStart(2, '0')
-    return `tmplayer-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`
+    return `doghiplayer-backup-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`
 }
 
 export type BackupRead =

@@ -22,7 +22,7 @@
 export const MAX_LINES = 500
 /** A line is never worth more than this: the rest is dropped before it is scrubbed. */
 export const MAX_LINE = 2000
-/** Under the inbox's 2 MB cap (workers/log-inbox) with room for its envelope; core's LogBundle.MAX_BYTES. */
+/** Under the inbox's 2 MB cap with room for its envelope; core's LogBundle.MAX_BYTES. */
 export const MAX_BYTES = 1_500_000
 /** A known name shorter than this is taken out only as a whole word ("Up" inside "Update" stays). */
 export const MIN_KNOWN = 4
@@ -30,7 +30,7 @@ export const MIN_KNOWN = 4
 export const MIN_NAME = 2
 /** The most names kept to take out; the newest win. A large account's chats fit (3,000), and finding them costs one look-up per character, not one scan per name. */
 export const MAX_KNOWN = 4000
-export const CRASH_KEY = 'tmplayer-last-crash'
+export const CRASH_KEY = 'doghiplayer-last-crash'
 /** The longest a file name with spaces in it is taken out as one, counted back from its extension. */
 export const FILE_REACH = 160
 /** A console line is kept this long. */
@@ -561,7 +561,7 @@ export function buildBundle(facts: BundleFacts, parts: BundleParts = {}, extraNa
     const marks = clean(parts.marks)
     let lines = extra.length ? ring.map((l) => scrubLine(l, known)) : scrubbedRing(known)
     const header = [
-        'TMPlayer logs',
+        'DoghiPlayer logs',
         `App version: ${scrubLine(facts.version)}`,
         `Platform: ${scrubLine(facts.platform) || 'other'}`,
         `Device: ${scrubLine(facts.device)}`,
@@ -608,9 +608,9 @@ export function sizeText(bytes: number): string {
 
 // ---- The upload hook (WB28, not wired to any screen) ---------------------------------------------------------------
 
-const REPORT_CODE = /"code"\s*:\s*"(TMP-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})"/u
+const REPORT_CODE = /"code"\s*:\s*"(DOG-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4})"/u
 
-/** The code a `/v1/report` answer holds (`{"code":"TMP-7K3Q","keepDays":30}`), or null for anything else. Reads text from outside, so it never throws. */
+/** The code a `/v1/report` answer holds (`{"code":"a report","keepDays":30}`), or null for anything else. Reads text from outside, so it never throws. */
 export function reportCode(status: number, body: unknown): string | null {
     if (status !== 201 || typeof body !== 'string') return null
     return REPORT_CODE.exec(body.slice(0, 4096))?.[1] ?? null
@@ -632,7 +632,7 @@ export function reportUrl(address: string | null): string | null {
  * my logs line on (WB28).
  */
 export async function uploadLogs(text: string, url: string, fetcher: typeof fetch = (...a) => fetch(...a)): Promise<string | null> {
-    if (typeof text !== 'string' || !text.startsWith('TMPlayer logs') || new TextEncoder().encode(text).length > 2_000_000) return null
+    if (typeof text !== 'string' || !text.startsWith('DoghiPlayer logs') || new TextEncoder().encode(text).length > 2_000_000) return null
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 20_000)
     try {

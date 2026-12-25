@@ -4,7 +4,7 @@
 # it crashes. Used by .github/workflows/build-doghi-apk.yml ("smoke"); its pictures go to the log.
 set -euo pipefail
 APP=com.doghiplayer.tv
-CATALOG="$APP/com.tmplayer.doghi.SmokeActivity"
+CATALOG="$APP/com.doghiplayer.catalog.SmokeActivity"
 
 crashed() {
   adb logcat -d -b crash | grep -q "$APP" || return 1
@@ -24,7 +24,7 @@ adb install -r -g smoke.apk
 adb logcat -c
 for round in 1 2; do
   adb shell am force-stop "$APP"
-  adb shell am start -W -n "$APP/com.tmplayer.MainActivity" | grep -E "TotalTime" | sed "s/^/open $round: /"
+  adb shell am start -W -n "$APP/com.doghiplayer.MainActivity" | grep -E "TotalTime" | sed "s/^/open $round: /"
   sleep 12
   adb shell pidof "$APP" >/dev/null || { crashed "opening"; echo "::error::the app is not running"; exit 1; }
 done

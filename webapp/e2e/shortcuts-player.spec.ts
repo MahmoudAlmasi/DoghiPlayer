@@ -1,12 +1,12 @@
 // WB10: the player's keys the desktop app has (HX17) and the free pinch zoom (PZ1). The keyboard on
 // a desktop browser (chromium, webkit), the fingers on an iPhone (webkit-iphone, pinches sent as
-// touch pointers, since Playwright has no two finger touch of its own). TMPLAYER_SHOTS=<dir> keeps
-// a picture per form factor there (design/web-gaps/WB10).
+// touch pointers, since Playwright has no two finger touch of its own). DOGHIPLAYER_SHOTS=<dir> keeps
+// a picture per form factor there.
 import { expect, test, type Page } from '@playwright/test'
 import { noSizeFloor, openCard, openClips, playsPast } from './helpers'
 
 const shots = async (page: Page, name: string) => {
-    const dir = process.env.TMPLAYER_SHOTS
+    const dir = process.env.DOGHIPLAYER_SHOTS
     if (dir) await page.screenshot({ path: `${dir}/${name}-${test.info().project.name}.png` })
 }
 /** The zoom on the picture, read back from its transform: 1 with none. */

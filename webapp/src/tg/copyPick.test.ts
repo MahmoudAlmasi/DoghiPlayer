@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import * as core from '../rules/core/tmplayer-rules.mjs'
+import * as core from '../rules/core/doghiplayer-rules.mjs'
 import type { Rules, Video } from '../rules'
 import { chosenAmong, copyRows, playCopy, slowIds } from './copyPick.ts'
 import { cleanContext, copyFit, deviceMoved, NO_COPY_CONTEXT, pictureKind, slowHere, slowKinds, type CopyContext } from './copyFit.ts'

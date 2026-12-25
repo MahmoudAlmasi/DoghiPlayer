@@ -1,4 +1,4 @@
-TMPlayer's libav.js builds (webapp/public/libav/, built by webapp/libav/build.sh): every module and
+DoghiPlayer's libav.js builds (webapp/public/libav/, built by webapp/libav/build.sh): every module and
 its licence. FFmpeg 9.0 is configured without --enable-gpl, --enable-version3 or --enable-nonfree
 (its configure says "License: LGPL version 2.1 or later" for both builds), so no GPL part is in.
 The full LGPL text is LGPL-2.1.txt beside this file; the exact sources are served at /libav/sources/.
@@ -11,7 +11,7 @@ Wrapper and runtime
 
 FFmpeg libraries (LGPL-2.1-or-later): libavformat, libavcodec, libavutil, libswresample
 
-tmplayer (engine) build, FFmpeg components, all LGPL-2.1-or-later
+doghiplayer (engine) build, FFmpeg components, all LGPL-2.1-or-later
   Demuxers   avi flv asf rm mpegps mpegts mov matroska ogg mpegvideo m4v
   Pictures   mpeg4 msmpeg4v1 msmpeg4v2 msmpeg4v3 h263 h263p h263i flv mpeg1video mpeg2video wmv1
              wmv2 wmv3 vc1 theora vp3 vp6 vp6f vp6a rv10 rv20 rv30 rv40 cinepak svq1 mjpeg dvvideo
@@ -25,7 +25,7 @@ tmplayer (engine) build, FFmpeg components, all LGPL-2.1-or-later
              s24le_planar s32be s32le s8 u8 s24daud
   ADPCM      ms ima_wav ima_qt ima_dk3 ima_dk4 ima_oki ima_amv swf yamaha g722 g726 g726le ct adx ea xa
 
-tmplayer-sound build, FFmpeg components, all LGPL-2.1-or-later
+doghiplayer-sound build, FFmpeg components, all LGPL-2.1-or-later
   Sound      aac mp1 mp2 mp3 opus vorbis flac
 
 Left out on purpose: the H.264 and HEVC decoders (patents; the browser decodes them), and the

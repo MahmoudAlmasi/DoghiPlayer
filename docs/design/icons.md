@@ -6,7 +6,7 @@ Every icon in the app is a [Hugeicons](https://hugeicons.com/) glyph from the fr
 `@hugeicons/core-free-icons` 4.3.5 (MIT, Stroke Rounded style). The app logo, the launcher
 icon, brand marks and flags are not icons in this sense and are not part of it.
 
-`scripts/hugeicons-to-kotlin.py` writes `TmIcons` (Compose, shared by phone, TV and desktop),
+`scripts/hugeicons-to-kotlin.py` writes `DoghiIcons` (Compose, shared by phone, TV and desktop),
 the Android vector drawables the View based player controls and the notifications use, and
 this page. To change or add an icon, edit the lists in the script and run it again against the
 npm package; the script's docstring says how to fetch it without running anything from it.
@@ -24,9 +24,9 @@ Their filled twins are made by the script from the same paths: the outline's sha
 the inner detail (a door, a speech bubble's lines, the gear's hub) cut out of the fill so it
 shows through in the background. They are listed under Selected twins below.
 
-## Compose: `com.tmplayer.ui.icons.TmIcons`
+## Compose: `com.doghiplayer.ui.icons.DoghiIcons`
 
-| TmIcons | Hugeicons | Mirrored | Replaces | Stands for |
+| DoghiIcons | Hugeicons | Mirrored | Replaces | Stands for |
 | --- | --- | --- | --- | --- |
 | `ArrowBack` | ArrowLeft02 | yes | Material ArrowBack | Back. |
 | `ArrowForward` | ArrowRight02 | yes | Material ArrowForward | Forward, onward. |
@@ -39,19 +39,19 @@ shows through in the background. They are listed under Selected twins below.
 | `MoreVert` | MoreVertical |  | Material MoreVert, PlayerIcons.MoreVert | More actions. |
 | `Home` | Home03 |  | Material Home | Home. |
 | `Search` | Search01 |  | Material Search | Search. |
-| `SearchRemove` | SearchRemove |  | TmIcons.Search | A search that found nothing. |
+| `SearchRemove` | SearchRemove |  | DoghiIcons.Search | A search that found nothing. |
 | `FilterHorizontal` | FilterHorizontal |  |  | The search's filters. |
 | `ArrowUpLeft` | ArrowUpLeft01 | yes |  | Put a suggestion into the search field to go on typing. |
 | `Settings` | Settings01 |  | Material Settings | Settings. |
 | `Refresh` | Refresh |  | Material Refresh | Refresh, try again, start over. |
-| `History` | History |  | TmIcons.History | Recent searches and watch history. |
-| `Clock` | Clock01 |  | TmIcons.Clock | Recent. |
-| `Download` | Download04 |  | TmIcons.Download | Downloads, what is held on this device. |
-| `Folder` | Folder01 |  | TmIcons.Folder | A Telegram chat folder. |
+| `History` | History |  | DoghiIcons.History | Recent searches and watch history. |
+| `Clock` | Clock01 |  | DoghiIcons.Clock | Recent. |
+| `Download` | Download04 |  | DoghiIcons.Download | Downloads, what is held on this device. |
+| `Folder` | Folder01 |  | DoghiIcons.Folder | A Telegram chat folder. |
 | `FolderOpen` | FolderOpen |  |  | A chat folder with nothing in it yet. |
-| `Grid` | GridView |  | TmIcons.Grid | The grid arrangement. |
+| `Grid` | GridView |  | DoghiIcons.Grid | The grid arrangement. |
 | `List` | LeftToRightListBullet | yes | Material List | The list arrangement. |
-| `Sort` | SortingAZ02 |  | TmIcons.Sort | The chat list sorted by name. |
+| `Sort` | SortingAZ02 |  | DoghiIcons.Sort | The chat list sorted by name. |
 | `OpenExternal` | LinkSquare02 |  | Material ExitToApp | Open in another app. |
 | `SignOut` | Logout05 | yes | Material ExitToApp | Sign out. |
 | `WindowMinimize` | MinusSign |  | WindowGlyphs.Minimize | Minimise the window. |
@@ -59,38 +59,38 @@ shows through in the background. They are listed under Selected twins below.
 | `WindowRestore` | Copy |  | WindowGlyphs.Restore | Restore a maximised window: one square behind another. |
 | `WindowClose` | Cancel01 |  | WindowGlyphs.Close | Close the window. |
 | `Add` | Add01 |  | Material Add | Add. |
-| `Remove` | MinusSign |  | TmIcons.Remove | Take one away, on a stepper. |
+| `Remove` | MinusSign |  | DoghiIcons.Remove | Take one away, on a stepper. |
 | `Check` | Tick02 |  | Material Check, PlayerIcons.Check | Done, chosen. |
 | `CheckCircle` | CheckmarkCircle02 |  | Material CheckCircle | Selected, downloaded, all clear. |
-| `Checklist` | CheckList |  | TmIcons.Checklist | Pick several at once. |
+| `Checklist` | CheckList |  | DoghiIcons.Checklist | Pick several at once. |
 | `Delete` | Delete02 |  | Material Delete | Delete, remove. |
 | `Edit` | PencilEdit02 |  | Material Edit, PlayerIcons.Edit | Rename, edit. |
 | `Info` | InformationCircle |  | Material Info | Details, about. |
-| `Help` | HelpCircle |  | TmIcons.Help | The walkthrough, how this works. |
+| `Help` | HelpCircle |  | DoghiIcons.Help | The walkthrough, how this works. |
 | `Warning` | Alert02 |  | Material Warning | Something needs attention. |
 | `Lock` | SquareLock02 |  | Material Lock | Locked, private, the PIN. |
 | `LockOpen` | SquareUnlock02 |  |  | Unlock the locked player, as the phone's pill draws it. |
 | `Star` | Star (filled) |  | Material Star | A favourite that is set. |
-| `StarOutline` | Star |  | TmIcons.StarOutline | Favourites, a favourite that is not set. |
+| `StarOutline` | Star |  | DoghiIcons.StarOutline | Favourites, a favourite that is not set. |
 | `Favorite` | Favourite |  | Material Favorite | Support the project. |
-| `Bookmark` | Bookmark02 |  | TmIcons.Bookmark | Saved Messages, bookmarks. |
-| `Pin` | Pin |  | TmIcons.Pin | A pinned chat. |
-| `Share` | Share08 |  | TmIcons.Share | Share. |
+| `Bookmark` | Bookmark02 |  | DoghiIcons.Bookmark | Saved Messages, bookmarks. |
+| `Pin` | Pin |  | DoghiIcons.Pin | A pinned chat. |
+| `Share` | Share08 |  | DoghiIcons.Share | Share. |
 | `Send` | Sent | yes | Material Send | Send. |
-| `Archive` | Archive03 |  | TmIcons.Archive | Archived chats. |
-| `Bell` | Notification01 |  | TmIcons.Bell | Notifications on. |
-| `BellOff` | NotificationOff01 |  | TmIcons.BellOff | Notifications off. |
-| `Unread` | MessageNotification01 |  | TmIcons.Dot | Unread chats. |
-| `Backspace` | Eraser01 | yes | TmIcons.Backspace | Delete the last digit on the PIN pad. |
-| `VisibilityOff` | ViewOffSlash |  | TmIcons.VisibilityOff | Controls out of sight. |
-| `Chats` | Message01 |  | TmIcons.List | The Chats section, every chat. |
+| `Archive` | Archive03 |  | DoghiIcons.Archive | Archived chats. |
+| `Bell` | Notification01 |  | DoghiIcons.Bell | Notifications on. |
+| `BellOff` | NotificationOff01 |  | DoghiIcons.BellOff | Notifications off. |
+| `Unread` | MessageNotification01 |  | DoghiIcons.Dot | Unread chats. |
+| `Backspace` | Eraser01 | yes | DoghiIcons.Backspace | Delete the last digit on the PIN pad. |
+| `VisibilityOff` | ViewOffSlash |  | DoghiIcons.VisibilityOff | Controls out of sight. |
+| `Chats` | Message01 |  | DoghiIcons.List | The Chats section, every chat. |
 | `ChatsMany` | MessageMultiple01 |  |  | No chats to show. |
 | `ChatsDone` | MessageDone01 |  |  | Nothing unread: up to date. |
 | `Account` | UserCircle |  | Material AccountCircle | An account. |
 | `Person` | User |  | Material Person | A person. |
-| `Group` | UserGroup |  | TmIcons.Group | A group. |
+| `Group` | UserGroup |  | DoghiIcons.Group | A group. |
 | `PersonAdd` | UserAdd01 |  |  | Choose chats: a person with a plus. |
-| `Channel` | Megaphone02 |  | TmIcons.Channel | A broadcast channel. |
+| `Channel` | Megaphone02 |  | DoghiIcons.Channel | A broadcast channel. |
 | `Phone` | SmartPhone01 |  | Material Phone | A phone. |
 | `Email` | Mail01 |  | Material Email | Email. |
 | `QrCode` | QrCode |  |  | Sign in by scanning a code; the QR step's glyph. |
@@ -100,33 +100,33 @@ shows through in the background. They are listed under Selected twins below.
 | `Flash` | Flash |  |  | The intro's second page: starts while it loads. |
 | `Shield` | Shield01 |  |  | The intro's last page: just you and Telegram. |
 | `Sun` | Sun03 |  |  | The intro's theme toggle, in the dark theme (to light). |
-| `Language` | Globe02 |  | TmIcons.Language | The language setting. |
-| `TextSize` | TextFont |  | TmIcons.TextSize | The interface size. |
-| `Theme` | Moon02 |  | TmIcons.Theme | The theme. |
-| `Palette` | PaintBoard |  | TmIcons.Palette | Wallpaper colours. |
-| `Image` | Image01 |  | TmIcons.Image | Posters, thumbnails. |
-| `Frames` | Album02 |  | TmIcons.Frames | Preview frames over the scrub bar. |
+| `Language` | Globe02 |  | DoghiIcons.Language | The language setting. |
+| `TextSize` | TextFont |  | DoghiIcons.TextSize | The interface size. |
+| `Theme` | Moon02 |  | DoghiIcons.Theme | The theme. |
+| `Palette` | PaintBoard |  | DoghiIcons.Palette | Wallpaper colours. |
+| `Image` | Image01 |  | DoghiIcons.Image | Posters, thumbnails. |
+| `Frames` | Album02 |  | DoghiIcons.Frames | Preview frames over the scrub bar. |
 | `Chip` | Cpu |  |  | The video decoder and the player engine under Playback. |
 | `Layers` | Layers01 |  |  | Play in the chat's order (Playback). |
 | `Sync` | ArrowDataTransferHorizontal |  |  | Tunneled playback, the video's direct path (Playback). |
-| `Logs` | File01 |  | TmIcons.Logs | Save logs. |
-| `Bug` | Bug01 |  | TmIcons.Bug | Report a problem. |
-| `Gavel` | Legal01 |  | TmIcons.Gavel | Lawful use. |
-| `Vibration` | Vibrate |  | TmIcons.Vibration | Haptics. |
-| `Wifi` | Wifi01 |  | TmIcons.Wifi | Downloads over Wi-Fi only. |
-| `WifiOff` | WifiOff02 |  | TmIcons.WifiOff | Offline. |
-| `Mic` | Mic01 |  | TmIcons.Mic | Voice search. |
-| `Remote` | RemoteControl |  | TmIcons.Remote | The remote's keys. |
+| `Logs` | File01 |  | DoghiIcons.Logs | Save logs. |
+| `Bug` | Bug01 |  | DoghiIcons.Bug | Report a problem. |
+| `Gavel` | Legal01 |  | DoghiIcons.Gavel | Lawful use. |
+| `Vibration` | Vibrate |  | DoghiIcons.Vibration | Haptics. |
+| `Wifi` | Wifi01 |  | DoghiIcons.Wifi | Downloads over Wi-Fi only. |
+| `WifiOff` | WifiOff02 |  | DoghiIcons.WifiOff | Offline. |
+| `Mic` | Mic01 |  | DoghiIcons.Mic | Voice search. |
+| `Remote` | RemoteControl |  | DoghiIcons.Remote | The remote's keys. |
 | `Play` | Play |  | Material PlayArrow, PlayerIcons.Play | Play. |
-| `Pause` | Pause |  | TmIcons.Pause, PlayerIcons.Pause | Pause. |
+| `Pause` | Pause |  | DoghiIcons.Pause, PlayerIcons.Pause | Pause. |
 | `PlaySolid` | Play (filled) |  | PlayerIcons.Play | The player's big centre play, and play badges on artwork. |
 | `PauseSolid` | Pause (filled) |  | PlayerIcons.Pause | The player's big centre pause. |
 | `PlayCircle` | PlayCircle |  |  | Continue watching with nothing started yet. |
 | `VideoOff` | VideoOff |  |  | A chat or a topic with no videos to play. |
 | `SkipNext` | Next |  | PlayerIcons.SkipNext | Next episode. |
 | `SkipPrevious` | Previous |  | PlayerIcons.SkipPrevious | Previous episode. |
-| `Repeat` | Repeat |  | TmIcons.Repeat | A-B repeat. |
-| `Episodes` | ListVideo |  | TmIcons.Episodes | The season's episodes. |
+| `Repeat` | Repeat |  | DoghiIcons.Repeat | A-B repeat. |
+| `Episodes` | ListVideo |  | DoghiIcons.Episodes | The season's episodes. |
 | `Subtitles` | Subtitle |  | PlayerIcons.Subtitles | Subtitles. |
 | `Audio` | Headphones |  | PlayerIcons.Audio | Audio track. |
 | `VolumeUp` | VolumeHigh |  | PlayerIcons.VolumeUp | Volume. |
@@ -147,7 +147,7 @@ shows through in the background. They are listed under Selected twins below.
 | `JumpBackRing` | GoBackward10Sec |  | a drawn arc | The jump back beside play, its figure drawn in the ring. |
 | `JumpForwardRing` | GoForward10Sec |  | a drawn arc | The jump forward beside play, its figure drawn in the ring. |
 
-## Selected twins: `TmIcons.selectedOf`
+## Selected twins: `DoghiIcons.selectedOf`
 
 | Outline | Hugeicons | Cut out of the fill |
 | --- | --- | --- |

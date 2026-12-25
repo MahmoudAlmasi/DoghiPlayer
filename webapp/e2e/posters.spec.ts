@@ -99,7 +99,7 @@ test('TMDB down or throttled: the thumbnail stays, and the page stops asking for
     await expect(page.locator('.card')).toHaveCount(1)
     await page.waitForTimeout(500)
     // A failure is never kept.
-    expect(await page.evaluate(async () => (await (await caches.open('tmplayer-posters')).keys()).length)).toBe(0)
+    expect(await page.evaluate(async () => (await (await caches.open('doghiplayer-posters')).keys()).length)).toBe(0)
 })
 
 test('the Settings switch turns lookups off at once, and stays off after a reload', async ({ page }) => {

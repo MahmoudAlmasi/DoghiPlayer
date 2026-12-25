@@ -49,7 +49,7 @@ function pick(all: Record<string, unknown>, missing: (entry: string) => void): R
 function pageStrings(): Plugin {
     const id = 'virtual:strings'
     return {
-        name: 'tmplayer-page-strings',
+        name: 'doghiplayer-page-strings',
         resolveId: (source) => (source === id ? `\0${id}` : null),
         load(source) {
             if (source !== `\0${id}`) return null
@@ -83,7 +83,7 @@ function pageCatalogs(): Plugin {
     }
     const fileOf = (tag: string, text: string) => `assets/strings-${tag}-${createHash('sha256').update(text).digest('hex').slice(0, 8)}.json`
     return {
-        name: 'tmplayer-page-catalogs',
+        name: 'doghiplayer-page-catalogs',
         configResolved: (config) => void (serving = config.command === 'serve'),
         resolveId: (source) => (source === id ? `\0${id}` : null),
         load(source) {
@@ -118,7 +118,7 @@ function pageCatalogs(): Plugin {
 function tooOldStrings(): Plugin {
     const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '&#39;')
     return {
-        name: 'tmplayer-too-old',
+        name: 'doghiplayer-too-old',
         transformIndexHtml(html) {
             const web = JSON.parse(readFileSync(CATALOG, 'utf8')).web
             return html
@@ -156,7 +156,7 @@ function hugeiconsPerIcon(): Plugin {
         return files.get(name)
     }
     return {
-        name: 'tmplayer-hugeicons-per-icon',
+        name: 'doghiplayer-hugeicons-per-icon',
         enforce: 'pre',
         transform(code, id) {
             if (id.includes('/node_modules/') || !/\.(tsx?|jsx?)(\?|$)/.test(id) || !code.includes('@hugeicons/core-free-icons')) return null
@@ -203,7 +203,7 @@ function tmdbProxy(): Plugin {
             )
         })
     return {
-        name: 'tmplayer-tmdb-proxy',
+        name: 'doghiplayer-tmdb-proxy',
         configureServer(server) {
             mount((path, fn) => void server.middlewares.use(path, fn))
         },
@@ -216,7 +216,7 @@ function tmdbProxy(): Plugin {
 /** A release build needs the app's own api_id: one without it could never sign in. */
 function needsApiId(): Plugin {
     return {
-        name: 'tmplayer-api-id',
+        name: 'doghiplayer-api-id',
         apply: 'build',
         buildStart() {
             if (!Number(secret('TG_API_ID')) || !secret('TG_API_HASH')) this.error('TG_API_ID and TG_API_HASH are missing: set them in the environment or local.properties.')
@@ -241,7 +241,7 @@ const NOT_IN_SHELL = /^mediabunny-(ac3|aac-encoder|dts)-|^player-|^hevc-|^subfon
 function offlineShell(): Plugin {
     let outDir = 'dist'
     return {
-        name: 'tmplayer-offline-shell',
+        name: 'doghiplayer-offline-shell',
         apply: 'build',
         configResolved: (config) => void (outDir = resolve(config.root, config.build.outDir)),
         closeBundle() {
@@ -272,7 +272,7 @@ function polyfills(): Promise<string> {
         build: {
             write: false,
             target: 'chrome68',
-            lib: { entry: fileURLToPath(new URL('./src/legacy.ts', import.meta.url)), formats: ['iife'], name: 'tmplayerPolyfills', fileName: 'polyfills' },
+            lib: { entry: fileURLToPath(new URL('./src/legacy.ts', import.meta.url)), formats: ['iife'], name: 'doghiplayerPolyfills', fileName: 'polyfills' },
         },
     }).then((out) => {
         const chunk = (Array.isArray(out) ? out[0] : (out as Rollup.RollupOutput)).output[0]
@@ -293,7 +293,7 @@ function tvLegacy(inWorker = false): Plugin {
     const OLD_CHECK = "try{new Function('class A{static{}}');ok=!!([].at&&window.structuredClone&&window.BigInt&&window.Worker&&Promise.allSettled)}catch(e){}"
     let file = ''
     return {
-        name: 'tmplayer-tv-legacy',
+        name: 'doghiplayer-tv-legacy',
         enforce: 'pre',
         async buildStart() {
             const code = await polyfills()
@@ -317,7 +317,7 @@ function tvLegacy(inWorker = false): Plugin {
         async generateBundle(_, bundle) {
             if (!inWorker) return
             const wasmOpt = join(dirname(fileURLToPath(import.meta.resolve('binaryen'))), 'bin', 'wasm-opt')
-            const tmp = mkdtempSync(join(tmpdir(), 'tmplayer-wasm-'))
+            const tmp = mkdtempSync(join(tmpdir(), 'doghiplayer-wasm-'))
             try {
                 for (const out of Object.values(bundle)) {
                     if (out.type !== 'asset' || !/^assets\/mtcute-[\w-]+\.wasm$/.test(out.fileName) || out.fileName.startsWith('assets/mtcute-simd-')) continue
@@ -351,7 +351,7 @@ function tvLegacy(inWorker = false): Plugin {
 }
 
 /**
- * Where the TV build lives on web.tmplayer.org: functions/_middleware.ts answers a TV's page loads
+ * Where the TV build lives on doghi.somitv.workers.dev: functions/_middleware.ts answers a TV's page loads
  * with /tv/index.html, so its assets and licences sit there while its routes stay the site's own.
  * `TV_BASE=/` builds it for the root, as served from this computer for the LAN wrappers (tv/README.md).
  */
@@ -372,13 +372,13 @@ function appBuild(): string {
     return 'dev'
 }
 /**
- * The release number the compact version row shows ("v1.28.7"): TM_VERSION when the build is given
+ * The release number the compact version row shows ("v1.28.7"): DOGHI_VERSION when the build is given
  * one, a tag build's own name, else the newest `v*` tag of the checkout; '' when none is known and
  * the row says "web". Only digits are kept, so a branch name or a tag's suffix never reaches the page.
  */
 function appRelease(): string {
     const pick = (raw: string) => /^v?(\d{1,4}\.\d{1,4}(?:\.\d{1,4})?)(?![\d.])/.exec(raw.trim())?.[1] ?? ''
-    const given = pick(process.env.TM_VERSION ?? '') || pick(process.env.GITHUB_REF_TYPE === 'tag' ? (process.env.GITHUB_REF_NAME ?? '') : '')
+    const given = pick(process.env.DOGHI_VERSION ?? '') || pick(process.env.GITHUB_REF_TYPE === 'tag' ? (process.env.GITHUB_REF_NAME ?? '') : '')
     if (given) return given
     try {
         const tag = execFileSync('git', ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'], { cwd: dirname(fileURLToPath(import.meta.url)), stdio: ['ignore', 'pipe', 'ignore'] }).toString()

@@ -97,7 +97,7 @@ function selectors(rule: Node): string[] {
 
 export function legacyCss() {
     return {
-        postcssPlugin: 'tmplayer-legacy-css',
+        postcssPlugin: 'doghiplayer-legacy-css',
         Once(root: Node, { postcss }: { postcss: Node }) {
             // Which selectors are flex boxes, and which way, from every rule in this file.
             const flex = new Map<string, 'row' | 'column'>()

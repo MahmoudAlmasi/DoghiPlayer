@@ -1,4 +1,4 @@
-Noto Sans fonts TMPlayer bundles for subtitles in a script the system has no font for:
+Noto Sans fonts DoghiPlayer bundles for subtitles in a script the system has no font for:
 
 Noto Sans Arabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 Noto Sans Armenian: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/armenian)

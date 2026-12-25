@@ -1,8 +1,8 @@
--- Cloudflare D1 schema for TMPlayer's global Workers AI filename resolution cache (/tmdb/resolve).
+-- Cloudflare D1 schema for DoghiPlayer's global Workers AI filename resolution cache (/tmdb/resolve).
 -- Setup:
---   npx wrangler d1 create tmplayer-resolve-cache
---   npx wrangler d1 execute tmplayer-resolve-cache --remote --file=webapp/tmdb/schema.sql
--- Bind on Cloudflare Pages project `tmplayer-webapp` as D1 binding `RESOLVE_DB` (alongside Workers AI binding `AI`).
+--   npx wrangler d1 create doghiplayer-resolve-cache
+--   npx wrangler d1 execute doghiplayer-resolve-cache --remote --file=webapp/tmdb/schema.sql
+-- Bind on Cloudflare Pages project `doghiplayer-webapp` as D1 binding `RESOLVE_DB` (alongside Workers AI binding `AI`).
 -- Note: webapp/tmdb/resolve.ts also runs `CREATE TABLE IF NOT EXISTS` once per isolate so a fresh D1 binding works immediately.
 
 CREATE TABLE IF NOT EXISTS resolve_cache (

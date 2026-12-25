@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Debug only: the names and chats dumps (com.tmplayer.dev.NameDumpReceiver and ChatDumpReceiver,
+  Debug only: the names and chats dumps (com.doghiplayer.dev.NameDumpReceiver and ChatDumpReceiver,
   compiled from src/dev into the debug and preview builds alone). The preview build's manifest holds the
   same entries. Exported so adb can reach them, and guarded by DUMP, which the adb shell holds and no ordinary app does.
   See docs/BUILDING.md, "Names dump" and "Chats dump".
@@ -8,47 +8,47 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <receiver
-            android:name="com.tmplayer.dev.NameDumpReceiver"
+            android:name="com.doghiplayer.dev.NameDumpReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP">
             <intent-filter>
-                <action android:name="com.tmplayer.DUMP_NAMES" />
+                <action android:name="com.doghiplayer.DUMP_NAMES" />
             </intent-filter>
         </receiver>
-        <!-- The frame profiler's summary per screen (scripts/perf/profile_screens.py). -->
+        <!-- The frame profiler's summary per screen. -->
         <receiver
-            android:name="com.tmplayer.dev.PerfDumpReceiver"
+            android:name="com.doghiplayer.dev.PerfDumpReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP">
             <intent-filter>
-                <action android:name="com.tmplayer.DUMP_PERF" />
+                <action android:name="com.doghiplayer.DUMP_PERF" />
             </intent-filter>
         </receiver>
         <receiver
-            android:name="com.tmplayer.dev.ChatDumpReceiver"
+            android:name="com.doghiplayer.dev.ChatDumpReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP">
             <intent-filter>
-                <action android:name="com.tmplayer.DUMP_CHATS" />
+                <action android:name="com.doghiplayer.DUMP_CHATS" />
             </intent-filter>
         </receiver>
         <!-- Hands the chats dump in the internal folder to adb, read only (run-as is refused on some ROMs). -->
         <provider
-            android:name="com.tmplayer.dev.ChatDumpProvider"
+            android:name="com.doghiplayer.dev.ChatDumpProvider"
             android:authorities="${applicationId}.chatdump"
             android:exported="true"
             android:readPermission="android.permission.DUMP"
             android:writePermission="android.permission.DUMP" />
         <!-- Holds the dumps in the foreground so the process is not frozen; only the receivers start it. -->
         <service
-            android:name="com.tmplayer.dev.DumpService"
+            android:name="com.doghiplayer.dev.DumpService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-        <!-- "TMPlayer metrics": the profiler's numbers on the device itself (docs/BUILDING.md). -->
+        <!-- "DoghiPlayer metrics": the profiler's numbers on the device itself. -->
         <activity
-            android:name="com.tmplayer.dev.MetricsActivity"
+            android:name="com.doghiplayer.dev.MetricsActivity"
             android:exported="true"
-            android:label="TMPlayer metrics"
+            android:label="DoghiPlayer metrics"
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.metrics"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
@@ -59,7 +59,7 @@
             </intent-filter>
         </activity>
         <!-- getLaunchIntentForPackage asks for INFO first: notification taps still open the app, not the metrics. -->
-        <activity android:name="com.tmplayer.MainActivity">
+        <activity android:name="com.doghiplayer.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.INFO" />

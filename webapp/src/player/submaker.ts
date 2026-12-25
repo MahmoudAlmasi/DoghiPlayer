@@ -173,7 +173,7 @@ export function lastCueEndMs(srt: unknown): number {
 
 // ---- consent for a translation ---------------------------------------------------------------
 
-const CONSENT_KEY = 'tmplayer-submaker-consent'
+const CONSENT_KEY = 'doghiplayer-submaker-consent'
 
 /** The few calls of storage the consent needs. */
 export type Memory = Pick<Storage, 'getItem' | 'setItem'>

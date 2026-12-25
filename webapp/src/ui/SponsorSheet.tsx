@@ -19,8 +19,8 @@ import { ClayArt } from './ClayArt'
 import * as R from './sponsorRules'
 import { openUpi, UPI_LINK } from './UpiDialog'
 
-export const BMC_URL = 'https://buymeacoffee.com/nevil.dev'
-export const GITHUB_SPONSORS_URL = 'https://github.com/sponsors/dracu-lah'
+export const BMC_URL = 'https://github.com/MahmoudAlmasi/DoghiPlayer'
+export const GITHUB_SPONSORS_URL = 'https://github.com/MahmoudAlmasi/DoghiPlayer'
 
 type View = 'ask' | 'ways' | 'upi' | 'return' | 'thanks'
 

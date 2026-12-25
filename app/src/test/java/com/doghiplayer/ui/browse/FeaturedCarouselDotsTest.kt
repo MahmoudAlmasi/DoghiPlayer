@@ -1,0 +1,310 @@
+package com.doghiplayer.ui.browse
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.down
+import androidx.compose.ui.test.up
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.doghiplayer.data.FeaturedPick
+import com.doghiplayer.data.FormFactor
+import com.doghiplayer.data.MediaItem
+import com.doghiplayer.data.ShelfEntry
+import com.doghiplayer.ui.DrainMainLooperRule
+import com.doghiplayer.ui.theme.Motion
+import com.doghiplayer.ui.theme.DoghiPlayerTheme
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The phone's carousel shows the page up's dot filling with the dwell (T3.9), and none where nothing runs. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-port-night-xhdpi")
+class FeaturedCarouselDotsTest {
+
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    @get:Rule
+    val drain = DrainMainLooperRule()
+
+    @After
+    fun tearDown() {
+        FormFactor.override(false)
+        Motion.reduced = false
+    }
+
+    private fun clip(id: Long, name: String) = MediaItem(
+        chatId = 7, messageId = id, fileId = 0, title = name, sizeBytes = 100L * 1024 * 1024,
+        durationSec = 5400, mimeType = "video/mp4", thumbnailFileId = 0, miniThumbnail = null,
+        date = 1_780_000_000 - id.toInt(), fileName = name,
+    )
+
+    private val picks = listOf("First.Clip.2019.mp4", "Second.Clip.2020.mp4", "Third.Clip.2021.mp4")
+        .mapIndexed { at, n -> FeaturedPick(ShelfEntry.File(clip(10L + at, n))) }
+
+    private fun fills() = rule.onAllNodesWithTag(DOT_FILL_TAG, useUnmergedTree = true).fetchSemanticsNodes().size
+
+    @Test
+    fun `the page up has a dot that fills while the carousel runs`() {
+        var shown by mutableStateOf(true)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            DoghiPlayerTheme {
+                if (shown) {
+                    Box(Modifier.size(411.dp, 500.dp)) {
+                        FeaturedCarousel(
+                            picks = picks, height = 500.dp, under = 24.dp, start = 16.dp, end = 16.dp,
+                            watch = SeriesWatch(point = { null }, finished = { false }),
+                            chatTitle = { "Weekend Films" }, active = true, onPlay = { _, _ -> }, onDetails = {},
+                        )
+                    }
+                }
+            }
+        }
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        assertEquals(1, fills())
+        shown = false
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `the dot is whole when the carousel is not active`() {
+        rule.setContent {
+            DoghiPlayerTheme {
+                Box(Modifier.size(411.dp, 500.dp)) {
+                    FeaturedCarousel(
+                        picks = picks, height = 500.dp, under = 24.dp, start = 16.dp, end = 16.dp,
+                        watch = SeriesWatch(point = { null }, finished = { false }),
+                        chatTitle = { "Weekend Films" }, active = false, onPlay = { _, _ -> }, onDetails = {},
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(0, fills())
+    }
+
+    @Test
+    fun `a finger held on the carousel freezes the dot fill and the clock carries on from it`() {
+        var shown by mutableStateOf(true)
+        rule.mainClock.autoAdvance = false
+        try {
+            rule.setContent {
+                DoghiPlayerTheme {
+                    if (shown) {
+                        Box(Modifier.size(411.dp, 500.dp).testTag("carouselBox")) {
+                            FeaturedCarousel(
+                                picks = picks, height = 500.dp, under = 24.dp, start = 16.dp, end = 16.dp,
+                                watch = SeriesWatch(point = { null }, finished = { false }),
+                                chatTitle = { "Weekend Films" }, active = true, onPlay = { _, _ -> }, onDetails = {},
+                            )
+                        }
+                    }
+                }
+            }
+            fun width() = rule.onNodeWithTag(DOT_FILL_TAG, useUnmergedTree = true).fetchSemanticsNode().config[DotFillFraction].invoke()
+            rule.mainClock.advanceTimeBy(Motion.HeroAdvanceMs / 4L)
+            val before = width()
+            assertTrue(before > 0f)
+            rule.onNodeWithTag("carouselBox").performTouchInput { down(Offset(center.x, 40f)) }
+            // The stop is noted on the frame after the press.
+            rule.mainClock.advanceTimeBy(48)
+            val held = width()
+            rule.mainClock.advanceTimeBy(Motion.HeroAdvanceMs / 4L)
+            // No jump to full on the press, and no drift while it is held.
+            assertEquals(before, held, 0.08f)
+            assertEquals(held, width(), 0.02f)
+            rule.onNodeWithTag("carouselBox").performTouchInput { up() }
+            rule.mainClock.advanceTimeByFrame()
+            assertEquals(held, width(), 0.08f)
+            rule.mainClock.advanceTimeBy(Motion.HeroAdvanceMs / 4L)
+            assertTrue(width() > held + 0.04f)
+        } finally {
+            shown = false
+            rule.mainClock.advanceTimeByFrame()
+            rule.mainClock.autoAdvance = true
+            rule.waitForIdle()
+        }
+    }
+
+    @Test
+    fun `the fill moves a pixel at a time, once a step`() {
+        var shown by mutableStateOf(true)
+        var pill = 0
+        rule.mainClock.autoAdvance = false
+        try {
+            rule.setContent {
+                pill = with(LocalDensity.current) { 24.dp.roundToPx() }
+                DoghiPlayerTheme {
+                    if (shown) {
+                        Box(Modifier.size(411.dp, 500.dp)) {
+                            FeaturedCarousel(
+                                picks = picks, height = 500.dp, under = 24.dp, start = 16.dp, end = 16.dp,
+                                watch = SeriesWatch(point = { null }, finished = { false }),
+                                chatTitle = { "Weekend Films" }, active = true, onPlay = { _, _ -> }, onDetails = {},
+                            )
+                        }
+                    }
+                }
+            }
+            rule.mainClock.advanceTimeByFrame()
+            // Read every frame of just under five seconds.
+            val seen = (1..300).map {
+                rule.mainClock.advanceTimeByFrame()
+                rule.onNodeWithTag(DOT_FILL_TAG, useUnmergedTree = true).fetchSemanticsNode().config[DotFillFraction].invoke()
+            }.distinct()
+            val step = heroDwellStepMs(pill)
+            assertTrue("${seen.size} values at a step of $step ms", seen.size in (4_700 / step).toInt()..(4_900 / step + 2).toInt())
+            seen.zipWithNext { a, b -> assertTrue("jumped ${(b - a) * pill} px", (b - a) * pill <= 1.001f) }
+        } finally {
+            shown = false
+            rule.mainClock.advanceTimeByFrame()
+            rule.mainClock.autoAdvance = true
+            rule.waitForIdle()
+        }
+    }
+
+    @Test
+    fun `a hold between two ticks resumes exactly where it stopped, however often`() {
+        var shown by mutableStateOf(true)
+        rule.mainClock.autoAdvance = false
+        try {
+            rule.setContent {
+                DoghiPlayerTheme {
+                    if (shown) {
+                        Box(Modifier.size(411.dp, 500.dp).testTag("carouselBox")) {
+                            FeaturedCarousel(
+                                picks = picks, height = 500.dp, under = 24.dp, start = 16.dp, end = 16.dp,
+                                watch = SeriesWatch(point = { null }, finished = { false }),
+                                chatTitle = { "Weekend Films" }, active = true, onPlay = { _, _ -> }, onDetails = {},
+                            )
+                        }
+                    }
+                }
+            }
+            fun fill() = rule.onNodeWithTag(DOT_FILL_TAG, useUnmergedTree = true).fetchSemanticsNode().config[DotFillFraction].invoke()
+            fun touch(ms: Long) {
+                rule.onNodeWithTag("carouselBox").performTouchInput { down(Offset(center.x, 40f)) }
+                rule.mainClock.advanceTimeBy(ms)
+                rule.onNodeWithTag("carouselBox").performTouchInput { up() }
+            }
+            // Ten runs of 400 ms, each shorter than a tick, with a hold after each.
+            repeat(10) {
+                rule.mainClock.advanceTimeBy(400)
+                touch(160)
+            }
+            assertEquals(4000f / Motion.HeroAdvanceMs, fill(), 0.06f)
+            rule.onNodeWithTag("carouselBox").performTouchInput { down(Offset(center.x, 40f)) }
+            rule.mainClock.advanceTimeBy(64)
+            val held = fill()
+            rule.mainClock.advanceTimeBy(2000)
+            assertEquals(held, fill(), 0f)
+        } finally {
+            shown = false
+            rule.mainClock.advanceTimeByFrame()
+            rule.mainClock.autoAdvance = true
+            rule.waitForIdle()
+        }
+    }
+
+    @Test
+    fun `in right to left the active dot fills from its right edge`() {
+        var shown by mutableStateOf(true)
+        rule.mainClock.autoAdvance = false
+        try {
+            rule.setContent {
+                DoghiPlayerTheme {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        if (shown) {
+                            Box(Modifier.size(411.dp, 500.dp)) {
+                                FeaturedCarousel(
+                                    picks = picks, height = 500.dp, under = 24.dp, start = 16.dp, end = 16.dp,
+                                    watch = SeriesWatch(point = { null }, finished = { false }),
+                                    chatTitle = { "Weekend Films" }, active = true, onPlay = { _, _ -> }, onDetails = {},
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            rule.mainClock.advanceTimeBy(Motion.HeroAdvanceMs / 4L)
+            val quarter = rule.onNodeWithTag(DOT_FILL_TAG, useUnmergedTree = true).fetchSemanticsNode().config[DotFillFraction].invoke()
+            rule.mainClock.advanceTimeBy(Motion.HeroAdvanceMs / 4L)
+            val half = rule.onNodeWithTag(DOT_FILL_TAG, useUnmergedTree = true).fetchSemanticsNode().config[DotFillFraction].invoke()
+            assertTrue(quarter > 0f)
+            assertTrue(half > quarter)
+        } finally {
+            shown = false
+            rule.mainClock.advanceTimeByFrame()
+            rule.mainClock.autoAdvance = true
+            rule.waitForIdle()
+        }
+    }
+
+    @Test
+    fun `a single slide renders no fill and no page dots`() {
+        var shown by mutableStateOf(true)
+        var single by mutableStateOf(false)
+        rule.mainClock.autoAdvance = false
+        try {
+            rule.setContent {
+                DoghiPlayerTheme {
+                    if (shown) {
+                        Box(Modifier.size(411.dp, 500.dp)) {
+                            FeaturedCarousel(
+                                picks = if (single) picks.take(1) else picks,
+                                height = 500.dp, under = 24.dp, start = 16.dp, end = 16.dp,
+                                watch = SeriesWatch(point = { null }, finished = { false }),
+                                chatTitle = { "Weekend Films" }, active = true, onPlay = { _, _ -> }, onDetails = {},
+                            )
+                        }
+                    }
+                }
+            }
+            rule.mainClock.advanceTimeByFrame()
+            rule.mainClock.advanceTimeByFrame()
+            assertEquals(1, fills())
+            val withDotsPlayBottom = rule.onNodeWithText("Play").getUnclippedBoundsInRoot().bottom
+
+            single = true
+            rule.mainClock.advanceTimeByFrame()
+            rule.mainClock.advanceTimeByFrame()
+            val singlePlayBottom = rule.onNodeWithText("Play").getUnclippedBoundsInRoot().bottom
+            assertEquals(0, fills())
+            assertEquals(496f, singlePlayBottom.value, 1f)
+            assertEquals(22f, (singlePlayBottom - withDotsPlayBottom).value, 1f)
+        } finally {
+            shown = false
+            rule.mainClock.advanceTimeByFrame()
+            rule.mainClock.autoAdvance = true
+            rule.waitForIdle()
+        }
+    }
+}

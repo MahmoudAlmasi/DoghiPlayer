@@ -35,7 +35,7 @@
 
 /*
  * The app's look (ui/.../theme/Palette.kt): the Material schemes' roles by the jobs Tone.kt gives
- * them, Corner's five radii, TmTouchTypography's sizes. Dark, Light and Black (Dark on true black),
+ * them, Corner's five radii, DoghiTouchTypography's sizes. Dark, Light and Black (Dark on true black),
  * and System following the device. Keep these in step with Palette.kt.
  */
 :root {
@@ -218,7 +218,7 @@
   --shadow: 0 6px 20px rgba(0, 0, 0, .14);
   color-scheme: light;
 }
-/* TmSchemes.Black: Dark with the ground at true black and the surfaces stepped up from it. */
+/* DoghiSchemes.Black: Dark with the ground at true black and the surfaces stepped up from it. */
 :root[data-theme="black"] {
   --bg: #000;
   --surface: #0b0c0d;
@@ -327,7 +327,7 @@ html[data-motion="reduce"] .search-skeleton i { animation: none; }
 }
 .crash-card > div { display: flex; gap: 16px; align-items: center; }
 
-/* Type: TmTouchTypography */
+/* Type: DoghiTouchTypography */
 .page-title { font-size: 1.75rem; line-height: 2.25rem; font-weight: 400; margin: 8px 0 16px; }
 .row-title { font-size: 1.375rem; line-height: 1.75rem; font-weight: 400; margin: 8px 0 12px; }
 
@@ -632,7 +632,7 @@ dialog.lock-cover::backdrop { background: var(--bg); }
   .card:hover .card-facts, .card:focus-visible .card-facts { color: var(--fg); }
 }
 
-/* Settings, Posters: TMDB's logo with its notice, smaller than TMPlayer's own mark. */
+/* Settings, Posters: TMDB's logo with its notice, smaller than DoghiPlayer's own mark. */
 .tmdb-credit { align-self: start; display: inline-flex; padding: 4px 0; }
 
 /* Chats: the app's list rows, a 56 picture and the name in body large. */
@@ -1469,7 +1469,7 @@ button.tonal:active { transform: scale(.96); }
 .you-who { display: flex; flex-direction: column; min-width: 0; }
 .you-who strong { font-size: 1rem; line-height: 1.375rem; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .you-who span { font-size: 0.875rem; line-height: 1.25rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The compact version (WP-104): the TMPlayer icon and "v1.28.7", quiet, 44 px to press, a press opens About; a waiting update is a chip beside it. */
+/* The compact version (WP-104): the DoghiPlayer icon and "v1.28.7", quiet, 44 px to press, a press opens About; a waiting update is a chip beside it. */
 .you-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 6px; }
 .you-foot .you-version { flex: 0 1 auto; width: auto; margin: 0; padding-inline: 14px; justify-content: center; }
 .you-row.you-version { height: auto; min-height: 44px; padding-block: 6px; gap: 8px; justify-content: center; color: var(--muted); font-size: 0.8125rem; line-height: 1.125rem; text-decoration: none; }

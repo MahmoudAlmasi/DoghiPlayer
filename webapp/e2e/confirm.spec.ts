@@ -162,7 +162,7 @@ test('Sync file: Replace and Turn off and delete ask first; Escape and Cancel ke
         (await (await page.request.post(`/__e2e/cloud?key=${key}&op=${op}`, { data: body })).json()) as { id: number; bytes: string }[]
     // A file in Saved Messages that this version cannot read: sync says so and offers Replace.
     const garbage = Buffer.from('not a sync file').toString('base64')
-    await cloud('put', { date: Date.now(), text: '#TMPlayerSyncFile\n', fileName: 'tmplayer-sync.json.gz', bytes: garbage })
+    await cloud('put', { date: Date.now(), text: '#DoghiPlayerSyncFile\n', fileName: 'doghiplayer-sync.json.gz', bytes: garbage })
     await page.goto('/settings/privacy')
     const sw = page.getByRole('switch', { name: /^Sync across my devices/ })
     await sw.click()
@@ -202,8 +202,8 @@ async function tv(page: Page) {
     await page.evaluate(
         () =>
             new Promise<void>((resolve, reject) => {
-                localStorage.setItem('tmplayer-layout', 'tv')
-                const open = indexedDB.open('tmplayer-app')
+                localStorage.setItem('doghiplayer-layout', 'tv')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {

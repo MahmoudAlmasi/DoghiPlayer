@@ -8,8 +8,8 @@ import { fakeCase, isPhoneProject, openCard, openClips, playsPast } from './help
 import { makePin, type Pin } from '../src/ui/accountBook'
 import { shotsDir } from './shots'
 
-const BOOK = 'tmplayer-accounts'
-/** The picker in each form, for a look by eye (design/web-profiles). */
+const BOOK = 'doghiplayer-accounts'
+/** The picker in each form, for a look by eye. */
 const SHOTS = shotsDir('web-profiles')
 async function shot(page: Page, info: TestInfo, name: string) {
     mkdirSync(SHOTS, { recursive: true })
@@ -28,7 +28,7 @@ const storedKeys = (page: Page) =>
     page.evaluate(
         () =>
             new Promise<string[]>((resolve) => {
-                const open = indexedDB.open('tmplayer-app')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onsuccess = () => {
                     const req = open.result.transaction('kv').objectStore('kv').getAllKeys()
@@ -46,9 +46,9 @@ async function twoProfiles(page: Page, extra: { layout?: string; attention?: boo
     await page.evaluate(
         ({ book, layout, attention, corrupt }) =>
             new Promise<void>((resolve) => {
-                localStorage.setItem('tmplayer-accounts', JSON.stringify(book))
-                if (layout) localStorage.setItem('tmplayer-layout', layout)
-                const app = indexedDB.open('tmplayer-app')
+                localStorage.setItem('doghiplayer-accounts', JSON.stringify(book))
+                if (layout) localStorage.setItem('doghiplayer-layout', layout)
+                const app = indexedDB.open('doghiplayer-app')
                 app.onupgradeneeded = () => app.result.createObjectStore('kv')
                 app.onsuccess = () => {
                     const tx = app.result.transaction('kv', 'readwrite')
@@ -59,7 +59,7 @@ async function twoProfiles(page: Page, extra: { layout?: string; attention?: boo
                         app.result.close()
                         if (attention) return resolve()
                         // The second profile's Telegram session, where the fake keeps it.
-                        const tg = indexedDB.open('tmplayer-abc123', 1)
+                        const tg = indexedDB.open('doghiplayer-abc123', 1)
                         tg.onupgradeneeded = () => tg.result.createObjectStore('fake')
                         tg.onsuccess = () => {
                             const t2 = tg.result.transaction('fake', 'readwrite')
@@ -245,19 +245,19 @@ test('two tabs never run one profile; two profiles run in two tabs', async ({ pa
     await second.goto('/')
     await tile(second, /^Robin Test/).click()
     await expect(second.locator('main.page')).toBeVisible()
-    await expect(second.getByRole('alertdialog', { name: 'TMPlayer is open in another tab' })).toHaveCount(0)
-    await expect(page.getByRole('alertdialog', { name: 'TMPlayer is open in another tab' })).toHaveCount(0)
+    await expect(second.getByRole('alertdialog', { name: 'DoghiPlayer is open in another tab' })).toHaveCount(0)
+    await expect(page.getByRole('alertdialog', { name: 'DoghiPlayer is open in another tab' })).toHaveCount(0)
 
     // A third on the first tab's profile waits, and Use it here takes it over.
     const third = await context.newPage()
     await third.goto('/')
     await tile(third, /^Dana Test/).click()
-    await expect(third.getByRole('alertdialog', { name: 'TMPlayer is open in another tab' })).toBeVisible()
+    await expect(third.getByRole('alertdialog', { name: 'DoghiPlayer is open in another tab' })).toBeVisible()
     await third.getByRole('button', { name: 'Use it here' }).click()
     await expect(third.locator('main.page')).toBeVisible()
-    await expect(page.getByRole('alertdialog', { name: 'TMPlayer is open in another tab' })).toBeVisible()
+    await expect(page.getByRole('alertdialog', { name: 'DoghiPlayer is open in another tab' })).toBeVisible()
     // The second tab, on its own profile, was never asked.
-    await expect(second.getByRole('alertdialog', { name: 'TMPlayer is open in another tab' })).toHaveCount(0)
+    await expect(second.getByRole('alertdialog', { name: 'DoghiPlayer is open in another tab' })).toHaveCount(0)
     await second.close()
     await third.close()
 })
@@ -344,7 +344,7 @@ test('the TV: the picker is a focus group for the remote', async ({ page }, info
 async function watchPendingScreens(page: Page) {
     await page.addInitScript(() => {
         // Only a page that starts with the sign out pending is the signed out profile's own.
-        if (!sessionStorage.getItem('tmplayer-accounts-pending')) return
+        if (!sessionStorage.getItem('doghiplayer-accounts-pending')) return
         const check = () => {
             if (document.querySelector('main.page, .profiles')) sessionStorage.setItem('e2e-pending-screen', '1')
         }
@@ -371,7 +371,7 @@ test('signing out a locked profile asks its PIN, and none of its screens ever op
     await reloads(page, () => page.getByRole('dialog', { name: 'Sign out of Robin Test?' }).getByRole('button', { name: 'Sign out', exact: true }).click())
     await expect(page.getByText('Signed out of that profile')).toBeVisible({ timeout: 15_000 })
     expect((await readBook(page))!.profiles.map((p) => p.id)).toEqual(['main'])
-    expect(await page.evaluate(() => [sessionStorage.getItem('e2e-pending-screen'), sessionStorage.getItem('tmplayer-tab-profile'), sessionStorage.getItem('tmplayer-accounts-pending')])).toEqual([null, 'main', null])
+    expect(await page.evaluate(() => [sessionStorage.getItem('e2e-pending-screen'), sessionStorage.getItem('doghiplayer-tab-profile'), sessionStorage.getItem('doghiplayer-accounts-pending')])).toEqual([null, 'main', null])
 })
 
 test('cancel on a new account goes back to the picker when the profile it came from has a PIN', async ({ page }) => {
@@ -450,7 +450,7 @@ test('a minute hidden locks a PIN profile again', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Close profiles' })).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(picker(page)).toBeVisible()
-    expect(await page.evaluate(() => sessionStorage.getItem('tmplayer-tab-unlocked'))).toBeNull()
+    expect(await page.evaluate(() => sessionStorage.getItem('doghiplayer-tab-unlocked'))).toBeNull()
     await tile(page, /^Dana Test/).click()
     await page.keyboard.type('1111')
     await expect(picker(page)).toHaveCount(0)
@@ -471,10 +471,10 @@ async function danaUnlocked(page: Page) {
     const dana = await makePin('1111', globalThis.crypto, 2000)
     await twoProfiles(page, { pins: { main: dana } })
     await page.evaluate(() => {
-        sessionStorage.setItem('tmplayer-tab-profile', 'main')
+        sessionStorage.setItem('doghiplayer-tab-profile', 'main')
         // As this tab's own page leaves it when it starts the next one on Dana: the unlock and its handoff.
-        sessionStorage.setItem('tmplayer-tab-unlocked', JSON.stringify({ id: 'main', at: Date.now(), token: 'e2etoken0001' }))
-        sessionStorage.setItem('tmplayer-unlock-handoff', 'e2etoken0001')
+        sessionStorage.setItem('doghiplayer-tab-unlocked', JSON.stringify({ id: 'main', at: Date.now(), token: 'e2etoken0001' }))
+        sessionStorage.setItem('doghiplayer-unlock-handoff', 'e2etoken0001')
     })
 }
 
@@ -512,7 +512,7 @@ test('a place saved as the page closes after a sign out of it lands nowhere', as
     await page.getByRole('dialog', { name: 'Dana Test' }).getByRole('button', { name: 'Sign out of this profile' }).click()
     await reloads(page, () => page.getByRole('dialog', { name: 'Sign out of Dana Test?' }).getByRole('button', { name: 'Sign out', exact: true }).click())
     await expect(page.getByText('Signed out of that profile')).toBeVisible({ timeout: 15_000 })
-    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('tmplayer-last-position')))).toEqual([])
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('doghiplayer-last-position')))).toEqual([])
 })
 
 test('a PIN entered for a Remove all that was cancelled is asked again', async ({ page }) => {
@@ -542,7 +542,7 @@ test('a copied unlock (a duplicated tab, a session restored later) has run out; 
     await expect(page.locator('main.page')).toBeVisible()
     await expect(picker(page)).toHaveCount(0)
     // The same unlock, two minutes old, as a restored session carries it: the picker and the PIN.
-    await page.evaluate(() => sessionStorage.setItem('tmplayer-tab-unlocked', JSON.stringify({ id: 'main', at: Date.now() - 120_000 })))
+    await page.evaluate(() => sessionStorage.setItem('doghiplayer-tab-unlocked', JSON.stringify({ id: 'main', at: Date.now() - 120_000 })))
     await page.reload()
     await expect(picker(page)).toBeVisible()
     await expect(page.locator('main.page')).toHaveCount(0)
@@ -611,7 +611,7 @@ test('on the picker at launch, a profile whose session cannot be read is removed
     await expect(page.getByText('Profile removed')).toBeVisible({ timeout: 15_000 })
     expect((await readBook(page))!.profiles.map((p) => p.id)).toEqual(['main'])
     expect((await storedKeys(page)).filter((k) => k.startsWith('@'))).toEqual([])
-    expect(await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).includes('tmplayer-abc123'))).toBe(false)
+    expect(await page.evaluate(async () => (await indexedDB.databases()).map((d) => d.name).includes('doghiplayer-abc123'))).toBe(false)
 })
 
 test('on the picker at launch, Sign in again on an unreadable session opens its sign in, its lists kept', async ({ page }) => {
@@ -752,7 +752,7 @@ test('locked under a playing video: no key plays, opens or skips it, and nothing
     await tile(page, /^Dana Test/).click()
     await page.keyboard.type('1111')
     await expect(picker(page)).toHaveCount(0)
-    expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('tmplayer-last-position')))).toBe(true)
+    expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('doghiplayer-last-position')))).toBe(true)
 })
 
 test('Remove all checks again right before wiping: a tab opened while its question was up stops it', async ({ page, context }) => {

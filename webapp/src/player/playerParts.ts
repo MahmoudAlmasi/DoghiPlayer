@@ -39,7 +39,7 @@ export const timing =
         : () => {}
 
 /** Only one tab plays at a time: a tab that starts playing tells the others, which pause. */
-export const tabs = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tmplayer-player') : null
+export const tabs = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('doghiplayer-player') : null
 
 /** Telegram's copies this browser can play: H.264 always, AV1 where it decodes it. */
 export function playableCopies(copies: VideoCopy[]): VideoCopy[] {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Host test of the decoders tm3 added to the media3ext AAR (C1), with no device or emulator: for
+# Host test of the decoders doghi3 added to the media3ext AAR (C1), with no device or emulator: for
 # each decoder a short clip is made by the host's own ffmpeg, decoded by codectest.cpp the way the
 # AAR's JNI glue sets a decoder up (same FFmpeg 9.0.1 as the AAR, built by build-host-ffmpeg.sh
 # with the patch's own decoder list, and the same ffcodecparams.h), and the md5 of what came out
@@ -175,7 +175,7 @@ audio pcm_f64be pcm_f64be mov 44100 2
 echo
 echo "passed $passed, failed $failed"
 [ -n "$skipped" ] && echo "skipped:$skipped"
-list=$(awk '/^\+ENABLED_DECODERS="/{f=1} f{print} f && /"$/{exit}' "$root/scripts/media3ext/tmplayer-decoders.patch" \
+list=$(awk '/^\+ENABLED_DECODERS="/{f=1} f{print} f && /"$/{exit}' "$root/scripts/media3ext/doghiplayer-decoders.patch" \
   | sed 's/^+//; s/^ENABLED_DECODERS="//; s/"$//')
 untested=""
 for d in $list; do

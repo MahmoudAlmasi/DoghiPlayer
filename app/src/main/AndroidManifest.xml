@@ -32,7 +32,7 @@
       source" switch has to be on first. Android always asks the viewer to confirm. It is taken out
       of the F-Droid build (src/fdroid).
 
-      UPDATE_PACKAGES_WITHOUT_USER_ACTION, which let Android 12 and later install TMPlayer's own
+      UPDATE_PACKAGES_WITHOUT_USER_ACTION, which let Android 12 and later install DoghiPlayer's own
       update without asking (SelfInstaller, HX5), is not declared since 1.28.3: next to
       REQUEST_INSTALL_PACKAGES it made Play Protect call the sideloaded APK harmful. Declaring it
       again turns the silent update back on; SelfInstaller.silentAllowed checks for it.
@@ -53,7 +53,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!--
       Casting to a TV by DLNA (HX40): the Wi-Fi chip passes the multicast replies to the search for
-      TVs only while an app holds this lock, and TMPlayer holds it only while the cast picker is
+      TVs only while an app holds this lock, and DoghiPlayer holds it only while the cast picker is
       open. An install time permission, no prompt. The cast itself is kept going with the screen
       off by CastKeepAliveService (the media playback type above) and a Wi-Fi lock.
     -->
@@ -123,7 +123,7 @@
         android:localeConfig="@xml/locales_config"
         android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.TMPlayer">
+        android:theme="@style/Theme.DoghiPlayer">
 
         <!--
           Sentry ships a ContentProvider that starts the SDK before Application.onCreate, which is
@@ -142,11 +142,11 @@
         -->
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="com.tmplayer.cast.CastOptionsProvider" />
+            android:value="com.doghiplayer.cast.CastOptionsProvider" />
 
         <activity
             android:name=".MainActivity"
-            android:theme="@style/Theme.TMPlayer.Starting"
+            android:theme="@style/Theme.DoghiPlayer.Starting"
             android:configChanges="locale|layoutDirection|screenSize|smallestScreenSize|screenLayout|orientation|uiMode"
             android:exported="true"
             android:launchMode="singleTask"
@@ -163,7 +163,7 @@
             <!--
               Telegram links (CP79), offered in the chooser beside Telegram itself and never the
               default handler: autoVerify is off and t.me's own site does not name this app, so
-              Android asks which app opens a link, and picking TMPlayer plays that post's video.
+              Android asks which app opens a link, and picking DoghiPlayer plays that post's video.
             -->
             <intent-filter android:autoVerify="false">
                 <action android:name="android.intent.action.VIEW" />
@@ -184,10 +184,10 @@
                 <data android:scheme="tg" android:host="join" />
             </intent-filter>
             <!--
-              A link shared to TMPlayer from a browser, Telegram or a notes app (WP-42): handed to the
-              link flow, which opens a post's video or an invite. This puts TMPlayer in every text
+              A link shared to DoghiPlayer from a browser, Telegram or a notes app (WP-42): handed to the
+              link flow, which opens a post's video or an invite. This puts DoghiPlayer in every text
               share sheet, which is accepted: a text that holds no Telegram link is answered with a
-              line saying what TMPlayer opens.
+              line saying what DoghiPlayer opens.
             -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -219,7 +219,7 @@
             android:exported="false"
             android:screenOrientation="fullUser"
             android:supportsPictureInPicture="true"
-            android:theme="@style/Theme.TMPlayer.Player" />
+            android:theme="@style/Theme.DoghiPlayer.Player" />
 
         <!--
           The pictures on the TV home screen channels, for the launcher (another app) to read.
@@ -284,7 +284,7 @@
         <!--
           Media3 once declared this receiver in its own manifest (1.27.1 shipped it), and a media
           button pressed with no session alive made it throw "Could not find any Service that
-          handles any of the actions" and end the app (Sentry TMPLAYER-ANDROID-9, 25 events on a
+          handles any of the actions" and end the app (Sentry DOGHIPLAYER-ANDROID-9, 25 events on a
           phone and a set-top box). Removed from the merged manifest whoever declares it: the live
           session takes the buttons itself and there is no service for a receiver to start.
         -->
@@ -305,7 +305,7 @@
 
         <!--
           Keeps the process in the foreground while a video that is still downloading is served to
-          another app on 127.0.0.1 (PR4, ExternalStreams), so a low-memory TV does not end TMPlayer
+          another app on 127.0.0.1 (PR4, ExternalStreams), so a low-memory TV does not end DoghiPlayer
           with the other player still reading. Stops with the stream. Not exported. Typed dataSync
           (it moves bytes to another app; it is not this app's own playback, LG11), so Android 15's
           six hour a day limit applies and onTimeout ends the stream.
@@ -370,7 +370,7 @@
         </receiver>
 
         <!--
-          After TMPlayer has updated itself (HX5): deletes the downloaded APK and, after an install
+          After DoghiPlayer has updated itself (HX5): deletes the downloaded APK and, after an install
           that closed the app, posts "Updated, tap to open". Android sends MY_PACKAGE_REPLACED to
           the app's own package only, so nothing else reaches it.
         -->

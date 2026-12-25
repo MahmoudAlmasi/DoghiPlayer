@@ -7,7 +7,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { SponsorQuiet } from './SponsorCards'
 
 /** Where the apps are, as the player's "needs the app" card links them. */
-const APP_URL = 'https://tmplayer.org/#download'
+const APP_URL = 'https://github.com/MahmoudAlmasi/DoghiPlayer'
 
 export function Downloads() {
     return (

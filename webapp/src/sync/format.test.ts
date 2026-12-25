@@ -1,7 +1,7 @@
 // The web's port of the sync file against the apps' own: a file core wrote is read here, the file
 // this port writes is the one core's WebSyncParityTest reads back, and a hundred seeded pairs of
 // files get the merge and the "what this device changes" core made of them (fixtures/parity.json,
-// made by core; regenerate with TMPLAYER_WRITE_WEB_FIXTURES=1 ./gradlew :core:jvmTest --tests '*WebSyncParityTest').
+// made by core; regenerate with DOGHIPLAYER_WRITE_WEB_FIXTURES=1 ./gradlew :core:jvmTest --tests '*WebSyncParityTest').
 // Every reader of outside data gets truncated, wrong-typed, huge and random input.
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -134,7 +134,7 @@ function webFile(): SyncDoc {
 test('the file the web writes reads back as written, and is the one core reads (fixtures/web-written.json.gz)', async () => {
     const doc = webFile()
     const written = (await encode(doc)).bytes
-    if (process.env.TMPLAYER_WRITE_WEB_FIXTURES === '1') writeFileSync(fixture('web-written.json.gz'), written)
+    if (process.env.DOGHIPLAYER_WRITE_WEB_FIXTURES === '1') writeFileSync(fixture('web-written.json.gz'), written)
     assert.deepEqual(toJson(await read(written)), toJson(doc))
     // The checked in file is what the web writes now, so core's test reads what ships.
     assert.deepEqual(toJson(await read(bytes('web-written.json.gz'))), toJson(doc))
@@ -177,7 +177,7 @@ test('a clock that runs fast cannot make its entries win for ever', () => {
 // ---- garbage --------------------------------------------------------------------------------
 
 const text = (v: unknown) => new TextEncoder().encode(typeof v === 'string' ? v : JSON.stringify(v))
-const sync = (extra: Record<string, unknown>) => ({ format: 'tmplayer-sync', version: 3, account: ACCOUNT, updatedAt: 1, app: 'x', ...extra })
+const sync = (extra: Record<string, unknown>) => ({ format: 'doghiplayer-sync', version: 3, account: ACCOUNT, updatedAt: 1, app: 'x', ...extra })
 
 test('anything that is not a sync file is said so and never throws', async () => {
     const junk: Uint8Array[] = [
@@ -191,10 +191,10 @@ test('anything that is not a sync file is said so and never throws', async () =>
         text('42'),
         text({}),
         text({ format: 'other', version: 1 }),
-        text({ format: 'tmplayer-sync' }),
-        text({ format: 'tmplayer-sync', version: 'x' }),
-        text({ format: 'tmplayer-sync', version: 0 }),
-        text({ format: 'tmplayer-sync', version: NaN }),
+        text({ format: 'doghiplayer-sync' }),
+        text({ format: 'doghiplayer-sync', version: 'x' }),
+        text({ format: 'doghiplayer-sync', version: 0 }),
+        text({ format: 'doghiplayer-sync', version: NaN }),
         text('{"a":'.repeat(50_000)),
         text(JSON.stringify([[[[[[]]]]]])),
         new Uint8Array(MAX_READ_BYTES + 1),

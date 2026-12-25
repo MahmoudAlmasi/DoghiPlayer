@@ -27,7 +27,7 @@ test('the picture is named for the account, says it opens a menu, and draws the 
 })
 
 test('a saved photo is drawn in place of the letter, on the bar and in the menu', async ({ page }) => {
-    await page.addInitScript((photo) => localStorage.setItem('tmplayer-account-photo:main', photo), PHOTO)
+    await page.addInitScript((photo) => localStorage.setItem('doghiplayer-account-photo:main', photo), PHOTO)
     await page.goto('/')
     const art = picture(page).locator('.nav-picture')
     await expect(art).toHaveAttribute('data-picture', 'photo')
@@ -37,7 +37,7 @@ test('a saved photo is drawn in place of the letter, on the bar and in the menu'
 })
 
 test('a saved photo the browser cannot draw falls back to the letter', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('tmplayer-account-photo:main', 'data:image/png;base64,AAAA'))
+    await page.addInitScript(() => localStorage.setItem('doghiplayer-account-photo:main', 'data:image/png;base64,AAAA'))
     await page.goto('/')
     const art = picture(page).locator('.nav-picture')
     await expect(art).toHaveAttribute('data-picture', 'initial')

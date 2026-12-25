@@ -1,7 +1,7 @@
 // The app's own rules, the same Kotlin the phone, TV and desktop run (core's WebRules.kt), compiled
 // to JS by `pnpm rules` (:core:webRules) into ./core. Loaded in the Telegram worker only: lists are
 // grouped, sorted and filtered there, and the page gets the answers.
-import * as core from './core/tmplayer-rules.mjs'
+import * as core from './core/doghiplayer-rules.mjs'
 import catalogUrl from '../../../core/src/commonMain/resources/i18n/en.json?url'
 
 // Kotlin marks its exported interfaces as not for implementing outside Kotlin, but the rules read

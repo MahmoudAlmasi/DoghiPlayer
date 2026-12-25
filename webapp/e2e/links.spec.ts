@@ -208,7 +208,7 @@ test.describe('on the TV layout, with the remote', () => {
 
     test('the arrows reach Copy link at this time in More options, OK copies, the note says so', async ({ page }, info) => {
         test.skip(info.project.name !== 'chromium', 'the TV walk runs in the desktop Chromium')
-        await page.addInitScript(() => localStorage.setItem('tmplayer-layout', 'tv'))
+        await page.addInitScript(() => localStorage.setItem('doghiplayer-layout', 'tv'))
         await noSizeFloor(page)
         await page.goto(LINK_ROOM)
         await page.locator('.card').filter({ hasText: 'Plain Clip' }).click()

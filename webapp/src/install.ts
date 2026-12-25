@@ -1,6 +1,6 @@
 // Installing and updating: the service worker (workbox-window says when a new version waits), the
 // browser's install prompt where there is one, the iPhone's Add to Home Screen steps where there is
-// not, and asking the browser to keep TMPlayer's data.
+// not, and asking the browser to keep DoghiPlayer's data.
 import { createSignal } from 'solid-js'
 import { Workbox } from 'workbox-window'
 import { TV_BROWSER, tvNativeOff } from './player/tvnative'
@@ -116,7 +116,7 @@ export async function install() {
     setInstallPrompt(null)
 }
 
-/** Whether the browser keeps TMPlayer's data when the device runs low on space; null where it cannot say. */
+/** Whether the browser keeps DoghiPlayer's data when the device runs low on space; null where it cannot say. */
 const [kept, setKept] = createSignal<boolean | null>(null)
 /** The browser said no to the last ask. */
 const [refused, setRefused] = createSignal(false)
@@ -129,8 +129,8 @@ export async function checkKept() {
 /** Once the user is signed in, asks the browser to keep the data (one ask per browser; Settings can ask again). */
 export async function askKeepOnce() {
     try {
-        if (localStorage.getItem('tmplayer-persist-asked')) return
-        localStorage.setItem('tmplayer-persist-asked', '1')
+        if (localStorage.getItem('doghiplayer-persist-asked')) return
+        localStorage.setItem('doghiplayer-persist-asked', '1')
     } catch {}
     await checkKept()
     if (kept() === false) await keepData()

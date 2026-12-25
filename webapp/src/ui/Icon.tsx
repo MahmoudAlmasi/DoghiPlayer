@@ -1,4 +1,4 @@
-// The app's icons: Hugeicons' free Stroke Rounded set, the same glyphs TmIcons draws in Compose.
+// The app's icons: Hugeicons' free Stroke Rounded set, the same glyphs DoghiIcons draws in Compose.
 // A place that is chosen (the nav bar's) fills its glyph in the way the app's SelectableIcon does:
 // the outline's shapes filled, the inner detail (a door, a speech bubble's lines) cut out of it.
 import { createUniqueId, For, Match, Show, Switch } from 'solid-js'
@@ -16,7 +16,7 @@ interface Fill {
     cutWidth?: number
 }
 
-// TmIcons.selectedOf, part by part.
+// DoghiIcons.selectedOf, part by part.
 const FILLS = new Map<IconData, Fill>([
     [Home03Icon, { body: [0], cut: 1, cutWidth: 2.25 }],
     // The bubble is part 0 and its two lines part 1 in this Hugeicons release: filling the lines and cutting the bubble out left two dashes.

@@ -1,4 +1,4 @@
-# TMPlayer's own start-up and playback path, compiled ahead of time once installed.
+# DoghiPlayer's own start-up and playback path, compiled ahead of time once installed.
 #
 # Compose brings its own profile; this one covers the app's code, which otherwise runs interpreted
 # on a sideloaded install until the device compiles it by itself, days later on a TV that is never
@@ -6,20 +6,20 @@
 # against 3.5 s, and a D-pad press on a row cost a third of the frames (2026-10-23).
 #
 # Home, its rows and tiles, the shared theme and the pictures behind them.
-HSPLcom/tmplayer/App;->**(**)**
-HSPLcom/tmplayer/MainActivity**;->**(**)**
-HSPLcom/tmplayer/ui/browse/**;->**(**)**
-HSPLcom/tmplayer/ui/components/**;->**(**)**
-HSPLcom/tmplayer/ui/theme/**;->**(**)**
-HSPLcom/tmplayer/ui/online/**;->**(**)**
-HSPLcom/tmplayer/data/**;->**(**)**
-HSPLcom/tmplayer/online/**;->**(**)**
+HSPLcom/doghiplayer/App;->**(**)**
+HSPLcom/doghiplayer/MainActivity**;->**(**)**
+HSPLcom/doghiplayer/ui/browse/**;->**(**)**
+HSPLcom/doghiplayer/ui/components/**;->**(**)**
+HSPLcom/doghiplayer/ui/theme/**;->**(**)**
+HSPLcom/doghiplayer/ui/online/**;->**(**)**
+HSPLcom/doghiplayer/data/**;->**(**)**
+HSPLcom/doghiplayer/online/**;->**(**)**
 # The DoghiPlayer build's own Home; no such code in the others.
-HSPLcom/tmplayer/doghi/**;->**(**)**
-HSPLcom/tmplayer/json/**;->**(**)**
+HSPLcom/doghiplayer/catalog/**;->**(**)**
+HSPLcom/doghiplayer/json/**;->**(**)**
 # Opening a video and the controls over it.
-HSPLcom/tmplayer/player/**;->**(**)**
-HSPLcom/tmplayer/ui/player/**;->**(**)**
+HSPLcom/doghiplayer/player/**;->**(**)**
+HSPLcom/doghiplayer/ui/player/**;->**(**)**
 # Media3 ships no profile (none in its 1.11 aars), and before the first frame its Matroska reader
 # walks the video's index one or two bytes at a time through the extractor input and the data
 # sources. On the 1 GB Mi TV stick a 2.5 GB MKV's 219 KB index took 13 to 24 s of the first play in
@@ -32,7 +32,7 @@ HSPLcom/google/common/math/LongMath;->**(**)**
 # TDLib coroutine client and DTOs used from launch through every chat and playback call.
 HSPLdev/g000sha256/tdl/**;->**(**)**
 # The classes themselves, loaded at start rather than on first touch.
-Lcom/tmplayer/ui/browse/**;
-Lcom/tmplayer/ui/components/**;
-Lcom/tmplayer/data/**;
-Lcom/tmplayer/player/**;
+Lcom/doghiplayer/ui/browse/**;
+Lcom/doghiplayer/ui/components/**;
+Lcom/doghiplayer/data/**;
+Lcom/doghiplayer/player/**;

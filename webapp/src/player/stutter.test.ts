@@ -1,7 +1,7 @@
 // `node --test src/player/stutter.test.ts` (pnpm test:player): the playback watch against core's own rules, the marks and their buckets.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import * as core from '../rules/core/tmplayer-rules.mjs'
+import * as core from '../rules/core/doghiplayer-rules.mjs'
 import { clearLogs, suppliedParts } from '../logs.ts'
 import {
     DEBOUNCE_MS,

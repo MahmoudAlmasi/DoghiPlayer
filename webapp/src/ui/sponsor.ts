@@ -38,8 +38,11 @@ export { setPlaying }
 /** A place already asked in this run of the page: one ask per run. */
 let sessionAsked = false
 
-/** No payment screen at all: a PIN protected profile (the web has no kids lock). */
-export const paymentsOff = (): boolean => !!activeProfile()?.pin
+/** DoghiPlayer asks for no money: no card, row or sheet about it is drawn anywhere (the apps' SUPPORT_ENABLED). */
+const ASKING: boolean = false
+
+/** No payment screen at all: this build does not ask, or a PIN protected profile (the web has no kids lock). */
+export const paymentsOff = (): boolean => !ASKING || !!activeProfile()?.pin
 
 /** The sheet and its cards are for the phone and desktop skins: the TV's remote walk has no sheet yet (the apps' TV gets its own, S4c). */
 export const sheetHere = (): boolean => form() !== 'tv' && !paymentsOff()

@@ -84,10 +84,10 @@ test('"Yes, sync it" by the keyboard turns the sync on and sends one file, the a
     await expect(card(page)).toHaveCount(0)
     await expect.poll(async () => (await cloud(page, key)).length, { timeout: 20_000 }).toBe(1)
     const [saved] = await cloud(page, key)
-    expect(saved.text.startsWith('#TMPlayerSyncFile\n')).toBe(true)
-    expect(saved.fileName).toBe('tmplayer-sync.json.gz')
+    expect(saved.text.startsWith('#DoghiPlayerSyncFile\n')).toBe(true)
+    expect(saved.fileName).toBe('doghiplayer-sync.json.gz')
     const doc = fileOf(saved)
-    expect(doc.format).toBe('tmplayer-sync')
+    expect(doc.format).toBe('doghiplayer-sync')
     expect(doc.account).toBe(1)
     // Sync now: the same message, replaced in place, never a second one.
     await page.goto('/settings/privacy')
@@ -138,7 +138,7 @@ test('another device\'s place is taken in: a video left part way on the phone is
     doc.appVersion = '1.99.0'
     doc.resume.push({ chat: -1001, msg: tdlibMessageId(1), file: 7, title: 'Native Clip', chatTitle: '', size: 0, durationSec: 4, positionMs: 2_000, durationMs: 4_000, updatedAt: Date.now() - 60_000 })
     const { bytes } = await encode(doc)
-    await page.request.post(`/__e2e/cloud?key=${key}&op=put`, { data: { date: Date.now(), text: '#TMPlayerSyncFile\nthe file', fileName: 'tmplayer-sync.json.gz', bytes: Buffer.from(bytes).toString('base64') } })
+    await page.request.post(`/__e2e/cloud?key=${key}&op=put`, { data: { date: Date.now(), text: '#DoghiPlayerSyncFile\nthe file', fileName: 'doghiplayer-sync.json.gz', bytes: Buffer.from(bytes).toString('base64') } })
     // Not on yet: nothing is read, so nothing comes in.
     await page.goto('/')
     await homeReady(page)

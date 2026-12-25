@@ -13,7 +13,7 @@ async function addOnly(page: Page, ids: number[]) {
     await page.evaluate(
         (ids) =>
             new Promise<void>((resolve, reject) => {
-                const open = indexedDB.open('tmplayer-app')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {
@@ -192,7 +192,7 @@ test.describe('on the TV', () => {
         test.skip(info.project.name !== 'chromium', 'one TV walk')
         await fakeCase(context, 'forums')
         await page.goto('/__e2e/sizes')
-        await page.evaluate(() => localStorage.setItem('tmplayer-layout', 'tv'))
+        await page.evaluate(() => localStorage.setItem('doghiplayer-layout', 'tv'))
         await page.goto('/search')
         await expect(page.locator('html')).toHaveAttribute('data-form', 'tv')
         await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('INPUT')

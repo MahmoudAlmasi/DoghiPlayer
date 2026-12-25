@@ -3,7 +3,7 @@
 
 A release is tagged vX.Y.Z; a test version of it, published as a GitHub pre-release, vX.Y.Z-beta.N
 (N from 1 to 98). Each gets a stage, N for a test version and 99 for the release, so every test
-version of X.Y.Z sorts after X.Y.(Z-1) and before X.Y.Z (docs/RELEASING.md):
+version of X.Y.Z sorts after X.Y.(Z-1) and before X.Y.Z:
 
     Android versionCode   major*1000000 + minor*10000 + patch*100 + stage   1.28.2-beta.1 = 1280201
     installer version     major.minor.(patch*100 + stage)                   1.28.2-beta.1 = 1.28.201
@@ -113,7 +113,7 @@ def main():
     code = android_code(name)
     installer = installer_version(name)
     if code is None or installer is None:
-        sys.exit(f"{name} does not fit the numbering: minor and patch go up to 99 (docs/RELEASING.md)")
+        sys.exit(f"{name} does not fit the numbering: minor and patch go up to 99")
     out = {
         "name": name,
         "code": str(code),

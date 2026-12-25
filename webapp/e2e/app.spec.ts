@@ -6,9 +6,9 @@ test('signed out: sign in, with the unofficial line and the legal link', async (
     await fakeCase(context, 'signedout')
     await page.goto('/chats')
     await expect(page).toHaveURL(/\/signin\?next=%2Fchats/)
-    await expect(page).toHaveTitle('Sign in - TMPlayer')
-    await expect(page.getByText('TMPlayer is an unofficial app that uses the Telegram API. It is not made by Telegram.')).toBeVisible()
-    await expect(page.locator('a[href="https://tmplayer.org/legal"]')).toBeVisible()
+    await expect(page).toHaveTitle('Sign in - DoghiPlayer')
+    await expect(page.getByText('DoghiPlayer is an unofficial app that uses the Telegram API. It is not made by Telegram.')).toBeVisible()
+    await expect(page.locator('a[href="https://github.com/MahmoudAlmasi/DoghiPlayer"]')).toBeVisible()
 })
 
 test('a session ended on another device goes back to sign in', async ({ page, context }) => {
@@ -61,7 +61,7 @@ async function saveSettings(page: import('@playwright/test').Page, value: Record
     await page.evaluate(
         (saved) =>
             new Promise<void>((resolve, reject) => {
-                const open = indexedDB.open('tmplayer-app')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {
@@ -154,7 +154,7 @@ test('settings survive a reload, and sign out clears them', async ({ page }) => 
     const kept = await page.evaluate(
         () =>
             new Promise<number>((resolve) => {
-                const open = indexedDB.open('tmplayer-app')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onsuccess = () => {
                     const db = open.result
                     if (!db.objectStoreNames.contains('kv')) return resolve(0)
@@ -171,14 +171,14 @@ test('only one tab uses the session; the other offers Use it here', async ({ pag
     await expect(page.locator('nav.nav')).toBeVisible()
     const second = await context.newPage()
     await second.goto('/')
-    await expect(second.getByText('TMPlayer is open in another tab')).toBeVisible()
+    await expect(second.getByText('DoghiPlayer is open in another tab')).toBeVisible()
     await second.getByRole('button', { name: 'Use it here' }).click()
     await expect(second.locator('nav.nav')).toBeVisible()
-    await expect(second.getByText('TMPlayer is open in another tab')).toHaveCount(0)
-    await expect(page.getByText('TMPlayer is open in another tab')).toBeVisible()
+    await expect(second.getByText('DoghiPlayer is open in another tab')).toHaveCount(0)
+    await expect(page.getByText('DoghiPlayer is open in another tab')).toBeVisible()
     // Once that tab closes, this one carries on by itself.
     await second.close()
-    await expect(page.getByText('TMPlayer is open in another tab')).toHaveCount(0)
+    await expect(page.getByText('DoghiPlayer is open in another tab')).toHaveCount(0)
     await expect(page.locator('nav.nav')).toBeVisible()
 })
 
@@ -186,9 +186,9 @@ test('offline shows a line, which goes once the connection is back', async ({ pa
     await page.goto('/')
     await expect(page.locator('nav.nav')).toBeVisible()
     await context.setOffline(true)
-    await expect(page.getByText('Offline. TMPlayer carries on once the connection is back.')).toBeVisible()
+    await expect(page.getByText('Offline. DoghiPlayer carries on once the connection is back.')).toBeVisible()
     await context.setOffline(false)
-    await expect(page.getByText('Offline. TMPlayer carries on once the connection is back.')).toHaveCount(0)
+    await expect(page.getByText('Offline. DoghiPlayer carries on once the connection is back.')).toHaveCount(0)
 })
 
 test('a browser that refuses storage still works, and Settings says so', async ({ page }) => {
@@ -205,7 +205,7 @@ test('a browser that refuses storage still works, and Settings says so', async (
     }
     await page.goto('/settings/storage')
     await passGate()
-    await expect(page.getByText(/This browser keeps no TMPlayer data/)).toBeVisible()
+    await expect(page.getByText(/This browser keeps no DoghiPlayer data/)).toBeVisible()
     await page.goto('/settings/appearance')
     await passGate()
     await page.locator('label').filter({ hasText: /^Dark$/ }).click()
@@ -217,8 +217,8 @@ test('a browser that refuses storage still works, and Settings says so', async (
 test('a browser too old for the app gets a sentence and the apps', async ({ page }) => {
     await page.addInitScript(() => delete (window as { structuredClone?: unknown }).structuredClone)
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'This browser is too old for TMPlayer' })).toBeVisible()
-    await expect(page.locator('a[href="https://tmplayer.org/#download"]')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'This browser is too old for DoghiPlayer' })).toBeVisible()
+    await expect(page.locator('a[href="https://github.com/MahmoudAlmasi/DoghiPlayer"]')).toBeVisible()
 })
 
 test('an address with nothing at it', async ({ page }) => {

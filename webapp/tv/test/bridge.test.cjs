@@ -1,4 +1,4 @@
-// Machine test of the webOS loopback bridge (tv/webos/service/org.tmplayer.tv.service): a fake page
+// Machine test of the webOS loopback bridge (tv/webos/service/com.doghiplayer.tv.service): a fake page
 // answers reads through the long poll, a fake TV player asks for ranges. Run: pnpm test:tv
 'use strict'
 const test = require('node:test')
@@ -9,10 +9,10 @@ const fs = require('node:fs')
 const path = require('node:path')
 const Module = require('node:module')
 
-const DIR = path.join(__dirname, '..', 'webos', 'service', 'org.tmplayer.tv.service')
+const DIR = path.join(__dirname, '..', 'webos', 'service', 'com.doghiplayer.tv.service')
 const { createBridge, createLease, MAX_ANSWER } = require(path.join(DIR, 'bridge.js'))
 
-const ORIGIN = 'https://web.tmplayer.org'
+const ORIGIN = 'https://doghi.somitv.workers.dev'
 const MiB = 1024 * 1024
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -499,7 +499,7 @@ test('service.js: start answers port and token, keeps the service alive while th
         }
     }
     const { build, ID } = require(path.join(DIR, 'service.js'))
-    assert.equal(ID, 'org.tmplayer.tv.service')
+    assert.equal(ID, 'com.doghiplayer.tv.service')
     const built = build(FakeService, { hold: 150, grace: 200 })
     assert.equal(calls.id, ID)
     const call = (payload) =>
@@ -507,7 +507,7 @@ test('service.js: start answers port and token, keeps the service alive while th
 
     assert.equal((await call({})).returnValue, false)
     assert.equal((await call({ origin: 'javascript:alert(1)' })).returnValue, false)
-    assert.equal((await call({ origin: 'https://web.tmplayer.org/x' })).returnValue, false)
+    assert.equal((await call({ origin: 'https://doghi.somitv.workers.dev/x' })).returnValue, false)
 
     const r = await call({ origin: ORIGIN })
     assert.equal(r.returnValue, true)
@@ -549,7 +549,7 @@ test('ES5 only in the service files (Node 8 on webOS 5 and 6)', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(DIR, 'package.json'), 'utf8'))
     const services = JSON.parse(fs.readFileSync(path.join(DIR, 'services.json'), 'utf8'))
     assert.equal(pkg.main, 'service.js')
-    assert.equal(services.id, 'org.tmplayer.tv.service')
+    assert.equal(services.id, 'com.doghiplayer.tv.service')
     assert.equal(services.services[0].name, services.id)
 })
 
@@ -582,15 +582,15 @@ function runWrapper({ address, luna }) {
 test('wrapper: starts the service and opens the page with port and token in the fragment', async () => {
     let seen
     const opened = await runWrapper({
-        address: 'https://web.tmplayer.org/',
+        address: 'https://doghi.somitv.workers.dev/',
         luna: (uri, params) => {
             seen = { uri, params }
             return { returnValue: true, port: 38491, token: 'ab12'.repeat(9) }
         },
     })
-    assert.equal(seen.uri, 'luna://org.tmplayer.tv.service/start')
-    assert.deepEqual(seen.params, { origin: 'https://web.tmplayer.org' })
-    assert.equal(opened, `https://web.tmplayer.org/#tvsvc=38491.${'ab12'.repeat(9)}`)
+    assert.equal(seen.uri, 'luna://com.doghiplayer.tv.service/start')
+    assert.deepEqual(seen.params, { origin: 'https://doghi.somitv.workers.dev' })
+    assert.equal(opened, `https://doghi.somitv.workers.dev/#tvsvc=38491.${'ab12'.repeat(9)}`)
 })
 
 test('wrapper: a service that fails, answers garbage, or is not there opens the plain address', async () => {
@@ -599,5 +599,5 @@ test('wrapper: a service that fails, answers garbage, or is not there opens the 
     assert.equal(await runWrapper({ address: plain, luna: () => ({ returnValue: true, port: 99999, token: 'ab12'.repeat(9) }) }), plain)
     assert.equal(await runWrapper({ address: plain, luna: () => ({ returnValue: true, port: 4000, token: '"><script>' }) }), plain)
     assert.equal(await runWrapper({ address: plain, luna: null }), plain, 'Samsung: no Luna at all')
-    assert.equal(await runWrapper({ address: 'https://web.tmplayer.org/#old', luna: () => ({ returnValue: true, port: 4000, token: 'ab12'.repeat(9) }) }), `https://web.tmplayer.org/#tvsvc=4000.${'ab12'.repeat(9)}`)
+    assert.equal(await runWrapper({ address: 'https://doghi.somitv.workers.dev/#old', luna: () => ({ returnValue: true, port: 4000, token: 'ab12'.repeat(9) }) }), `https://doghi.somitv.workers.dev/#tvsvc=4000.${'ab12'.repeat(9)}`)
 })

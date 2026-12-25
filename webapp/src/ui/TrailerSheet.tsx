@@ -1,4 +1,4 @@
-// A trailer in a sheet over the video's page (private/TRAILERS-PLAN.md): YouTube's own embedded player,
+// A trailer in a sheet over the video's page: YouTube's own embedded player,
 // youtube-nocookie.com, and nothing else. The iframe is not in the page until the Trailer button is
 // pressed, so nothing from Google loads before it; the press is also what lets it start playing.
 // It says so in a line under the player. The player's messages (ready, state, error) come as
@@ -68,7 +68,7 @@ export function TrailerSheet() {
             // The embed answers only a page that says it is listening: said again until it has spoken.
             const greet = setInterval(() => {
                 if (state().phase !== 'loading') return clearInterval(greet)
-                frame?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 'tmplayer', channel: 'widget' }), HOST)
+                frame?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 'doghiplayer', channel: 'widget' }), HOST)
             }, 500)
             onCleanup(() => {
                 window.removeEventListener('message', hear)

@@ -307,7 +307,7 @@ export function Player(props: {
                 const bridged = tvServiceUrl(f.key, f.size, p.mime)
                 const url = bridged ?? `/stream/${encodeURIComponent(f.key)}?size=${f.size}&mime=${encodeURIComponent(p.mime.split(';')[0])}&p=${encodeURIComponent(activeId)}`
                 // Says which route fed the player, so a tester's screenshot tells R4 (bridge) from R3 (worker).
-                const how = bridged ? 'Played by the TV player through the TMPlayer service' : form() === 'tv' ? 'Played by the TV player through the Service Worker' : 'Played by the browser'
+                const how = bridged ? 'Played by the TV player through the DoghiPlayer service' : form() === 'tv' ? 'Played by the TV player through the Service Worker' : 'Played by the browser'
                 engine = nativeEngine(video, url, at, how)
             } else if (soundForLibav(p) && !(await playableSound(p.audios)) && (await soundByLibav(f, p, at, play, gen, rate))) {
                 return
@@ -922,7 +922,7 @@ export function Player(props: {
                                 </button>
                             }
                         >
-                            <a class="pc-sheet-button primary" href="https://tmplayer.org/#download" target="_blank" rel="noopener">
+                            <a class="pc-sheet-button primary" href="https://github.com/MahmoudAlmasi/DoghiPlayer" target="_blank" rel="noopener">
                                 {t('web.needs_app_get')}
                             </a>
                         </Show>

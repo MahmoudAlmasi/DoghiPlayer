@@ -1,4 +1,4 @@
-// Search at the desktop layout is the desktop app's search palette (desktop/.../SearchPalette.kt): a card with the
+// Search at the desktop layout is the desktop app's search palette: a card with the
 // field, filter chips once there is an answer, and one list the arrow keys walk. The phone keeps its own page.
 // WRITE_SHOTS=1 writes the pictures of design/web-search.
 import { expect, test, type Page } from '@playwright/test'
@@ -11,7 +11,7 @@ const desktop = { viewport: { width: 1280, height: 800 } }
 
 async function layout(page: Page, name: 'desktop' | null) {
     await page.goto('/__e2e/sizes')
-    await page.evaluate((l) => (l ? localStorage.setItem('tmplayer-layout', l) : localStorage.removeItem('tmplayer-layout')), name)
+    await page.evaluate((l) => (l ? localStorage.setItem('doghiplayer-layout', l) : localStorage.removeItem('doghiplayer-layout')), name)
 }
 
 test.describe('the palette at the desktop layout', () => {

@@ -230,7 +230,7 @@ export function createMetaProxy(deps: MetaDeps) {
     }
 
     async function ask(call: MetaCall): Promise<Response> {
-        const headers: Record<string, string> = { Accept: 'application/json', 'User-Agent': 'TMPlayer-proxy (+https://tmplayer.org)' }
+        const headers: Record<string, string> = { Accept: 'application/json', 'User-Agent': 'DoghiPlayer-proxy (+https://github.com/MahmoudAlmasi/DoghiPlayer)' }
         if (call.body !== undefined) headers['Content-Type'] = 'application/json'
         const method = call.body === undefined ? 'GET' : 'POST'
         const upstream = await deps

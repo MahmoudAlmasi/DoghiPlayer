@@ -21,7 +21,7 @@ const shot = async (page: Page, name: string) => {
 
 async function prepare(page: Page, layout: string | null) {
     await noSizeFloor(page)
-    if (layout) await page.evaluate((l) => localStorage.setItem('tmplayer-layout', l), layout)
+    if (layout) await page.evaluate((l) => localStorage.setItem('doghiplayer-layout', l), layout)
 }
 
 /** The player's Playback details sheet: a menu line on a phone, the I key on a desktop and the TV. */
@@ -98,7 +98,7 @@ for (const form of FORMS) {
             }
             await expect(sheet.getByRole('status')).toHaveText('Details copied')
             const text = await page.evaluate(() => navigator.clipboard.readText())
-            expect(text).toMatch(/^TMPlayer logs\nApp version: web\nPlatform: Web\nDevice: .+ on .+\n/)
+            expect(text).toMatch(/^DoghiPlayer logs\nApp version: web\nPlatform: Web\nDevice: .+ on .+\n/)
             expect(text).toContain('== Moments marked as stuttering ==')
             expect(text).toMatch(/Playback trace: 1 moment\(s\) the viewer marked as stuttering/)
             expect(text).toMatch(/engine=native speed=1x/)
@@ -139,7 +139,7 @@ for (const form of FORMS) {
             const box = sheet.getByRole('textbox', { name: 'Copy details' })
             await expect(box).toBeVisible()
             await expect(box).toBeFocused()
-            expect(await box.inputValue()).toMatch(/^TMPlayer logs\n/)
+            expect(await box.inputValue()).toMatch(/^DoghiPlayer logs\n/)
             expect(await box.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart)).toBeGreaterThan(100)
             await shot(page, `${form.name}-copy-refused`)
         })
@@ -222,7 +222,7 @@ test.describe('the crash card', () => {
         await card.getByRole('button', { name: 'Copy details' }).click()
         await expect(card.getByRole('button', { name: 'Details copied' })).toBeVisible()
         const text = await page.evaluate(() => navigator.clipboard.readText())
-        expect(text).toMatch(/^TMPlayer logs\n/)
+        expect(text).toMatch(/^DoghiPlayer logs\n/)
         expect(text).toContain('== Page log, kept in this tab only ==')
         expect(text).toMatch(/E console: \[crash\] uncaught TypeError: /)
         expect(text).not.toMatch(/example\.org|\.mkv/)
@@ -232,7 +232,7 @@ test.describe('the crash card', () => {
         expect(navigations).toBe(0)
         // The next start keeps it for the report: the earlier run's crash is in what Copy details gives.
         await page.reload()
-        await page.addInitScript(() => localStorage.setItem('tmplayer-feedback-off', '1'))
+        await page.addInitScript(() => localStorage.setItem('doghiplayer-feedback-off', '1'))
         await page.goto('/settings/help')
         await page.getByRole('button', { name: /Copy details/ }).click()
         await expect(page.getByText('Details copied')).toBeVisible()
@@ -314,7 +314,7 @@ test.describe('what the log knows and forgets', () => {
         await expect(card).toContainText('This browser would not copy it. The text is selected below: copy it yourself.')
         const box = card.getByRole('textbox', { name: 'Copy details' })
         await expect(box).toBeFocused()
-        expect(await box.inputValue()).toMatch(/^TMPlayer logs\n/)
+        expect(await box.inputValue()).toMatch(/^DoghiPlayer logs\n/)
         // The box's keys are its own: Enter does not press Reload, Escape puts the card away.
         await page.keyboard.press('Enter')
         await expect(card).toBeVisible()
@@ -338,7 +338,7 @@ test.describe('what the log knows and forgets', () => {
         await page.goto('/chats')
         await page.evaluate(() => setTimeout(() => { throw new TypeError('secret Test Clips title in a message') }))
         await expect(page.locator('.crash-card')).toBeVisible()
-        const note = () => page.evaluate(() => localStorage.getItem('tmplayer-last-crash'))
+        const note = () => page.evaluate(() => localStorage.getItem('doghiplayer-last-crash'))
         const kept = await note()
         expect(kept).toContain('TypeError')
         expect(kept).not.toMatch(/secret|Test Clips|message/)

@@ -13,9 +13,9 @@
 
 # The container reader's JNI (tm4, ffdemux.cpp) is bound by this class's name, and calls back
 # read(int) and seek(long) on the ReaderIo it is handed, by name.
--keep class com.tmplayer.player.demux.FfmpegDemuxNative { *; }
--keep interface com.tmplayer.player.demux.ReaderIo { *; }
--keepclassmembers class * implements com.tmplayer.player.demux.ReaderIo {
+-keep class com.doghiplayer.player.demux.FfmpegDemuxNative { *; }
+-keep interface com.doghiplayer.player.demux.ReaderIo { *; }
+-keepclassmembers class * implements com.doghiplayer.player.demux.ReaderIo {
     int read(int);
     long seek(long);
 }
@@ -37,9 +37,9 @@
 
 # The Cast framework makes its options provider from the class name in the manifest (CP73). The
 # F-Droid build has neither the framework nor the class, and the rule then matches nothing.
--keep class com.tmplayer.cast.CastOptionsProvider { <init>(); }
+-keep class com.doghiplayer.cast.CastOptionsProvider { <init>(); }
 
-# libVLC (PR2, only in a -PtmVlc=true build): its native code calls back into these classes by
+# libVLC (PR2, only in a -PdoghiVlc=true build): its native code calls back into these classes by
 # name (events, dialogs, the video output), and the AAR brings no rules of its own. Without the
 # library the rule matches nothing.
 -keep class org.videolan.libvlc.** { *; }
@@ -47,9 +47,9 @@
 
 # The debug tools' "No poster only" words (src/dev, debug and preview builds only) are installed by name
 # from App.onCreate; a release has no such class, so this rule matches nothing there.
--keep class com.tmplayer.dev.NoPosterDebug { public static void install(); }
-# The same for the frame profiler behind "TMPlayer metrics".
--keep class com.tmplayer.dev.ScreenProfiler { public static void install(android.app.Application); }
+-keep class com.doghiplayer.dev.NoPosterDebug { public static void install(); }
+# The same for the frame profiler behind "DoghiPlayer metrics".
+-keep class com.doghiplayer.dev.ScreenProfiler { public static void install(android.app.Application); }
 
 # DoghiPlayer's speech engine is reached from native code by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }

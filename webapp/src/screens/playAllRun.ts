@@ -12,7 +12,7 @@ import type { VideoItem } from '../tg/types'
 
 export const QUEUE_MAX = 2000
 const LIFE_MS = 12 * 3600_000
-const STORE = 'tmplayer.playall'
+const STORE = 'doghiplayer.playall'
 
 export type Run = { kind: 'chat'; chatId: number } | { kind: 'list'; keys: string[] }
 

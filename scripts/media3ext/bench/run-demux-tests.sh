@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Host test of the container reader tm4 adds to the media3ext AAR (C2), with no device or emulator:
+# Host test of the container reader doghi4 adds to the media3ext AAR (C2), with no device or emulator:
 # for each container a 6 second clip is made by the host's own ffmpeg, then demuxtest.cpp runs the
 # AAR's own ffdemux.h over it (same FFmpeg 9.0.1, built by build-host-ffmpeg.sh): the probe picks a
 # demuxer of the list, every packet comes out in range, the first packets of each stream decode

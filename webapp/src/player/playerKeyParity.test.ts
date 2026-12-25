@@ -6,7 +6,7 @@
 // `pnpm rules` first (:core:webRules), then `node --test src/player/playerKeyParity.test.ts`.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import * as core from '../rules/core/tmplayer-rules.mjs'
+import * as core from '../rules/core/doghiplayer-rules.mjs'
 import { actionFor, type Action } from './playerKeys.ts'
 
 interface Plain {

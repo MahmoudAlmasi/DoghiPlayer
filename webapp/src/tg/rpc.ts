@@ -109,7 +109,7 @@ const RESTART_WINDOW_MS = 5 * 60_000
 
 /**
  * Whether this tab uses the Telegram session: 'waiting' while it asks, 'elsewhere' while another
- * tab of TMPlayer holds it. Two tabs on one session would write over each other's state, so only
+ * tab of DoghiPlayer holds it. Two tabs on one session would write over each other's state, so only
  * one runs the worker (the Web Locks API; a browser without it just runs).
  */
 const [sessionHere, setSessionHere] = createSignal<'waiting' | 'here' | 'elsewhere'>('waiting')
@@ -117,7 +117,7 @@ export { sessionHere }
 
 /** One lock per profile (HX88): two tabs never run one profile's client, two profiles may run in two tabs. */
 const LOCK = names.lock
-const STEAL = 'tmplayer-use-here'
+const STEAL = 'doghiplayer-use-here'
 
 let claimed = false
 /** Whether this tab started its profile's client (false on the picker at launch, before a choice). */

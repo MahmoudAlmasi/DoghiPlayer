@@ -1,0 +1,10 @@
+{
+  "id": "com.doghiplayer.tv.service",
+  "description": "DoghiPlayer stream bridge on 127.0.0.1",
+  "services": [
+    {
+      "name": "com.doghiplayer.tv.service",
+      "description": "Hands the TV's own player the bytes of a Telegram file"
+    }
+  ]
+}

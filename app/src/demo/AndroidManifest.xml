@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The reviewer demo (CP35), merged into every Google Play variant only (-PtmPlay=true, see
+  The reviewer demo (CP35), merged into every Google Play variant only (-PdoghiPlay=true, see
   app/build.gradle.kts). Sample videos with no Telegram account, so a Play reviewer can browse, play
   and download. Nothing here is exported, and no permission or foreground service type is added:
   dataSync and mediaPlayback are main's already.
@@ -16,7 +16,7 @@
           the person back here (DemoEntry.bringBack), which delivers to this one screen unchanged.
         -->
         <activity
-            android:name="com.tmplayer.demo.DemoActivity"
+            android:name="com.doghiplayer.demo.DemoActivity"
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.demo"
             android:autoRemoveFromRecents="true"
@@ -26,16 +26,16 @@
 
         <!-- The demo's player, the three sample videos over HTTPS or from the demo's downloads. -->
         <activity
-            android:name="com.tmplayer.demo.DemoPlayerActivity"
+            android:name="com.doghiplayer.demo.DemoPlayerActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|locale|layoutDirection"
             android:exported="false"
             android:screenOrientation="fullUser"
             android:supportsPictureInPicture="true"
-            android:theme="@style/Theme.TMPlayer.Player" />
+            android:theme="@style/Theme.DoghiPlayer.Player" />
 
         <!-- The demo's downloads, one sample video at a time into the demo's cache folder. -->
         <service
-            android:name="com.tmplayer.demo.DemoDownloadService"
+            android:name="com.doghiplayer.demo.DemoDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 

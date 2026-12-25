@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { ARM_MOUSE_MS, ARM_MS, HoldRailTracker, SPEEDS, STEP_PX, startIndex } from './holdRail.ts'
 
 // The rule is core's HoldRail; this file reads its source so the two cannot drift.
-const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/tmplayer/player/HoldRail.kt', import.meta.url), 'utf8')
+const kotlin = readFileSync(new URL('../../../core/src/pureMain/kotlin/com/doghiplayer/player/HoldRail.kt', import.meta.url), 'utf8')
 const constant = (name: string) => Number(new RegExp(`const val ${name} = (\\d+(?:\\.\\d+)?)`).exec(kotlin)?.[1]?.replace(/f$/, ''))
 
 test('the numbers are the app\'s', () => {

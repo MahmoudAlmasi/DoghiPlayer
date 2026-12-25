@@ -130,7 +130,7 @@ export function TvSettings() {
                                 <p>{t('settings.signed_in_as', { name: me()!.name! })}</p>
                             </Show>
                             <p class="muted small">{t('auth.unofficial')}</p>
-                            <a class="link" href="https://tmplayer.org/legal" target="_blank" rel="noopener">{t('login.legal')}</a>
+                            <a class="link" href="https://github.com/MahmoudAlmasi/DoghiPlayer" target="_blank" rel="noopener">{t('login.legal')}</a>
                             <ProfileMenuButton />
                             <SignOut />
                             <RemoveAllButton />

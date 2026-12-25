@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import * as core from '../rules/core/tmplayer-rules.mjs'
+import * as core from '../rules/core/doghiplayer-rules.mjs'
 import type { Rules } from '../rules'
 import { COUNTED_HITS, findTopics, keepTopics, keepWhole, keptTopics, forgetTopics, telegramTopics, topicWords, type ForumChat, type RawTopic, type TopicAsk } from './topics.ts'
 

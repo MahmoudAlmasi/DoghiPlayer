@@ -225,7 +225,7 @@ export function isIndia(zone: string | null | undefined, languages: readonly str
  * signing out. Anything read back is outside data: a wrong type, a negative number or a cut string
  * leaves that field at its default and keeps the rest.
  */
-export const RECORD_KEY = 'tmplayer-support'
+export const RECORD_KEY = 'doghiplayer-support'
 
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.min(v, Number.MAX_SAFE_INTEGER) : 0)
 const flag = (v: unknown): boolean => v === true

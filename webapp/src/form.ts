@@ -12,7 +12,7 @@ export type Form = 'phone' | 'desktop' | 'tv'
 /** The choice Settings offers off a phone. */
 export type Layout = 'desktop' | 'tv'
 
-export const LAYOUT_KEY = 'tmplayer-layout'
+export const LAYOUT_KEY = 'doghiplayer-layout'
 
 /** Models that call themselves a TV; Android with "TV" in it covers Android TV and Google TV. */
 const TV_AGENT = /Web0S|webOS|Tizen|SMART-TV|SmartTV|\bAFT|CrKey|HbbTV|Android.*\bTV\b/i
@@ -39,7 +39,7 @@ export function detect(
  */
 export function layoutFixed(): boolean {
     try {
-        return sessionStorage.getItem('tmplayer-layout-fixed') === '1'
+        return sessionStorage.getItem('doghiplayer-layout-fixed') === '1'
     } catch {
         return false
     }

@@ -148,7 +148,7 @@ for (const [name, tag, scale] of [
 
         test('the chip and the picker fit', async ({ page }) => {
             await noSizeFloor(page)
-            await page.evaluate((tag) => localStorage.setItem('tmplayer-language', tag), tag)
+            await page.evaluate((tag) => localStorage.setItem('doghiplayer-language', tag), tag)
             await page.goto('/chat/-1002')
             await page.locator('.card').filter({ hasText: 'Harbour Notes' }).first().click()
             await expect(page.locator('.episode')).toHaveCount(3)
@@ -196,7 +196,7 @@ test.describe('tv layout', () => {
 
     test('the remote reaches the chip, the picker lands on the playing version, Down and OK choose the other', async ({ page }) => {
         await noSizeFloor(page)
-        await page.evaluate(() => localStorage.setItem('tmplayer-layout', 'tv'))
+        await page.evaluate(() => localStorage.setItem('doghiplayer-layout', 'tv'))
         await page.goto('/chat/-1002')
         await page.locator('.card', { hasText: 'Harbour Notes' }).first().click()
         await expect(page).toHaveURL(/\/video\//)
@@ -231,7 +231,7 @@ test.describe('tv layout', () => {
 
     test('Back closes the picker and the remote is on the chip again', async ({ page }) => {
         await noSizeFloor(page)
-        await page.evaluate(() => localStorage.setItem('tmplayer-layout', 'tv'))
+        await page.evaluate(() => localStorage.setItem('doghiplayer-layout', 'tv'))
         await page.goto('/chat/-1002')
         await page.locator('.card', { hasText: 'Harbour Notes' }).first().click()
         const chip = first(page).locator('.versions-chip')

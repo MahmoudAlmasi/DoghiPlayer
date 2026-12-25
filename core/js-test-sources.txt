@@ -2,23 +2,23 @@
 # coreJsTests): the rules the web player runs in the browser (WebRules) and what they rest on.
 # A test listed here may use only the pure half, kotlin.test's equivalents of JUnit's asserts,
 # and the stand ins in core/src/jsTest/kotlin.
-com/tmplayer/data/ContentProtectionTest.kt
-com/tmplayer/data/EpisodeStepsTest.kt
-com/tmplayer/data/FuzzyTest.kt
-com/tmplayer/data/HiddenBySizeTest.kt
-com/tmplayer/data/MediaNameTest.kt
-com/tmplayer/data/NameCorpus.kt
-com/tmplayer/data/NameEdgeCasesTest.kt
-com/tmplayer/data/ResumeRewindTest.kt
-com/tmplayer/data/SameTitleTest.kt
-com/tmplayer/data/SameVideoTest.kt
-com/tmplayer/data/SeriesShelfTest.kt
-com/tmplayer/data/SizeFilterTest.kt
-com/tmplayer/data/SplitPiecesTest.kt
-com/tmplayer/data/TileTitleTest.kt
-com/tmplayer/data/CaptionsAndLessonsTest.kt
-com/tmplayer/data/WatchNextTest.kt
-com/tmplayer/data/GlobalSearchTest.kt
-com/tmplayer/data/AllChatsSearchTest.kt
-com/tmplayer/data/OpeningStallTest.kt
-com/tmplayer/player/ChatSubtitlesTest.kt
+com/doghiplayer/data/ContentProtectionTest.kt
+com/doghiplayer/data/EpisodeStepsTest.kt
+com/doghiplayer/data/FuzzyTest.kt
+com/doghiplayer/data/HiddenBySizeTest.kt
+com/doghiplayer/data/MediaNameTest.kt
+com/doghiplayer/data/NameCorpus.kt
+com/doghiplayer/data/NameEdgeCasesTest.kt
+com/doghiplayer/data/ResumeRewindTest.kt
+com/doghiplayer/data/SameTitleTest.kt
+com/doghiplayer/data/SameVideoTest.kt
+com/doghiplayer/data/SeriesShelfTest.kt
+com/doghiplayer/data/SizeFilterTest.kt
+com/doghiplayer/data/SplitPiecesTest.kt
+com/doghiplayer/data/TileTitleTest.kt
+com/doghiplayer/data/CaptionsAndLessonsTest.kt
+com/doghiplayer/data/WatchNextTest.kt
+com/doghiplayer/data/GlobalSearchTest.kt
+com/doghiplayer/data/AllChatsSearchTest.kt
+com/doghiplayer/data/OpeningStallTest.kt
+com/doghiplayer/player/ChatSubtitlesTest.kt

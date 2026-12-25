@@ -1,9 +1,9 @@
 // The version line (WP-104) where the web shows it: the account menu's last line, the TV account menu's,
 // the foot of Settings' main list and About's masthead. One component, five looks. The menus and the
-// Settings list show the compact row: the TMPlayer icon and "v1.28.7", and a press opens About, where
+// Settings list show the compact row: the DoghiPlayer icon and "v1.28.7", and a press opens About, where
 // the full line stays. The facts and the update state come from ui/versionLine.ts and the service
 // worker's own news (install.ts), and a press on the full line copies
-// "TMPlayer web (<sha>, <day>) <browser on system>" for support. Nothing here sends anything.
+// "DoghiPlayer web (<sha>, <day>) <browser on system>" for support. Nothing here sends anything.
 import { createMemo, createSignal, Match, onCleanup, Show, Switch } from 'solid-js'
 import { A } from '@solidjs/router'
 import { applyUpdate, checking, installed, lastChecked, updateReady } from '../install'
@@ -19,7 +19,7 @@ export const facts = () => webVersionFacts(__APP_BUILD__, __APP_BUILT__, typeof 
 /** The compact release as the menus show it: "v1.28.7", or "web" when the build knows no number. */
 export const compact = (): string => compactVersion(typeof __APP_RELEASE__ === 'string' ? __APP_RELEASE__ : '') || 'web'
 
-/** The TMPlayer icon beside the compact version (decorative: the row's own name carries the words). */
+/** The DoghiPlayer icon beside the compact version (decorative: the row's own name carries the words). */
 export function VersionMark() {
     return <img class="version-mark" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="16" height="16" aria-hidden="true" draggable={false} />
 }
@@ -30,7 +30,7 @@ export const state = (): VersionState => versionState({ updateReady: updateReady
 /** The words for [s], or '' when the version stands alone. */
 export const stateWords = (s: VersionState): string => (s === 'available' ? t('update.state_available_plain') : s === 'checking' ? t('update.checking') : s === 'upToDate' ? t('update.state_up_to_date') : '')
 
-/** The line as shown: "TMPlayer web (a1b2c3d, 2026-11-24), Up to date". */
+/** The line as shown: "DoghiPlayer web (a1b2c3d, 2026-11-24), Up to date". */
 export function lineText(withAvailable = true): string {
     const f = shown(facts())
     const s = state()

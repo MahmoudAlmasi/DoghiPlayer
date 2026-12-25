@@ -5,8 +5,8 @@
 // failure (private mode, quota, no Cache API) is swallowed, as the app works without these caches.
 import { clear, createStore, delMany, entries, getMany, setMany, type UseStore } from 'idb-keyval'
 
-export const THUMBS = 'tmplayer-thumbs'
-export const POSTERS = 'tmplayer-posters'
+export const THUMBS = 'doghiplayer-thumbs'
+export const POSTERS = 'doghiplayer-posters'
 export const THUMB_CAP = 3000
 export const PICTURE_CAP = 1500
 
@@ -18,7 +18,7 @@ const TRIMMED = 'trimmed'
 
 let db: UseStore | null = null
 try {
-    db = createStore('tmplayer-cache-index', 'kv')
+    db = createStore('doghiplayer-cache-index', 'kv')
 } catch {
     db = null
 }

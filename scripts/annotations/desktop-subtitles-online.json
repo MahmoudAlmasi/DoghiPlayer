@@ -1,9 +1,0 @@
-{
-  "source": "desktop/player-subtitles-online.png",
-  "output": "site/public/screenshots/desktop-subtitles-online.webp",
-  "crop": [960, 0, 960, 540],
-  "width": 960,
-  "marks": [
-    {"type": "circle", "box": [1424, 172, 214, 56], "seed": 3}
-  ]
-}

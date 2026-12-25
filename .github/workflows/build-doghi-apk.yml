@@ -100,7 +100,7 @@ jobs:
         if: ${{ !inputs.films && !inputs.pictures }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease -PtmVersionName="$VERSION" -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi --stacktrace
+          ./gradlew :app:assembleRelease -PdoghiVersionName="$VERSION" -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi --stacktrace
 
       - name: Name the APKs after this build
         if: ${{ !inputs.films && !inputs.pictures }}
@@ -186,11 +186,11 @@ jobs:
         if: inputs.films
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.FilmFitTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
+          ./gradlew :app:testDebugUnitTest --tests 'com.doghiplayer.catalog.FilmFitTest' -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi -PdoghiPictures=true
 
       - name: Test the catalog and draw its pages
         if: inputs.pictures
-        run: ./gradlew :app:testDebugUnitTest --tests 'com.tmplayer.doghi.*' --tests 'com.tmplayer.player.TwoSubtitlesTest' --tests 'com.tmplayer.player.TwoSubtitlePickerTest' --tests 'com.tmplayer.player.OtherVoicesTest' --tests 'com.tmplayer.player.OpenSubtitleSourceTest' --tests 'com.tmplayer.player.DubTextTest' --tests 'com.tmplayer.player.SubtitleFitTest' --tests 'com.tmplayer.player.VoiceCommandsTest' --tests 'com.tmplayer.player.TvRowFocusTest' --tests 'com.tmplayer.ui.components.VoiceSearchTest' --tests 'com.tmplayer.player.ChatSubtitlesFocusTest' --tests 'com.tmplayer.player.LongTrackListFocusTest' -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi -PdoghiPictures=true
+        run: ./gradlew :app:testDebugUnitTest --tests 'com.doghiplayer.catalog.*' --tests 'com.doghiplayer.player.TwoSubtitlesTest' --tests 'com.doghiplayer.player.TwoSubtitlePickerTest' --tests 'com.doghiplayer.player.OtherVoicesTest' --tests 'com.doghiplayer.player.OpenSubtitleSourceTest' --tests 'com.doghiplayer.player.DubTextTest' --tests 'com.doghiplayer.player.SubtitleFitTest' --tests 'com.doghiplayer.player.VoiceCommandsTest' --tests 'com.doghiplayer.player.TvRowFocusTest' --tests 'com.doghiplayer.ui.components.VoiceSearchTest' --tests 'com.doghiplayer.player.ChatSubtitlesFocusTest' --tests 'com.doghiplayer.player.LongTrackListFocusTest' -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi -PdoghiPictures=true
 
       - name: Print the pages' layout
         if: always() && (inputs.pictures || inputs.films)
@@ -222,10 +222,10 @@ jobs:
         run: |
           printf 'sdk.dir=%s\nTG_API_ID=%s\nTG_API_HASH=%s\n' "$ANDROID_HOME" "$(printf '%s' "$TG_API_ID" | tr -d '[:space:]')" "$(printf '%s' "$TG_API_HASH" | tr -d '[:space:]')" > local.properties
           chmod +x gradlew
-          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PtmVersionName=1.0.1 -PtmAbis=x86 -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi
+          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PdoghiVersionName=1.0.1 -PdoghiAbis=x86 -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi
           mv app/build/outputs/apk/release/app-x86-release.apk smoke.apk
           # The same with a higher number, to be offered to the first and installed over it.
-          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PtmVersionName=1.0.2 -PtmAbis=x86 -PtmApplicationId=com.doghiplayer.tv -PtmSupport=off -PtmBrand=doghi
+          ./gradlew :app:assembleRelease -PdoghiSmoke=true -PdoghiVersionName=1.0.2 -PdoghiAbis=x86 -PdoghiApplicationId=com.doghiplayer.tv -PdoghiSupport=off -PdoghiBrand=doghi
           mv app/build/outputs/apk/release/app-x86-release.apk smoke-new.apk
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup || true
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

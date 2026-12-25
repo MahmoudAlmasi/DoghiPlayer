@@ -2,7 +2,7 @@
 // cap), the sign in and the lists with it; a Home Screen app is left alone. The card that says so,
 // and when it is shown: signed in, in a Safari tab (not the installed app), until it is closed.
 
-export const SAFARI_CARD_KEY = 'tmplayer-safari-card'
+export const SAFARI_CARD_KEY = 'doghiplayer-safari-card'
 
 export interface CardState {
     /** An iPhone or iPad in a browser tab: not standalone. */

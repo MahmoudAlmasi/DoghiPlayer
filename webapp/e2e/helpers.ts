@@ -14,7 +14,7 @@ export async function noSizeFloor(page: Page) {
     await page.evaluate(
         () =>
             new Promise<void>((resolve, reject) => {
-                const open = indexedDB.open('tmplayer-app')
+                const open = indexedDB.open('doghiplayer-app')
                 open.onupgradeneeded = () => open.result.createObjectStore('kv')
                 open.onerror = () => reject(open.error)
                 open.onsuccess = () => {

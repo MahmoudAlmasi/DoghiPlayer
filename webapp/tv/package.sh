@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Builds the two thin "hosted" TV wrappers for the TMPlayer web player:
-#   out/TMPlayer-tv.ipk  (LG webOS)
-#   out/TMPlayer-tv.wgt  (Samsung Tizen, unsigned: the install tool signs it)
-# Usage: ./package.sh [address]      default https://web.tmplayer.org/
+# Builds the two thin "hosted" TV wrappers for the DoghiPlayer web player:
+#   out/DoghiPlayer-tv.ipk  (LG webOS)
+#   out/DoghiPlayer-tv.wgt  (Samsung Tizen, unsigned: the install tool signs it)
+# Usage: ./package.sh [address]      default https://doghi.somitv.workers.dev/
 # TV_VERSION=x.y.z sets the packages' version (the release job passes the tag's), else the Android default.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-ADDRESS="${1:-https://web.tmplayer.org/}"
+ADDRESS="${1:-https://doghi.somitv.workers.dev/}"
 OUT="$HERE/out"
 EN_JSON="$ROOT/core/src/commonMain/resources/i18n/en.json"
 
@@ -18,7 +18,7 @@ case "$ADDRESS" in
 esac
 
 # The app's version (x.y.z) from the Android build's default; webOS and Tizen want exactly three numbers.
-VERSION="$(sed -n 's/.*findProperty("tmVersionName") as String?) ?: "\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' "$ROOT/app/build.gradle.kts" | head -n 1)"
+VERSION="$(sed -n 's/.*findProperty("doghiVersionName") as String?) ?: "\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' "$ROOT/app/build.gradle.kts" | head -n 1)"
 VERSION="${TV_VERSION:-${VERSION:-0.0.1}}"
 
 rm -rf "$OUT/webos" "$OUT/webos-service" "$OUT/tizen" "$OUT"/*.ipk "$OUT"/*.wgt
@@ -53,16 +53,16 @@ HOST="$(printf '%s' "$ORIGIN" | sed -E 's#^[a-z]+://##; s#:[0-9]+$##')"
 cp "$OUT/index.html" "$HERE/webos/icon.png" "$HERE/webos/largeIcon.png" "$OUT/webos/"
 sed "s#{{VERSION}}#$VERSION#" "$HERE/webos/appinfo.json" > "$OUT/webos/appinfo.json"
 # The JS service next to the app (service/, R4): ares-package takes the app folder, then the service folder.
-cp -R "$HERE/webos/service/org.tmplayer.tv.service" "$OUT/webos-service"
+cp -R "$HERE/webos/service/com.doghiplayer.tv.service" "$OUT/webos-service"
 (cd "$OUT/.tools" && npx --yes --package @webos-tools/cli ares-package --outdir "$OUT" "$OUT/webos" "$OUT/webos-service" >/dev/null)
-mv "$OUT/org.tmplayer.tv_${VERSION}_all.ipk" "$OUT/TMPlayer-tv.ipk"
+mv "$OUT/com.doghiplayer.tv_${VERSION}_all.ipk" "$OUT/DoghiPlayer-tv.ipk"
 
 # Samsung Tizen (unsigned)
 cp "$OUT/index.html" "$HERE/tizen/icon.png" "$OUT/tizen/"
 sed "s#{{VERSION}}#$VERSION#; s#{{ORIGIN}}#$ORIGIN#g; s#{{HOST}}#$HOST#" "$HERE/tizen/config.xml" > "$OUT/tizen/config.xml"
-rm -f "$OUT/TMPlayer-tv.wgt"
-(cd "$OUT/tizen" && zip -q -X -9 "$OUT/TMPlayer-tv.wgt" config.xml index.html icon.png)
+rm -f "$OUT/DoghiPlayer-tv.wgt"
+(cd "$OUT/tizen" && zip -q -X -9 "$OUT/DoghiPlayer-tv.wgt" config.xml index.html icon.png)
 
 rm -f "$OUT/index.html"
 echo "Address: $ADDRESS   Version: $VERSION"
-ls -l "$OUT/TMPlayer-tv.ipk" "$OUT/TMPlayer-tv.wgt"
+ls -l "$OUT/DoghiPlayer-tv.ipk" "$OUT/DoghiPlayer-tv.wgt"

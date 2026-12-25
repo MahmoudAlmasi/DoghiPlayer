@@ -1,5 +1,5 @@
 <!--
-  A round glass button over the video (design/player-glass): the close button, the jumps, play or
+  A round glass button over the video: the close button, the jumps, play or
   pause and the episode steps. The glass fill with its hairline at rest (VideoGlass); a keyboard or
   D-pad focus rings it in white, 2dp, so the white glyph inside stays as it is; a thumb gets a
   bounded ripple. On Android 12 and up the picture under it is blurred behind the fill

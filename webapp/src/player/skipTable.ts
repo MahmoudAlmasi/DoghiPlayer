@@ -1,4 +1,4 @@
-// GENERATED from core/src/pureMain/kotlin/com/tmplayer/online/SkipChapters.kt by scripts/gen-skip-table.py.
+// GENERATED from core/src/pureMain/kotlin/com/doghiplayer/online/SkipChapters.kt by scripts/gen-skip-table.py.
 // Edit the Kotlin table, then run the script; skipTable.test.ts fails when the two drift.
 export type SkipKindName = 'recap' | 'intro' | 'opening' | 'credits' | 'ending' | 'preview'
 
