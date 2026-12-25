@@ -10,8 +10,6 @@ local.properties
 *.keystore
 *.jks
 keystore.properties
-# Release files built and signed here (scripts/release-local.sh)
-/dist/local-release/
 
 # IDE
 .idea/
@@ -20,18 +18,12 @@ keystore.properties
 
 # Misc
 captures/
-# Packages from scripts/linux-local.sh and scripts/windows-vm (CI writes the same folder)
 /dist/
 .DS_Store
 
 # Python bytecode from the scripts in scripts/
 __pycache__/
 /promo-art-src/
-
-# Astro site build
-site/dist/
-site/node_modules/
-site/.astro/
 
 # Working notes kept off GitHub (plan, SEO and outreach)
 private/

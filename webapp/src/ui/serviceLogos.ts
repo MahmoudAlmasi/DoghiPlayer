@@ -1,5 +1,5 @@
 // Official marks the service badge draws, kept as the path of the file the service's own press page
-// serves, unchanged (docs/brand-assets.md lists each one's source, rules and date). The file itself is
+// serves, unchanged. The file itself is
 // kept beside this as brand/. Never recoloured, stretched, turned or mirrored.
 
 /** TMDB's "blue square 1": https://www.themoviedb.org/about/logos-attribution, fetched 2026-11-20. */

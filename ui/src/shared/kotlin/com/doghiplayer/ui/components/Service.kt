@@ -12,8 +12,7 @@ import androidx.compose.ui.unit.dp
  * decided once and every platform shows the same. [label] is the name as the service writes it.
  *
  * A service has a bundled [logo] only where its own press or brand page offers one to download
- * and its rules allow an app like this to use it: today that is TMDB alone (docs/brand-assets.md
- * says why each of the others has none). Every other service wears an initial in its
+ * and its rules allow an app like this to use it: today that is TMDB alone. Every other service wears an initial in its
  * [com.doghiplayer.data.NameColour], never a mark copied or redrawn from memory. The web app's twin
  * is `webapp/src/ui/services.ts`; keep the two lists alike.
  */

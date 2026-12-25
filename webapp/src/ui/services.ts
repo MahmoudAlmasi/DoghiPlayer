@@ -1,7 +1,7 @@
 // The outside services the web player names on a screen (HX93), in one list, as the apps'
 // ui/.../components/Service.kt has them: keep the two alike. A service has a bundled mark only where
 // its own press or brand page offers one and its rules allow an app like this to show it (TMDB
-// today, see docs/brand-assets.md); every other service wears its initial in its name colour,
+// today); every other service wears its initial in its name colour,
 // never a mark copied or redrawn from memory.
 
 export type ServiceId =

@@ -3,7 +3,7 @@
 Lists string literals in Kotlin sources that look like user visible English, so text that has not
 gone through the i18n catalog (core/src/commonMain/resources/i18n/en.json) shows up.
 
-    scripts/i18n-leftovers.py                 # desktop and core
+    scripts/i18n-leftovers.py                 # ui and core
     scripts/i18n-leftovers.py app/src/main    # any other source roots
 
 It skips comments, log and exception lines, regexes, ids, paths and constants. A literal that is
@@ -14,7 +14,7 @@ import pathlib
 import re
 import sys
 
-DEFAULT = ["desktop/src/main/kotlin", "core/src/commonMain/kotlin"]
+DEFAULT = ["ui/src/shared/kotlin", "core/src/commonMain/kotlin"]
 
 # Whole files whose literals are not UI text, and why.
 SKIP_FILES = {

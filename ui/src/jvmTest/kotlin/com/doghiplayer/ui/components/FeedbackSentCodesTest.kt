@@ -8,7 +8,7 @@ import com.doghiplayer.data.FeedbackSender.State
 import org.junit.Rule
 import org.junit.Test
 
-/** The Sent step shows the log report's TMP code under the FB code (Vivo Y36 report, 2026-12-18). */
+/** The Sent step shows the log report's DOG code under the FB code (Vivo Y36 report, 2026-12-18). */
 class FeedbackSentCodesTest {
 
     @get:Rule

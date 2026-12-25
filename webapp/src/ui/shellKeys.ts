@@ -1,4 +1,4 @@
-// The desktop app's window keys (docs/shortcuts.md, "Desktop: the window") for the web shell: which
+// The window keys of a computer (docs/shortcuts.md) for the web shell: which
 // chord goes where, and how the arrows walk a grid. The rules are pure so they run under `node --test`;
 // installShellKeys is the one listener that applies them. A TV has its own remote walk (tv/focus.ts) and
 // the player its own keys (player/), so neither is touched from here.

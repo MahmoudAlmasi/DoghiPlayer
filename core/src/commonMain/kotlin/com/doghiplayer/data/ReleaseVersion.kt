@@ -20,8 +20,8 @@ package com.doghiplayer.data
  * `-test.N`) is stage 0: below the first test version of the same X.Y.Z.
  *
  * The same rules are written three more times, where this object cannot be reached: in
- * `scripts/release-version.py` (the release workflow), `app/build.gradle.kts` and
- * `desktop/build.gradle.kts`. The cases in `core/src/jvmTest/resources/release-versions.tsv` are
+ * `scripts/release-version.py` and `app/build.gradle.kts`. The cases in
+ * `core/src/jvmTest/resources/release-versions.txt` are
  * checked against this object and the script, and the builds' own tests check theirs against it.
  */
 object ReleaseVersion {

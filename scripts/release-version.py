@@ -8,7 +8,7 @@ version of X.Y.Z sorts after X.Y.(Z-1) and before X.Y.Z:
     Android versionCode   major*1000000 + minor*10000 + patch*100 + stage   1.28.2-beta.1 = 1280201
     installer version     major.minor.(patch*100 + stage)                   1.28.2-beta.1 = 1.28.201
 
-The same rules live in ReleaseVersion (core), app/build.gradle.kts and desktop/build.gradle.kts.
+The same rules live in ReleaseVersion (core) and app/build.gradle.kts.
 The table core/src/jvmTest/resources/release-versions.txt holds them together: ReleaseVersionTest
 reads it, and so does --check here, which the workflow runs before it trusts this script.
 
