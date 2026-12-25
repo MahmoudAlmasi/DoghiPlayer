@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Only compile, or only the tests whose names match (a Gradle --tests pattern of :app)"
+        description: "Only compile, or only the tests whose names match (Gradle --tests patterns of :app, with spaces between)"
         type: string
         default: ""
 
@@ -76,7 +76,9 @@ jobs:
         if: ${{ inputs.only && inputs.only != 'compile' }}
         env:
           ONLY: ${{ inputs.only }}
-        run: ./gradlew :app:testDebugUnitTest -PdoghiHome=chats --tests "$ONLY"
+        run: |
+          tests=(); for name in $ONLY; do tests+=(--tests "$name"); done
+          ./gradlew :app:testDebugUnitTest -PdoghiHome=chats "${tests[@]}"
 
       - name: Save Robolectric's Android jars
         if: always() && steps.robolectric.outputs.cache-hit != 'true'

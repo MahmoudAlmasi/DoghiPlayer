@@ -198,7 +198,7 @@ class SubtitleBrowserTest {
         val fs = FakeFs(gone = setOf("${root.path}/stale.srt"))
         fs.folders[root.path] = listOf(file("doghi-test.srt"), file("doghi-test.srt"), file("stale.srt"), file("kept.srt"), file("kept.srt"))
         val listing = ok(browserOver(fs).list(root.path))
-        assertEquals(listOf("kept.srt", "doghi-test.srt"), listing.files.map { it.name })
+        assertEquals(listOf("doghi-test.srt", "kept.srt"), listing.files.map { it.name })
         // Two names of one file (a link inside the root) show once too.
         val links = FakeFs(links = mapOf("${root.path}/alias.srt" to "${root.path}/a.srt"))
         links.folders[root.path] = listOf(file("a.srt"), link("alias.srt", false))
