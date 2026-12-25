@@ -304,6 +304,6 @@ test.describe('History in the bar', () => {
     test('the Downloads address still opens the Get the app card', async ({ page }) => {
         await page.goto('/downloads')
         await expect(page.getByRole('heading', { name: 'Downloads are in the app' })).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Get the app' })).toHaveAttribute('href', /doghiplayer\.org/)
+        await expect(page.getByRole('link', { name: 'Get the app' })).toHaveAttribute('href', /github\.com\/MahmoudAlmasi\/DoghiPlayer/)
     })
 })

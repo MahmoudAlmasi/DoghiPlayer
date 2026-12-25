@@ -16,11 +16,11 @@ async function gateway(page: Page) {
     await page.route('https://doghi.somitv.workers.dev/subs/**', async (route) => {
         const url = new URL(route.request().url())
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
-        if (url.pathname === '/health') return route.fulfill({ json: { ok: true, providers: { msone: { state: 'on', message: null } } }, headers: cors })
-        if (url.pathname === '/msone/search') {
+        if (url.pathname === '/subs/health') return route.fulfill({ json: { ok: true, providers: { msone: { state: 'on', message: null } } }, headers: cors })
+        if (url.pathname === '/subs/msone/search') {
             return route.fulfill({ json: { hits: [{ id: '4242', title: 'Lighthouse', year: 2019, season: null, episode: null, downloadUrl: 'https://malayalamsubtitles.org/x' }] }, headers: cors })
         }
-        if (url.pathname.startsWith('/msone/download/')) {
+        if (url.pathname.startsWith('/subs/msone/download/')) {
             seen.downloads++
             if (seen.delayMs) await new Promise((r) => setTimeout(r, seen.delayMs))
             return route.fulfill({ body: SRT, headers: { ...cors, 'content-type': 'application/x-subrip', 'content-disposition': 'attachment; filename="Lighthouse.srt"' } })

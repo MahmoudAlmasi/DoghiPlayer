@@ -13,7 +13,7 @@ async function gateway(page: Page) {
     await page.route('https://doghi.somitv.workers.dev/subs/**', async (route) => {
         const url = new URL(route.request().url())
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
-        if (url.pathname === '/health') return route.fulfill({ json: { ok: true, providers: { msone: { state: 'on', message: null } } }, headers: cors })
+        if (url.pathname === '/subs/health') return route.fulfill({ json: { ok: true, providers: { msone: { state: 'on', message: null } } }, headers: cors })
         return route.fulfill({ status: 404, headers: cors })
     })
 }

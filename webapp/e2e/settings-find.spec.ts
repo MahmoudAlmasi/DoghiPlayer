@@ -149,12 +149,12 @@ test.describe('on a phone', () => {
         const sheet = page.getByRole('dialog', { name: /^What's new in \d+\.\d+\.\d+/ })
         await expect(sheet).toBeVisible()
         await expect.poll(() => sheet.locator('li').count()).toBeGreaterThanOrEqual(5)
-        await expect(sheet.getByRole('link', { name: 'Full changelog' })).toHaveAttribute('href', /^https:\/\/doghiplayer\.org\/changelog/)
+        await expect(sheet.getByRole('link', { name: 'Full changelog' })).toHaveAttribute('href', /github\.com\/MahmoudAlmasi\/DoghiPlayer\/releases/)
         await shot(page, info, 'phone-whats-new')
         await page.keyboard.press('Escape')
         await expect(sheet).toBeHidden()
         await expect(row).toBeFocused()
-        await expect(page.getByRole('link', { name: /^Changelog/ })).toHaveAttribute('href', /doghiplayer\.org\/changelog/)
+        await expect(page.getByRole('link', { name: /^Changelog/ })).toHaveAttribute('href', /github\.com\/MahmoudAlmasi\/DoghiPlayer\/releases/)
     })
 
     test('German words are found by German words, long ones wrap, and nothing is pushed sideways', async ({ page }, info) => {
