@@ -64,6 +64,26 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         mine.all.forEach { (key, value) -> if (key.startsWith(SEEN) && value is Boolean) put(key.removePrefix(SEEN), value) }
     }
 
+    /**
+     * The films whose every video was found deleted from the channel, and when. The catalog is not told of a
+     * deletion, so a film stays in its lists: this device leaves it out from then on. For [GONE_FOR_MS] only,
+     * as the film may be posted again.
+     */
+    private val gone = mutableStateMapOf<String, Long>().apply {
+        mine.all.forEach { (key, value) -> if (key.startsWith(GONE) && value is Long) put(key.removePrefix(GONE), value) }
+    }
+
+    /** [films] without the ones found deleted. */
+    fun here(films: List<Movie>): List<Movie> = if (gone.isEmpty()) films else stillHere(films, gone, System.currentTimeMillis())
+
+    private fun foundGone(movie: Movie) {
+        val now = System.currentTimeMillis()
+        gone[movie.id] = now
+        mine.edit().putLong(GONE + movie.id, now).apply()
+        // Its own page has nothing left to offer.
+        if ((page as? CatalogPage.Film)?.id == movie.id) back()
+    }
+
     /** The films the player has seen the end of ([follow]). */
     private var finished by mutableStateOf<Set<String>>(emptySet())
 
@@ -449,14 +469,31 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         opening = true
         viewModelScope.launch {
             try {
-                when (val found = find(version)) {
+                var played = version
+                var found = find(version)
+                // Deleted: another video of the film will do.
+                if (found is PostOpen.OpenChat) {
+                    for (other in detail.versions) {
+                        if (other == version) continue
+                        val answer = find(other)
+                        if (answer is PostOpen.OpenChat) continue
+                        found = answer
+                        played = other
+                        break
+                    }
+                }
+                when (val found = found) {
                     is PostOpen.Play -> {
                         remember(found.item, detail.movie)
-                        offerVoices(detail, version, found)
+                        offerVoices(detail, played, found)
                         onPlay(found.item, found.chat?.title.orEmpty())
                     }
                     is PostOpen.Refused -> onMessage(found.reason)
-                    is PostOpen.OpenChat, null -> onMessage(CatalogWords.of(lang).noVideo)
+                    is PostOpen.OpenChat -> {
+                        onMessage(CatalogWords.of(lang).gone)
+                        foundGone(detail.movie)
+                    }
+                    null -> onMessage(CatalogWords.of(lang).noVideo)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -553,6 +590,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         const val TAG = "SomiCatalog"
         const val LIST = "list"
         const val SEEN = "seen:"
+        const val GONE = "gone:"
         const val ROW_SIZE = 20
         const val PAGE_SIZE = 40
         const val TYPING_MS = 400L
@@ -572,6 +610,12 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         const val PICTURES = 160L * 1024 * 1024
     }
 }
+
+private const val GONE_FOR_MS = 7 * 86_400_000L
+
+/** [films] without those in [gone], which holds when each was found deleted, unless that is long ago or a clock's mistake. */
+internal fun stillHere(films: List<Movie>, gone: Map<String, Long>, now: Long): List<Movie> =
+    films.filterNot { film -> gone[film.id]?.let { now - it in 0 until GONE_FOR_MS } == true }
 
 /** TDLib's number of a post is the post's own times this. */
 internal const val TD_STEP = 1L shl 20

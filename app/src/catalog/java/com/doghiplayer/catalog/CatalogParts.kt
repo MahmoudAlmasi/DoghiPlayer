@@ -348,8 +348,9 @@ fun LazyListScope.filmRow(
     sizes: CatalogSizes,
     onAll: (() -> Unit)? = null,
 ) {
-    if (films.isEmpty()) return
-    item(key = key, contentType = "row") { FilmRow(model, key, title, films, words, sizes, onAll) }
+    val here = model.here(films)
+    if (here.isEmpty()) return
+    item(key = key, contentType = "row") { FilmRow(model, key, title, here, words, sizes, onAll) }
 }
 
 @Composable

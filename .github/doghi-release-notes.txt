@@ -1,1 +1,2 @@
-- Newest releases worldwide: a row on Home by the day each film came out, the latest first
+- A film removed from the channel no longer stays on Home and in the search
+- When one video of a film is gone, another one of the same film plays

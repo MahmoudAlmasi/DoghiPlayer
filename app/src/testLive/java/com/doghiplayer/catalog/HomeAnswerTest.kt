@@ -78,6 +78,16 @@ class HomeAnswerTest {
     }
 
     @Test
+    fun `a film found deleted is left out for a week, and then looked for again`() {
+        val films = listOf(Movie("a", "A"), Movie("b", "B"))
+        val now = 1_800_000_000_000
+        assertEquals(listOf("B"), stillHere(films, mapOf("a" to now - 1_000, "z" to now), now).map { it.title })
+        assertEquals(2, stillHere(films, mapOf("a" to now - 8 * 86_400_000L), now).size)
+        assertEquals("a clock set back", 2, stillHere(films, mapOf("a" to now + 86_400_000L), now).size)
+        assertEquals(2, stillHere(films, emptyMap(), now).size)
+    }
+
+    @Test
     fun `Home has a row for 2026 and 2027, and later for the newest two`() {
         assertEquals(listOf(2026), homeYears(listOf(2024, 2026, 2025, 1999)))
         assertEquals(listOf(2027, 2026), homeYears(listOf(2026, 2027, 2025)))

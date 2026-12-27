@@ -342,7 +342,8 @@ private fun LazyListScope.homeRows(
     val words = shell.words
     val sizes = shell.sizes
     item(key = "hero") {
-        if (films.hero.isNotEmpty()) Hero(model, films.hero, shell, first) else Box(Modifier.pageRow(Stand.Head).pageInsets()) { TopBar(model, shell) }
+        val hero = model.here(films.hero)
+        if (hero.isNotEmpty()) Hero(model, hero, shell, first) else Box(Modifier.pageRow(Stand.Head).pageInsets()) { TopBar(model, shell) }
     }
     if (continueWatching.isNotEmpty()) {
         item(key = "continue") {
@@ -368,7 +369,7 @@ private fun LazyListScope.homeRows(
     filmRow(model, "newest", words.newest, model.newest, words, sizes)
     items(homeYears(model.facets.years), key = { "year$it" }, contentType = { "row" }) { year ->
         LaunchedEffect(year, model.lang, model.refreshing) { model.wantYear(year) }
-        val row = model.yearRows[year]
+        val row = model.yearRows[year]?.let(model::here)
         if (row == null) {
             GhostRow(rememberPulse(), sizes)
         } else if (row.isNotEmpty()) {
@@ -734,7 +735,7 @@ private fun BrowsePage(model: CatalogModel, words: CatalogWords, sizes: CatalogS
             is Load.Ready -> if (results.value.items.isEmpty()) {
                 item(key = "none", span = { GridItemSpan(maxLineSpan) }) { Notice(words.nothing, null, {}) }
             } else {
-                items(results.value.items, key = { it.id }) { film -> PosterCard(model, film, words, "grid/${film.id}", Modifier.pageRow(Stand.Card)) }
+                items(model.here(results.value.items), key = { it.id }) { film -> PosterCard(model, film, words, "grid/${film.id}", Modifier.pageRow(Stand.Card)) }
             }
         }
     } }
