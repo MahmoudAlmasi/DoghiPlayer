@@ -210,7 +210,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     private fun show(answer: CatalogHome) {
         home = Load.Ready(answer)
         rowsCame = answer.years.isNotEmpty()
-        yearRows.putAll(answer.years)
+        yearRows.putAll(wholeRows(answer.years))
         lookAhead(answer)
     }
 
@@ -228,7 +228,7 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun wantYear(year: Int) {
-        if (rowsCame && year in yearRows) return
+        if (rowsCame && yearRows[year].orEmpty().size >= ROW_SIZE) return
         wantRow(year, MovieFilter(year = year, sort = MovieSort.Rating), yearRows, yearAsked)
     }
 
@@ -591,7 +591,6 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         const val LIST = "list"
         const val SEEN = "seen:"
         const val GONE = "gone:"
-        const val ROW_SIZE = 20
         const val PAGE_SIZE = 40
         const val TYPING_MS = 400L
         const val PERSIAN_DUB = "fa_dub"
@@ -610,6 +609,14 @@ class CatalogModel(app: Application) : AndroidViewModel(app) {
         const val PICTURES = 160L * 1024 * 1024
     }
 }
+
+private const val ROW_SIZE = 20
+
+/**
+ * The rows that came whole with Home, which reads only the films added last: after many old films a year has
+ * a few there and hundreds in the catalog, and is asked for by itself.
+ */
+internal fun wholeRows(rows: Map<Int, List<Movie>>): Map<Int, List<Movie>> = rows.filterValues { it.size >= ROW_SIZE }
 
 private const val GONE_FOR_MS = 7 * 86_400_000L
 

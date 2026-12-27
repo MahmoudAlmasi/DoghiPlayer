@@ -29,7 +29,7 @@ Persian subtitles are read aloud on the device itself. For spoken commands Andro
 
 ## Reports
 
-There is no advertising and no usage tracking. A crash is kept on your device; a report leaves it only when you send one. It then goes to a page of DoghiPlayer's owner, with the log if you add it, and is deleted after 30 days at the latest.
+There is no advertising and no usage tracking. A crash is kept on your device; a report leaves it only when you send one.
 
 ## Lawful use
 

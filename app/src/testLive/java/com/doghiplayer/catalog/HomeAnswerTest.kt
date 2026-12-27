@@ -95,6 +95,7 @@ class HomeAnswerTest {
         assertTrue(homeYears(emptyList()).isEmpty())
         val films = List(5) { Movie("$it", "$it") }
         assertEquals(5, fullYear(films).size)
+        assertEquals("a year cut short with Home is asked for by itself", setOf(2026), wholeRows(mapOf(2026 to List(20) { Movie("$it", "$it") }, 2025 to films)).keys)
         assertTrue("four films are no row", fullYear(films.drop(1)).isEmpty())
     }
 
