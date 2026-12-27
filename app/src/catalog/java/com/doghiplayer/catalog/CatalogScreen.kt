@@ -183,7 +183,6 @@ fun CatalogScreen(
         ),
     )
     ScrollToTopOnReselect(TouchDestination.Home) { animate -> model.homeScroll.toTop(animate) }
-    val scope = rememberCoroutineScope()
     val sizes = rememberSizes()
     val listen = rememberVoiceSearch(VoiceWords.now.prompt, onKeyboard = model::openSearch, language = VoiceWords.LANGUAGE) { heard ->
         model.hear(heard, continueWatching.firstOrNull(), onPlay, onResume, onMessage)
@@ -199,8 +198,6 @@ fun CatalogScreen(
     val shell = Shell(
         words = words,
         sizes = sizes,
-        german = CatalogWords.catalogLanguage(tag) == "de",
-        onLanguage = { next -> scope.launch { settings.setLanguage(next) } },
         onPlay = onPlay,
         onOpenSettings = onOpenSettings,
         onOpenDownloads = onOpenDownloads,
@@ -256,8 +253,6 @@ fun CatalogScreen(
 private class Shell(
     val words: CatalogWords,
     val sizes: CatalogSizes,
-    val german: Boolean,
-    val onLanguage: (String) -> Unit,
     val onPlay: (MediaItem, String) -> Unit,
     val onOpenSettings: () -> Unit,
     val onOpenDownloads: () -> Unit,
@@ -369,7 +364,7 @@ private fun LazyListScope.homeRows(
     filmRow(model, "newest", words.newest, model.newest, words, sizes)
     items(homeYears(model.facets.years), key = { "year$it" }, contentType = { "row" }) { year ->
         LaunchedEffect(year, model.lang, model.refreshing) { model.wantYear(year) }
-        val row = model.yearRows[year]?.let(model::here)
+        val row = model.yearRows[year]?.let(::fullYear)?.let(model::here)
         if (row == null) {
             GhostRow(rememberPulse(), sizes)
         } else if (row.isNotEmpty()) {
@@ -381,6 +376,9 @@ private fun LazyListScope.homeRows(
 
 /** The years with a row of their own on Home: 2026 and 2027, and from then on the newest two there are films of. */
 internal fun homeYears(years: Collection<Int>): List<Int> = years.filter { it >= FIRST_HOME_YEAR }.distinct().sortedDescending().take(2)
+
+/** A year's row, or nothing while there are too few films for one: a row of a single card looks broken. */
+internal fun fullYear(films: List<Movie>): List<Movie> = if (films.size < YEAR_ROW_FROM) emptyList() else films
 
 /** Every genre behind one button, and every film as its first line. */
 @Composable
@@ -394,7 +392,7 @@ private fun GenreMenu(model: CatalogModel, words: CatalogWords, cardKey: String)
     Chooser(words.genres, choices) { open = false }
 }
 
-/** The name of the app and what stands beside it: on a television every place, else the language and Settings. */
+/** The name of the app and what stands beside it: on a television every place, else Settings, which has the language too. */
 @Composable
 private fun TopBar(model: CatalogModel, shell: Shell, modifier: Modifier = Modifier) {
     val words = shell.words
@@ -416,7 +414,6 @@ private fun TopBar(model: CatalogModel, shell: Shell, modifier: Modifier = Modif
             Pill(words.myList, model::openMyList, icon = DoghiIcons.Bookmark, iconOnly = shell.onUpdate != null)
             Pill(words.downloads, shell.onOpenDownloads, icon = DoghiIcons.Download, iconOnly = true)
         }
-        Pill(if (shell.german) "DE" else "EN", { shell.onLanguage(if (shell.german) "en" else "de") }, icon = DoghiIcons.Language, quiet = !sizes.tv)
         Pill(words.settings, shell.onOpenSettings, icon = DoghiIcons.Settings, iconOnly = true, quiet = !sizes.tv)
     }
 }
@@ -1030,4 +1027,5 @@ private const val HERO_PRESSED_MS = 12_000L
 private const val HERO_WAIT_MS = 4_000L
 
 private const val FIRST_HOME_YEAR = 2026
+private const val YEAR_ROW_FROM = 5
 private const val MORE_AHEAD = 24

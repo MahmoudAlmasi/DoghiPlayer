@@ -315,12 +315,17 @@ fun PosterCard(model: CatalogModel, movie: Movie, words: CatalogWords, cardKey: 
             val sound = if (movie.dub) words.dubShort else if (movie.sub) words.subShort else null
             if (sound != null && movie.poster != null) Tag(sound, Modifier.align(Alignment.BottomEnd).padding(6.dp))
             if (model.isSeen(movie)) {
-                Icon(
-                    DoghiIcons.Check,
-                    contentDescription = words.seen,
-                    tint = Tone.onAccent,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).size(22.dp).clip(CircleShape).background(Tone.accent).padding(4.dp),
-                )
+                // Seen from across the room: the picture steps back and the word stands on it.
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
+                    Row(
+                        Modifier.clip(CircleShape).background(Tone.accent).padding(horizontal = 12.dp, vertical = 7.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(DoghiIcons.Check, contentDescription = null, tint = Tone.onAccent, modifier = Modifier.size(20.dp))
+                        Text(words.seen, color = Tone.onAccent, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                }
             }
         }
         Spacer(Modifier.height(8.dp))

@@ -4,11 +4,14 @@
 //   GET  /all     the same with "until", for the page
 //   GET  /top     the films that earned most this year, for Home (top.js)
 //   GET  /new     the films that came out last anywhere in the world, for Home (new.js)
+//   POST /v1/feedback, /v1/report   a problem somebody reports in the app (reports.js)
+//   GET  /reports, POST /reports/remove   the same for the owner
 //   POST /send    {"text","sticky","hours"}
 //   POST /remove  {"id"}
-// /all, /send and /remove need the page's key; the Worker knows only its SHA-256 (the secret KEY_HASH).
+// /all, /send, /remove and /reports need the page's key; the Worker knows only its SHA-256 (the secret KEY_HASH).
 
 import { newest } from './new.js'
+import { file, list, remove } from './reports.js'
 import { load, save } from './store.js'
 import { top } from './top.js'
 
@@ -66,13 +69,22 @@ export default {
     if (request.method === 'GET' && pathname === '/top') return json(await top(env, searchParams.get('lang')), 200, { 'access-control-allow-origin': '*' })
     if (request.method === 'GET' && pathname === '/new') return json(await newest(env, searchParams.get('lang')), 200, { 'access-control-allow-origin': '*' })
     if (request.method === 'GET' && pathname === '/') return page()
-    const known = { '/all': 'GET', '/send': 'POST', '/remove': 'POST' }[pathname]
+    if (request.method === 'POST' && (pathname === '/v1/feedback' || pathname === '/v1/report')) {
+      const { status, body, headers } = await file(env, pathname, request)
+      return json(body, status, headers)
+    }
+    const known = { '/all': 'GET', '/send': 'POST', '/remove': 'POST', '/reports': 'GET', '/reports/remove': 'POST' }[pathname]
     if (!known) return json({ error: 'not found' }, 404)
     if (request.method !== known) return json({ error: 'method' }, 405)
     if (!(await allowed(request, env))) return json({ error: 'key' }, 401)
     if (pathname === '/all') return json({ messages: await kept(env) })
+    if (pathname === '/reports') return json({ reports: await list(env) })
 
     const asked = await request.json().catch(() => null)
+    if (pathname === '/reports/remove') {
+      await remove(env, asked?.code)
+      return json({ reports: await list(env) })
+    }
     const messages = await kept(env)
     if (pathname === '/remove') {
       const left = messages.filter((m) => m.id !== asked?.id)
@@ -137,6 +149,7 @@ legend{font-size:16px;color:#a9b2bd;font-weight:600;margin-bottom:8px}
 button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:13px 18px;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 .go{background:#34aadf;color:#06141b;width:100%;font-size:18px}
+.copy{background:#143445;color:#8fd6f5;padding:8px 14px;font-size:15px}
 .off{background:#2a1a1c;color:#ff9ea2;padding:8px 14px;font-size:15px}
 #tv{aspect-ratio:16/9;background:linear-gradient(160deg,#1d3a37,#0f1518 60%);border:6px solid #23292f;border-radius:14px;display:flex;align-items:flex-end;justify-content:center;padding:4%}
 #tv.ask{align-items:center;background:#0a0d0f}
@@ -146,7 +159,7 @@ button:disabled{opacity:.45;cursor:default}
 #words{white-space:pre-line;overflow-wrap:anywhere;max-height:7.2em;overflow:hidden}
 ul{list-style:none;padding:0;display:grid;gap:10px}
 li{background:#191e24;border-radius:14px;padding:12px 14px;display:grid;gap:8px}
-li p{white-space:pre-line;overflow-wrap:anywhere}
+li p{white-space:pre-line;overflow-wrap:anywhere;max-height:15em;overflow:auto}
 li div{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a9b2bd;font-size:14px}
 #said{min-height:1.7em;margin-top:10px;font-weight:600;text-align:center}
 #said.bad{color:#ff9ea2}#said.good{color:#7fdca4}
@@ -181,6 +194,7 @@ li div{display:flex;align-items:center;justify-content:space-between;gap:12px;co
 <p id="said" role="status"></p>
 </form>
 <section><h2>پیام‌های فعال</h2><ul id="list"></ul><p id="none">الان پیامی روی تلویزیون‌ها نیست.</p></section>
+<br><section><h2>گزارش‌های مشکل</h2><ul id="reports"></ul><p id="fine">گزارشی نرسیده است.</p></section>
 </div>
 </main>
 <script nonce="{nonce}">
@@ -196,7 +210,9 @@ async function ask(path, body) {
   const res = await fetch(path, { method: body ? 'POST' : 'GET', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: body && JSON.stringify(body) })
   if (res.status === 401) { store(''); lock(true); throw new Error('key') }
   if (!res.ok) throw new Error(String(res.status))
-  draw((await res.json()).messages)
+  const got = await res.json()
+  if (got.messages) draw(got.messages)
+  if (got.reports) drawReports(got.reports)
 }
 function lock(wrong) {
   $('open').hidden = true; $('lock').hidden = false
@@ -212,6 +228,19 @@ function draw(messages) {
     off.textContent = 'پاک کن'; off.type = 'button'; off.className = 'off'
     off.onclick = async () => { off.disabled = true; try { await ask('/remove', { id: m.id }); say('پاک شد.', 'good') } catch { off.disabled = false; say('پاک نشد. دوباره بزن.', 'bad') } }
     row.append(when, off); li.append(p, row); return li
+  }))
+}
+function drawReports(reports) {
+  $('fine').hidden = reports.length > 0
+  $('reports').replaceChildren(...reports.map((r) => {
+    const li = document.createElement('li'), p = document.createElement('p'), about = document.createElement('div'), row = document.createElement('div'), copy = document.createElement('button'), off = document.createElement('button')
+    p.textContent = r.message; p.dir = 'auto'
+    about.textContent = [r.code, new Date(r.at).toLocaleString('fa'), r.app, r.contact, r.logs].filter(Boolean).join(' | '); about.dir = 'auto'
+    copy.textContent = 'کپی'; copy.type = 'button'; copy.className = 'copy'
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(about.textContent + '\n' + r.message); copy.textContent = 'کپی شد' } catch { copy.textContent = 'نشد' } }
+    off.textContent = 'پاک کن'; off.type = 'button'; off.className = 'off'
+    off.onclick = async () => { off.disabled = true; try { await ask('/reports/remove', { code: r.code }) } catch { off.disabled = false } }
+    row.append(copy, off); li.append(p, about, row); return li
   }))
 }
 const field = (name) => document.querySelector('input[name=' + name + ']:checked').value
@@ -230,7 +259,7 @@ $('write').onsubmit = async (e) => {
   show()
 }
 async function open() {
-  try { await ask('/all'); store(key); $('lock').hidden = true; $('open').hidden = false; show() }
+  try { await ask('/all'); store(key); $('lock').hidden = true; $('open').hidden = false; show(); ask('/reports').catch(() => {}) }
   catch (e) { if (e.message !== 'key') { $('open').hidden = false; $('lock').hidden = true; show(); say('به سرور نرسیدم. صفحه را دوباره باز کن.', 'bad') } }
 }
 $('lock').onsubmit = (e) => { e.preventDefault(); key = $('key').value.trim(); if (key) open() }

@@ -14,6 +14,10 @@ DoghiPlayer's owner has a page of his own, `https://doghi-message.somitv.workers
 - Nothing is reported back: there is no list of who has seen it.
 - Whoever has the link can send. If it gets into other hands, give the Worker a new `KEY_HASH`.
 
+## Reports
+
+What people send with "Report a problem" in the app stands on the same page, under the messages, for 30 days at most: `message/reports.js`.
+
 ## How it is made
 
 `message/` is a small Cloudflare Worker with one small D1 database (`message/store.sql`). The televisions ask `/now` every two minutes while the app is in front and send nothing about themselves. The same Worker answers for two rows of Home: `/new`, the films that came out last anywhere in the world (`message/new.js`), and `/top`, the ten that earned most this year (`message/top.js`).

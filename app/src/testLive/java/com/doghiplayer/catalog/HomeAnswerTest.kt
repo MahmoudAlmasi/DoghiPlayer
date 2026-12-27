@@ -93,6 +93,9 @@ class HomeAnswerTest {
         assertEquals(listOf(2027, 2026), homeYears(listOf(2026, 2027, 2025)))
         assertEquals(listOf(2028, 2027), homeYears(listOf(2026, 2028, 2027)))
         assertTrue(homeYears(emptyList()).isEmpty())
+        val films = List(5) { Movie("$it", "$it") }
+        assertEquals(5, fullYear(films).size)
+        assertTrue("four films are no row", fullYear(films.drop(1)).isEmpty())
     }
 
     @Test

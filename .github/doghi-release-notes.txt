@@ -1,2 +1,6 @@
 - A film removed from the channel no longer stays on Home and in the search
 - When one video of a film is gone, another one of the same film plays
+- Films you have watched say so in large letters, and their picture steps back
+- A calmer bar: the language is chosen in Settings, Persian among them
+- A year has its row on Home once it has five films
+- Report a problem from inside the app

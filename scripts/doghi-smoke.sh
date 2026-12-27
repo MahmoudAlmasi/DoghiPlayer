@@ -72,6 +72,15 @@ sleep 14; shot message-ok
 key 23; sleep 2; shot message-answered
 adb logcat -d -s doghi-smoke | grep said | tail -2 || true
 
+# In Persian, with a film that was watched.
+adb shell am force-stop "$APP"
+adb shell am start -n "$CATALOG" --es language fa --es seen tmdb:969681 >/dev/null
+sleep 12; shot persian
+key 20 20 20; sleep 2; shot persian-seen
+adb shell am force-stop "$APP"
+adb shell am start -n "$CATALOG" --es language en >/dev/null
+sleep 6
+
 # A newer version: the window, when one is published.
 adb shell am force-stop "$APP"
 adb shell am start -n "$CATALOG" --ez update true >/dev/null

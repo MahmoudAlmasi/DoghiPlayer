@@ -36,6 +36,8 @@ class SmokeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val settings = SettingsStore(applicationContext)
+        intent.getStringExtra("language")?.let { kotlinx.coroutines.runBlocking { settings.setLanguage(it) } }
+        intent.getStringExtra("seen")?.let { getSharedPreferences("somi_mine", MODE_PRIVATE).edit().putBoolean("seen:$it", true).commit() }
         val askUpdate = intent.getBooleanExtra("update", false)
         val offered = intent.getStringExtra("offer")?.let(::offerOf)
         if (offered != null) {
